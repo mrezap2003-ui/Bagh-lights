@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1210">
 <meta http-equiv="Cache-Control" content="no-store">
-<title>چراغ‌های باغ - از راه دور (دزدگیر v6)</title>
+<title>چراغ‌های باغ - از راه دور (دزدگیر + سنسورها v10)</title>
 <style>
 :root{--bg:#0a1311;--tx:#f2f7f3;--mut:#b2c4b9;--ok:#57d38c;--bad:#ff6b6b;--glass:rgba(18,32,27,.50);--gb:rgba(255,255,255,.17)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -41,7 +41,12 @@ input.need{border-color:var(--bad);box-shadow:0 0 0 2px rgba(255,107,107,.35)}
 .tabs button.on:nth-child(3){background:linear-gradient(135deg,rgba(90,150,255,.45),rgba(50,110,255,1))}
 .tabs button.on:nth-child(4){background:linear-gradient(135deg,rgba(255,95,110,.45),rgba(235,50,70,1))}
 .tabs button.on:nth-child(5){background:linear-gradient(135deg,rgba(40,200,210,.45),rgba(20,150,170,1))}
-.tabs button{font-size:13px;padding:0 2px}
+.tabs button.on:nth-child(6){background:linear-gradient(135deg,rgba(150,165,185,.5),rgba(100,115,140,1))}
+.tabs button{font-size:12px;padding:0 1px}
+.t3{display:flex;gap:8px;margin-top:8px}.t3>div{flex:1;min-width:0}
+.tt{background:rgba(6,14,11,.45);border:1px solid var(--gb);border-radius:14px;padding:10px 4px;text-align:center}
+.tt b{display:block;font-size:20px;margin:2px 0}.tt small{display:block;font-size:10px;color:var(--mut)}
+.tv{font-size:26px;font-weight:800}
 .icb{width:44px;height:38px;display:inline-flex;align-items:center;justify-content:center;padding:0}.icb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .gcard{border:1px solid var(--gb);border-radius:16px;padding:12px;margin-top:12px}.gcard input[type=text],.gcard .gnm{flex:3}
 .all{display:flex;gap:10px;margin-bottom:12px}.all .btn{flex:1}
@@ -90,12 +95,14 @@ html.th-bad body::after{background:rgba(235,25,35,.52);animation:thp 1s ease-in-
 #pA.green .box{border-color:rgba(87,211,140,.85);background:rgba(20,110,60,.32)}
 #pA.red .box{border-color:rgba(255,107,107,.95);background:rgba(120,15,25,.32)}
 .btn.vt{background:linear-gradient(135deg,rgba(170,110,255,.5),rgba(130,70,255,1))}.btn.vt.on{background:linear-gradient(135deg,rgba(255,176,70,.6),rgba(255,120,30,1))}
+a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none;text-align:center;line-height:1.5}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header><h1>باغ <small style="font-size:11px;color:var(--ok);font-weight:700">نسخه‌ی دزدگیر ✓ ۶</small></h1><div class="st"><span id="sc"><i></i><b>قطع</b></span><span id="sd"><i></i><b>ماژول؟</b></span></div></header>
+<header><h1>باغ <small style="font-size:11px;color:var(--ok);font-weight:700">نسخه‌ی سنسورها ✓ ۱۰</small></h1><div class="st"><span id="sc"><i></i><b>قطع</b></span><span id="sd"><i></i><b>ماژول؟</b></span></div></header>
+<div class="box" id="lcl" style="padding:12px"><a class="btn c5" href="http://192.168.4.1" rel="noopener" style="width:100%;height:48px">ورود محلی: باز کردن مستقیم پنل ماژول (192.168.4.1)</a><div class="hint" style="margin:8px 0 0;text-align:center">گوشی باید به وای‌فای «bagh» ماژول وصل باشد. بدون اینترنت هم کار می‌کند.</div></div>
 <div class="box al" id="alc"><div class="row"><div style="flex:1.7"><div class="alt" id="alT">دزدگیر: ؟</div><div class="hint" id="alS" style="margin:4px 0 0"></div><div class="hint" id="alP" style="margin:6px 0 0;font-weight:700"></div><div class="hint" id="alI" style="margin:6px 0 0"></div></div><button class="btn c3" id="alB" disabled>؟</button></div></div>
 
 <div class="box" id="cfg">
@@ -112,12 +119,13 @@ html.th-bad body::after{background:rgba(235,25,35,.52);animation:thp 1s ease-in-
 <button class="lk" id="tg" hidden>تنظیمات اتصال</button>
 
 <div id="main" hidden>
-  <div class="tabs" id="tabs"><button data-t="L" class="on">چراغ‌ها</button><button data-t="V">حالت سفر</button><button data-t="R">گزارش</button><button data-t="A">دزدگیر</button><button data-t="S">تنظیمات</button></div>
-  <div id="pL"><div class="all"><button class="btn p c1" id="allon">روشن همه</button><button class="btn c2" id="alloff">خاموش همه</button></div><div class="all"><button class="btn c5" id="gsel">انتخاب گروهی</button><button class="btn vt" id="vtog">حالت سفر</button></div><div class="grid" id="grid"></div><div class="gbar" id="gbar" hidden></div>
+  <div class="tabs" id="tabs"><button data-t="L" class="on">چراغ‌ها</button><button data-t="V">سفر</button><button data-t="R">گزارش</button><button data-t="A">دزدگیر</button><button data-t="T">سنسورها</button><button data-t="S">تنظیمات</button></div>
+  <div id="pL"><div class="box" id="tkc" hidden></div><div class="all"><button class="btn p c1" id="allon">روشن همه</button><button class="btn c2" id="alloff">خاموش همه</button></div><div class="all"><button class="btn c5" id="gsel">انتخاب گروهی</button><button class="btn vt" id="vtog">حالت سفر</button></div><div class="grid" id="grid"></div><div class="gbar" id="gbar" hidden></div>
     <div class="hint">برای تغییر نام، رنگ، تایمر، خاموشی خودکار و زمان‌بندی هر چراغ، دکمه‌ی ⚙ روی همان کارت را بزنید. برای تنظیم چند چراغ با هم، «انتخاب گروهی» را بزنید.</div></div>
   <div id="pV" hidden></div>
   <div id="pR" hidden></div>
   <div id="pA" hidden></div>
+  <div id="pT" hidden></div>
   <div id="pS" hidden></div>
 </div>
 <div id="toast" hidden></div>
@@ -156,6 +164,7 @@ function msg(t,err){var m=$('msg');m.textContent=t;m.className=err?'e':'';if(con
 function badge(id,cls,txt){var e=$(id);e.className=cls;e.querySelector('b').textContent=txt}
 function status(){
   var c=ws&&ws.readyState===1&&connected;
+  var lc=$('lcl');if(lc)lc.hidden=!!c;   // the local-entry button is only needed while not connected
   badge('sc',c?'ok':(want?'':'bad'),c?'متصل':(want?'در حال اتصال':'قطع'));
   badge('sd',dev==='online'?'ok':(dev==='offline'?'bad':''),dev==='online'?'ماژول آنلاین':(dev==='offline'?'ماژول آفلاین':'ماژول؟'));
 }
@@ -164,12 +173,12 @@ function ok(){
   if(dev==='offline'){msg('ماژول آفلاین است؛ برق و اینترنت ماژول را بررسی کنید',true);return false}
   return true;
 }
-var TOP=['names','sch','main','stats','log','alarm','gen','guests'];
+var TOP=['names','sch','main','stats','log','alarm','guests'];
 function handle(type,flags,body){
   if(type===2){
     if(body[1]===0){
       clearTimeout(connT);connected=true;gap=2000;gotSub=false;msg('متصل شد ✓',false);
-      var s=[0,1].concat(str('home/lights/+/state'),[0],str('home/device/status'),[0],str('home/alarm/state'),[0],str('home/alarm/pir'),[0],str('home/alarm/fw'),[0],str('home/alarm/info'),[0]);
+      var s=[0,1].concat(str('home/lights/+/state'),[0],str('home/device/status'),[0],str('home/alarm/state'),[0],str('home/alarm/pir'),[0],str('home/alarm/fw'),[0],str('home/alarm/info'),[0],str('home/tank/state'),[0],str('home/tank/hist'),[0]);
       TOP.forEach(function(t){s=s.concat(str('home/cfg/'+t),[0])});
       send(pkt(0x82,s));
       setTimeout(function(){if(connected)cmd('op=get')},1500);
@@ -189,6 +198,8 @@ function handle(type,flags,body){
     else if(topic==='home/alarm/pir'){PIR=(val==='1');pirUI()}
     else if(topic==='home/alarm/fw'){FW=val;pirUI()}
     else if(topic==='home/alarm/info'){setInfo(raw)}
+    else if(topic==='home/tank/state'){setTank(raw)}
+    else if(topic==='home/tank/hist'){setHist(raw)}
     else if(topic==='home/device/status'){dev=val==='ONLINE'?'online':'offline';status()}
     else if(topic.indexOf('home/cfg/')===0){
       var j;try{j=JSON.parse(raw)}catch(e){return}
@@ -197,9 +208,8 @@ function handle(type,flags,body){
       else if(k==='sch'){D.sch=j.sch;if(openI>=0)openSheet(openI,true)}
       else if(k==='main'){D.main=j;D.mainAt=Date.now();render();vtogUI();if(tab==='V')renderV()}
       else if(k==='stats'){D.stats=j.m;if(tab==='R')renderR()}
-      else if(k==='log'){D.log=j.l;if(tab==='R')renderR();if(tab==='A')renderA()}
+      else if(k==='log'){D.log=j.l;D.logAt=Date.now();if(tab==='R')renderR();if(tab==='A')renderA()}
       else if(k==='alarm'){D.al=j;if(tab==='A')renderA();if(tab==='V')renderV()}
-      else if(k==='gen'){D.gen=j;if(tab==='S')renderS()}
       else if(k==='guests'){D.gs=j.g;if(tab==='S')renderS()}
     }
   }
@@ -274,7 +284,7 @@ function setAlarm(v){
   }
   alUI();
 }
-function resetAlarm(){AL=null;PIR=null;FW='';INF=null;theft=false;clearTimeout(greenT);greenT=0;clearTimeout(alPend);alPend=0;setTheme('');alUI()}
+function resetAlarm(){D.tk=null;tankUI();if(tab==='T'&&tB)tkTop();AL=null;PIR=null;FW='';INF=null;theft=false;clearTimeout(greenT);greenT=0;clearTimeout(alPend);alPend=0;setTheme('');alUI()}
 $('alB').onclick=function(){
   if(AL===null||!ok())return;
   pub('home/alarm/set',(AL==='DISARMED'?'ON':'OFF')+tagMe());
@@ -502,13 +512,13 @@ function renderA(){
    +infLine('آخرین مسلح شدن',I&&I.armed>0?fullT(I.armed)+' · '+esc(byTxt(I.as,I.aw)):'—')
    +infLine('آخرین غیرفعال شدن',I&&I.dis>0?fullT(I.dis)+' · '+esc(byTxt(I.ds,I.dw)):'—')
    +infLine('اولین حرکت بعد از مسلح شدن',I&&I.fmot>0?fullT(I.fmot):(I&&I.n>0?'زمان نامشخص':'—'))
-   +infLine('آخرین حرکت',I&&I.mot>0?fullT(I.mot)+' · '+f(I.n)+' بار':(I&&I.n>0?f(I.n)+' بار':'—'))+'<button class="btn c2" id="atest" style="width:100%;margin-top:10px">تست آژیر (۲ ثانیه)</button></div>';
+   +infLine('آخرین حرکت',I&&I.mot>0?fullT(I.mot)+' · '+f(I.n)+' بار':(I&&I.n>0?f(I.n)+' بار':'—'))+'</div>';
   var ev=(D.log||[]).filter(function(e){return e[1]===8}).slice(0,12);
   h+='<div class="box"><h2>تاریخچه‌ی دزدگیر</h2>';
   ev.forEach(function(e){h+='<div class="lg"><i class="'+(e[2]===1?'on':'')+'"></i><span>'+(['غیرفعال شد','مسلح شد','حرکت دیده شد'][e[2]]||'')+'</span><small>'+esc(byTxt(e[3],e[4]))+' · '+fullT(e[0])+'</small></div>'});
   if(!ev.length)h+='<div class="hint">رویدادی در فهرست اخیر نیست (فهرست با خاموش شدن ماژول پاک می‌شود، ولی «آخرین»‌های بالا می‌مانند).</div>';
   h+='</div>';
-  var A=D.al,G=null;
+  var A=D.al;
   if(!A)h+='<div class="box">در حال دریافت تنظیمات دزدگیر از ماژول…</div>';
   else{
     var dy=DAYS.map(function(d){return '<button class="chip'+((A.days>>d[1])&1?' on':'')+'" data-b="'+d[1]+'">'+d[0]+'</button>'}).join('');
@@ -522,18 +532,7 @@ function renderA(){
      +'<div class="hint">با غیرفعال کردن دزدگیر، همین چراغ‌ها خاموش می‌شوند. غیرفعال شدن هر روز در ساعت تعیین‌شده انجام می‌شود.</div>'
      +'<button class="btn p c3" id="asv" style="width:100%;margin-top:12px">ذخیره</button></div>';
   }
-  if(G){
-    h+='<div class="box"><h2>تنظیمات عمومی ماژول</h2>'
-     +'<label>سطح اعلان بله</label><select id="gn"><option value="0">خاموش</option><option value="1">فقط هشدارها</option><option value="2">همه‌ی رویدادها</option></select>'
-     +'<label>بعد از قطع برق</label><select id="gr"><option value="0">همه خاموش</option><option value="1">بازگردانی وضعیت قبلی</option></select>'
-     +'<div class="row" style="margin-top:12px"><div style="flex:3;font-size:13px">کنترل چراغ‌ها با ربات'+(G.tg?'':' (توکن ثبت نشده)')+'</div><span style="flex:none"><input type="checkbox" id="gb"'+(G.bot?' checked':'')+'></span></div>'
-     +'<label>منطقه‌ی زمانی (دقیقه از UTC؛ ایران ۲۱۰)</label><input id="gz" type="number" value="'+G.tz+'">'
-     +'<label>عرض و طول جغرافیایی (برای غروب و طلوع)</label><div class="row"><input id="gla" type="number" step="0.01" value="'+G.lat+'"><input id="glo" type="number" step="0.01" value="'+G.lon+'"></div>'
-     +'<button class="btn p c5" id="gsv" style="width:100%;margin-top:12px">ذخیره</button>'
-     +'<div class="hint">رمزها، توکن ربات، وای‌فای و مهمان‌ها برای امنیت از راه دور تغییر نمی‌کنند؛ آن‌ها را از پنل خود ماژول (داخل شبکه) تغییر دهید.</div></div>';
-  }
   p.innerHTML=h;
-  $('atest').onclick=function(){if(ok()&&confirm('آژیر ۲ ثانیه صدا می‌دهد؛ ادامه می‌دهید؟'))pub('home/alarm/set','TEST'+tagMe())};
   if(A){
     [].forEach.call(p.querySelectorAll('#ad .chip,#al2 .chip'),function(c){c.onclick=function(){c.classList.toggle('on')}});
     $('asv').onclick=function(){
@@ -545,30 +544,12 @@ function renderA(){
       if(cmd('op=alcfg&sch='+s+'&arm='+(a<0?0:a)+'&dis='+(e<0?0:e)+'&days='+d+'&vac='+($('av').checked?1:0)+'&lights='+l))msg('تنظیمات دزدگیر ذخیره شد',false);
     };
   }
-  if(G){
-    $('gn').value=G.notify;$('gr').value=G.restore;
-    $('gsv').onclick=function(){
-      var z=+$('gz').value,la=+$('gla').value,lo=+$('glo').value;
-      if(isNaN(z)||z<-720||z>840||isNaN(la)||la<-90||la>90||isNaN(lo)||lo<-180||lo>180){msg('مقدارها را درست وارد کنید',true);return}
-      if(cmd('op=set&notify='+$('gn').value+'&restore='+$('gr').value+'&bot='+($('gb').checked?1:0)+'&tz='+z+'&lat='+la+'&lon='+lo))msg('تنظیمات ذخیره شد',false);
-    };
-  }
 }
 
 /* ---- settings tab: general settings, guests, restart ---- */
 function pmin(v){var a=(v||'').split(':');return a.length<2?-1:(+a[0])*60+(+a[1])}
 function renderS(){
-  var p=$('pS'),G=D.gen,gs=D.gs,h='',RM=(1<<RES[0])|(1<<RES[1]);
-  if(G){
-    h+='<div class="box"><h2>تنظیمات عمومی ماژول</h2>'
-     +'<label>سطح اعلان بله</label><select id="gn"><option value="0">خاموش</option><option value="1">فقط هشدارها</option><option value="2">همه‌ی رویدادها</option></select>'
-     +'<label>بعد از قطع برق</label><select id="gr"><option value="0">همه خاموش</option><option value="1">بازگردانی وضعیت قبلی</option></select>'
-     +'<div class="row" style="margin-top:12px"><div style="flex:3;font-size:13px">کنترل چراغ‌ها با ربات'+(G.tg?'':' (توکن ثبت نشده)')+'</div><span style="flex:none"><input type="checkbox" id="gb"'+(G.bot?' checked':'')+'></span></div>'
-     +'<label>منطقه‌ی زمانی (دقیقه از UTC؛ ایران ۲۱۰)</label><input id="gz" type="number" value="'+G.tz+'">'
-     +'<label>عرض و طول جغرافیایی (برای غروب و طلوع)</label><div class="row"><input id="gla" type="number" step="0.01" value="'+G.lat+'"><input id="glo" type="number" step="0.01" value="'+G.lon+'"></div>'
-     +'<button class="btn p c5" id="gsv" style="width:100%;margin-top:12px">ذخیره</button></div>';
-  }else h+='<div class="box">در حال دریافت تنظیمات از ماژول…</div>';
-  h+='<div class="box"><h2>مهمان‌ها</h2>';
+  var p=$('pS'),gs=D.gs,h='<div class="box"><h2>مهمان‌ها</h2>',RM=(1<<RES[0])|(1<<RES[1]);
   if(!gs)h+='<div class="hint">در حال دریافت…</div>';
   else if(!gs.length)h+='<div class="hint">مهمانی تعریف نشده است.</div>';
   else gs.forEach(function(g){
@@ -578,28 +559,10 @@ function renderS(){
      +'<label>مجاز از ساعت تا ساعت</label><div class="row"><input class="gfr" type="time" value="'+hm(g[4])+'"><input class="gun" type="time" value="'+hm(Math.min(g[5],1439))+'"></div>'
      +'<label>چراغ‌های مجاز</label><div class="chips gl">'+lm+'</div>'
      +'<label>دسترسی به دزدگیر</label><select class="gap"><option value="0"'+(ap===0?' selected':'')+'>ندارد</option><option value="1"'+(ap===1?' selected':'')+'>فقط خاموش کردن</option><option value="2"'+(ap===2?' selected':'')+'>روشن و خاموش کردن</option></select>'
-     +'<div class="row" style="margin-top:10px"><button class="btn p c3 gsv2" style="flex:2">ذخیره‌ی این مهمان</button><button class="btn c4 gdel" style="flex:1">حذف</button></div></div>';
+     +'<button class="btn p c3 gsv2" style="width:100%;margin-top:10px">ذخیره‌ی این مهمان</button></div>';
   });
-  var cnt=(gs||[]).length,lmAdd=[0,1,2,3,4,5,6,7].filter(function(i){return RES.indexOf(i)<0}).map(function(i){return '<button class="chip on" data-i="'+i+'">'+esc(nm(i))+'</button>'}).join('');
-  if(gs&&cnt<6)h+='<div class="gcard" id="gnew"><b>افزودن مهمان جدید</b>'
-   +'<label>نام</label><input id="nn" maxlength="19" placeholder="مثلاً نظافتچی">'
-   +'<label>رمز ورود مهمان (۴ تا ۸ کاراکتر)</label><input id="np" maxlength="8" placeholder="رمز" style="direction:ltr">'
-   +'<label>مجاز از ساعت تا ساعت</label><div class="row"><input id="nf" type="time" value="08:00"><input id="nu" type="time" value="23:59"></div>'
-   +'<label>چراغ‌های مجاز</label><div class="chips" id="nl">'+lmAdd+'</div>'
-   +'<label>دسترسی به دزدگیر</label><select id="na"><option value="0">ندارد</option><option value="1">فقط خاموش کردن</option><option value="2">روشن و خاموش کردن</option></select>'
-   +'<button class="btn p c3" id="nadd" style="width:100%;margin-top:10px">افزودن مهمان</button></div>';
-  else if(gs)h+='<div class="hint">ظرفیت مهمان‌ها (۶ نفر) پر است؛ برای افزودن، یکی را حذف کنید.</div>';
-  h+='<div class="hint">رمز مهمان فقط هنگام افزودن ارسال می‌شود و هیچ‌وقت نمایش داده نمی‌شود. تغییر رمز یک مهمان: او را حذف و دوباره اضافه کنید.</div></div>';
-  h+='<div class="box"><h2>سیستم</h2><button class="btn c4" id="rst" style="width:100%">راه‌اندازی مجدد ماژول</button><div class="hint">ماژول چند ثانیه قطع می‌شود و دوباره وصل می‌شود. وضعیت دزدگیر و تنظیمات حفظ می‌شود.</div></div>';
+  h+='<div class="hint">افزودن و حذف مهمان، تغییر رمز و تنظیمات عمومی ماژول فقط از پنل خود ماژول انجام می‌شود.</div></div>';
   p.innerHTML=h;
-  if(G){
-    $('gn').value=G.notify;$('gr').value=G.restore;
-    $('gsv').onclick=function(){
-      var z=+$('gz').value,la=+$('gla').value,lo=+$('glo').value;
-      if(isNaN(z)||z<-720||z>840||isNaN(la)||la<-90||la>90||isNaN(lo)||lo<-180||lo>180){msg('مقدارها را درست وارد کنید',true);return}
-      if(cmd('op=set&notify='+$('gn').value+'&restore='+$('gr').value+'&bot='+($('gb').checked?1:0)+'&tz='+z+'&lat='+la+'&lon='+lo))msg('تنظیمات ذخیره شد',false);
-    };
-  }
   [].forEach.call(p.querySelectorAll('.gcard'),function(c){
     var g=+c.dataset.g,orig=(gs||[]).filter(function(x){return x[0]===g})[0]||[];
     [].forEach.call(c.querySelectorAll('.gl .chip'),function(b){b.onclick=function(){b.classList.toggle('on')}});
@@ -611,36 +574,127 @@ function renderS(){
       if(cmd('op=guest&g='+g+'&n='+encodeURIComponent(nmv)+'&en='+(c.querySelector('.gen').checked?1:0)+'&mask='+m+'&from='+fr+'&until='+un+'&ap='+c.querySelector('.gap').value))msg('مهمان ذخیره شد',false);
     };
   });
-  [].forEach.call(p.querySelectorAll('.gcard[data-g]'),function(c){
-    c.querySelector('.gdel').onclick=function(){var g=+c.dataset.g,o=(gs||[]).filter(function(x){return x[0]===g})[0]||[];if(ok()&&confirm('مهمان «'+(o[1]||'')+'» حذف شود؟'))if(cmd('op=guestdel&g='+g))msg('مهمان حذف شد',false)};
-  });
-  if($('nadd')){
-    [].forEach.call(p.querySelectorAll('#nl .chip'),function(b){b.onclick=function(){b.classList.toggle('on')}});
-    $('nadd').onclick=function(){
-      var nmv=$('nn').value.trim(),pw=$('np').value.trim(),fr=pmin($('nf').value),un=pmin($('nu').value),m=0;
-      [].forEach.call(p.querySelectorAll('#nl .chip.on'),function(b){m|=1<<(+b.dataset.i)});
-      if(un===1439)un=1440;
-      if(!nmv){msg('نام مهمان را وارد کنید',true);return}
-      if(pw.length<4||pw.length>8){msg('رمز باید ۴ تا ۸ کاراکتر باشد',true);return}
-      if(fr<0||un<1||un<=fr){msg('ساعت پایان باید بعد از شروع باشد',true);return}
-      var before=(D.gs||[]).length;
-      if(cmd('op=guestadd&n='+encodeURIComponent(nmv)+'&pw='+encodeURIComponent(pw)+'&from='+fr+'&until='+un+'&mask='+m+'&ap='+$('na').value)){
-        msg('درخواست افزودن ارسال شد',false);
-        setTimeout(function(){if((D.gs||[]).length<=before)msg('مهمان اضافه نشد؛ رمز تکراری است یا با رمز مالک یکی است',true)},3500);
-      }
-    };
-  }
-  $('rst').onclick=function(){if(ok()&&confirm('ماژول دوباره راه‌اندازی شود؟'))cmd('op=restart')};
 }
+
+/* ---- water tank, temperature and rain (sent by the Wemos tank module to the garden module, published on MQTT) ---- */
+var tB=false;
+function tkAge(){var T=D.tk;return T?T.a+Math.floor((Date.now()-T.at)/1000):0}
+function tkOn(){var T=D.tk;return !!T&&tkAge()<=Math.max(90,(T.iv||30)*2+30)}
+function tkCol(T,o){return (!o||T.p<0)?'#98a1a8':(T.p<=T.l?'#ff6b6b':(T.p>=T.h?'#57d38c':'#5b9cff'))}
+function tkAgo(s){return s<60?f(s)+' ثانیه':(s<3600?f(Math.floor(s/60))+' دقیقه':(s<86400?f(Math.floor(s/3600))+' ساعت':f(Math.floor(s/86400))+' روز'))}
+function tkDec(n){return f(n.toFixed(1)).replace('.','٫')}
+function tkTemp(t){return t>-900?tkDec(t/10)+'°':'—'}
+function tkSer(){
+  var H=D.th;if(!H)return {p:[],t:[],r:[]};
+  return {p:H.p.map(function(x){return x<0?null:x}),t:H.t.map(function(x){return x<=-900?null:x/10}),r:H.r.map(function(x){return x<0?null:x})};
+}
+function tkChart(a,o){
+  var H=D.th,N=(H&&H.m)||72,W=320,Hh=o.h||64,pl=o.ax?34:4,pr=4,pt=6,pb=o.ax?18:4,iw=W-pl-pr,ih=Hh-pt-pb,v=a.filter(function(x){return x!==null});
+  if(v.length<2)return '<div class="hint" style="margin:8px 0;text-align:center">هنوز داده‌ی کافی برای گراف نیست؛ هر '+f((H&&H.i)||20)+' دقیقه یک نقطه ثبت می‌شود.</div>';
+  var mn=o.min!=null?o.min:Math.min.apply(null,v),mx=o.max!=null?o.max:Math.max.apply(null,v);
+  if(mx-mn<(o.span||1)){var c=(mx+mn)/2;mn=c-(o.span||1)/2;mx=c+(o.span||1)/2}
+  var n=a.length,d='',ar='',dots='',seg=[];
+  function X(i){return pl+iw-(n-1-i)*iw/(N-1)}
+  function Y(x){return pt+ih*(1-(x-mn)/(mx-mn))}
+  function flush(){
+    if(seg.length>1){var p='';seg.forEach(function(q,k){p+=(k?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)});d+=p;ar+=p+'L'+seg[seg.length-1][0].toFixed(1)+' '+(pt+ih)+'L'+seg[0][0].toFixed(1)+' '+(pt+ih)+'Z'}
+    else if(seg.length==1)dots+='<circle cx="'+seg[0][0].toFixed(1)+'" cy="'+seg[0][1].toFixed(1)+'" r="2" fill="'+o.c+'"/>';
+    seg=[];
+  }
+  a.forEach(function(x,i){if(x===null){flush();return}seg.push([X(i),Y(x)])});flush();
+  var ax='';
+  if(o.ax){
+    var hrs=Math.round((N-1)*((H&&H.i)||20)/60);
+    ax='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+pt+'" y2="'+pt+'" stroke="currentColor" opacity=".18"/><line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+(pt+ih/2)+'" y2="'+(pt+ih/2)+'" stroke="currentColor" opacity=".1"/><line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+(pt+ih)+'" y2="'+(pt+ih)+'" stroke="currentColor" opacity=".18"/>'
+     +'<text x="'+(pl-4)+'" y="'+(pt+4)+'" text-anchor="end" font-size="9" fill="currentColor" opacity=".75">'+o.lab(mx)+'</text>'
+     +'<text x="'+(pl-4)+'" y="'+(pt+ih+3)+'" text-anchor="end" font-size="9" fill="currentColor" opacity=".75">'+o.lab(mn)+'</text>'
+     +'<text x="'+pl+'" y="'+(Hh-4)+'" font-size="9" fill="currentColor" opacity=".75">'+f(hrs)+' ساعت پیش</text>'
+     +'<text x="'+(W-pr)+'" y="'+(Hh-4)+'" text-anchor="end" font-size="9" fill="currentColor" opacity=".75">اکنون</text>';
+  }
+  return '<svg viewBox="0 0 '+W+' '+Hh+'" style="width:100%;height:auto;display:block;direction:ltr;color:var(--mut)">'+ax+'<path d="'+ar+'" fill="'+o.c+'" opacity=".16"/><path d="'+d+'" fill="none" stroke="'+o.c+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'+dots+'</svg>';
+}
+var TKC=['#5b9cff','#ffb347','#40d6e0'];
+function tkRain(T){return T.w<0?'—':f(T.w)+'٪'}
+function tkRainSub(T){return T.w<0?'':(T.w>=30?'می‌بارد':'خشک')}
+function tkTile(i,l,v,c,s){return '<div class="tt"><small>'+i+' '+l+'</small><b style="color:'+c+'">'+v+'</b><small>'+(s||'&nbsp;')+'</small></div>'}
+function tankUI(){
+  var e=$('tkc');if(!e)return;
+  var T=D.tk;
+  if(!T){e.hidden=true;return}
+  var o=tkOn(),col=tkCol(T,o),s=tkSer();
+  e.hidden=false;e.style.borderColor=o?col:'';e.style.cursor='pointer';
+  e.innerHTML='<div class="row" style="align-items:center"><b style="flex:1.2">سنسورهای باغ</b><span style="flex:2;text-align:left;font-size:11px;color:'+(o?'#57d38c':'#ff6b6b')+'">● '+(o?'ماژول منبع آب وصل است':'ماژول منبع آب آفلاین · '+tkAgo(tkAge())+' پیش')+'</span></div>'
+   +'<div class="t3">'+tkTile('💧','آب منبع',T.p>=0?f(T.p)+'٪':'—',col,T.p>=0?f(Math.round(T.d/10))+' سانتی‌متر تا آب':'')+tkTile('🌡','دما',tkTemp(T.t),TKC[1],'')+tkTile('🌧','باران',tkRain(T),TKC[2],tkRainSub(T))+'</div>'
+   +'<div class="t3" style="margin-top:6px"><div>'+tkChart(s.p,{c:col,min:0,max:100,h:38})+'</div><div>'+tkChart(s.t,{c:TKC[1],span:4,h:38})+'</div><div>'+tkChart(s.r,{c:TKC[2],min:0,max:100,h:38})+'</div></div>'
+   +'<div class="hint" style="text-align:center;margin:6px 0 0">گراف ۲۴ ساعت گذشته · برای جزئیات بزنید</div>';
+  e.onclick=function(){setTab('T')};
+}
+function setTank(r){
+  try{
+    var j=JSON.parse(r);
+    D.tk={p:j.p,d:j.d,a:j.a,e:j.e,f:j.f,l:j.l,h:j.h,t:(j.t==null?-999:j.t),w:(j.w==null?-1:j.w),rs:j.rs||0,iv:j.iv||30,up:j.up||0,ip:String(j.ip||'').replace(/[^0-9.]/g,''),at:Date.now()};
+    tankUI();if(tab==='T'){if(tB&&$('tk_s'))tkTop();else renderT()}
+  }catch(x){}
+}
+function setHist(r){
+  try{
+    var j=JSON.parse(r);
+    if(!j||!j.p)return;
+    D.th=j;tankUI();if(tab==='T'&&tB)tkTop();
+  }catch(x){}
+}
+function tkBox(t,v,sub,c,ch){return '<div class="box"><div class="row" style="align-items:center"><b style="flex:1.5">'+t+'</b><span class="tv" style="flex:1;text-align:left;color:'+c+'">'+v+'</span></div>'+(sub?'<div class="hint" style="margin:0 0 4px">'+sub+'</div>':'')+ch+'</div>'}
+function tkTop(){
+  var e=$('tk_top');if(!e)return;
+  var T=D.tk,h='';
+  if(!T){e.innerHTML='<div class="box" style="border-color:rgba(255,107,107,.8)"><b>ماژول منبع آب (Wemos)</b><div class="hint">هنوز چیزی از این ماژول دریافت نشده است. این‌ها را بررسی کنید:<br>۱) برق ماژول Wemos روشن باشد.<br>۲) رمز وای‌فای در کد Wemos (WIFI_PASS) با رمز وای‌فای ماژول باغ یکی باشد.<br>۳) در باغ، با گوشی به وای‌فای «bagh-tank» وصل شوید و آدرس 192.168.5.1 را باز کنید؛ آن صفحه دلیل را نشان می‌دهد.</div></div>';return}
+  var o=tkOn(),s=tkSer(),col=tkCol(T,o),vs=s.t.filter(function(x){return x!==null});
+  h+='<div class="box" style="border-color:'+(o?'rgba(87,211,140,.8)':'rgba(255,107,107,.9)')+'"><div class="row" style="align-items:center"><b style="flex:1.4">ماژول منبع آب (Wemos)</b><span style="flex:1.6;text-align:left;font-size:12px;color:'+(o?'#57d38c':'#ff6b6b')+'">● '+(o?'وصل به ماژول باغ':'قطع')+'</span></div>'
+   +'<div class="rp" style="margin-top:8px"><span>آخرین دریافت</span><b>'+tkAgo(tkAge())+' پیش</b></div>'
+   +'<div class="rp" style="margin-top:6px"><span>قدرت سیگنال وای‌فای</span><b style="direction:ltr">'+(T.rs?T.rs+' dBm':'—')+'</b></div>'
+   +'<div class="rp" style="margin-top:6px"><span>روشن بودن ماژول</span><b>'+(T.up?tkAgo(T.up):'—')+'</b></div>'
+   +(T.ip?'<div class="rp" style="margin-top:6px"><span>آدرس ماژول در شبکه‌ی باغ</span><b style="direction:ltr">'+T.ip+'</b></div>':'')
+   +'<div class="hint">'+(o?'':'ماژول منبع آب جواب نمی‌دهد؛ برق، سیم‌ها و فاصله تا ماژول باغ را بررسی کنید. ')+'برای دیدن خود ماژول به‌تنهایی: در باغ با گوشی به وای‌فای «bagh-tank» وصل شوید و آدرس 192.168.5.1 را باز کنید'+(T.ip?'، یا وقتی گوشی به وای‌فای bagh وصل است آدرس '+T.ip+' را باز کنید':'')+'.</div><button class="btn p c2" id="tk_now" style="width:100%;margin-top:10px">اندازه‌گیری و ارسال همین حالا</button></div>';
+  h+=tkBox('آب منبع',T.p>=0?f(T.p)+'٪':'—',T.d>0?'فاصله‌ی سنسور تا آب: '+f(Math.round(T.d/10))+' سانتی‌متر':'اندازه‌گیری فاصله ناموفق بود (سیم‌ها یا فاصله زیر ۲۰ سانتی‌متر)',col,tkChart(s.p,{c:col,min:0,max:100,ax:1,h:110,lab:function(x){return f(Math.round(x))+'٪'}}));
+  h+=tkBox('دما',tkTemp(T.t),T.t>-900?(vs.length>1?'کمترین '+tkDec(Math.min.apply(null,vs))+'° · بیشترین '+tkDec(Math.max.apply(null,vs))+'° در ۲۴ ساعت گذشته':''):'سنسور دما (DS18B20) خوانده نشد؛ سیم‌ها و مقاومت ۴٫۷ کیلو را بررسی کنید',TKC[1],tkChart(s.t,{c:TKC[1],span:4,ax:1,h:110,lab:function(x){return tkDec(x)+'°'}}));
+  h+=tkBox('باران',tkRain(T),T.w<0?'سنسور باران خوانده نشد':tkRainSub(T),TKC[2],tkChart(s.r,{c:TKC[2],min:0,max:100,ax:1,h:110,lab:function(x){return f(Math.round(x))+'٪'}}));
+  e.innerHTML=h;
+  var nb=$('tk_now');if(nb)nb.onclick=function(){if(cmd('op=tanknow'))msg('درخواست ارسال شد؛ چند ثانیه صبر کنید',false)};
+}
+function renderT(){
+  tB=true;var p=$('pT'),T=D.tk;
+  var h='<div id="tk_top"></div>';
+  if(T)h+='<div class="box"><h2>تنظیم منبع آب</h2>'
+   +'<label>فاصله‌ی سنسور تا آب وقتی منبع خالی است (سانتی‌متر)</label><input id="tk_e" type="number" value="'+T.e+'">'
+   +'<label>فاصله‌ی سنسور تا آب وقتی منبع پر است (سانتی‌متر)</label><input id="tk_f" type="number" value="'+T.f+'">'
+   +'<label>پیام کم‌آبی زیر (٪)</label><input id="tk_l" type="number" value="'+T.l+'">'
+   +'<label>پیام پر شدن بالای (٪)</label><input id="tk_h" type="number" value="'+T.h+'">'
+   +'<div class="hint">برای تنظیم دقیق: وقتی منبع خالی است «همین فاصله = خالی» را بزنید و ذخیره کنید؛ وقتی پر است «همین فاصله = پر» را بزنید و ذخیره کنید.</div>'
+   +'<div class="row" style="margin-top:10px"><button class="btn c2" id="tk_se">همین فاصله = خالی</button><button class="btn c2" id="tk_sf">همین فاصله = پر</button></div>'
+   +'<button class="btn p c3" id="tk_s" style="width:100%;margin-top:12px">ذخیره</button></div>';
+  p.innerHTML=h;tkTop();
+  if(!T)return;
+  function put(id){var D2=D.tk;if(!D2||!(D2.d>0)){msg('فاصله‌ای از سنسور دریافت نشده',true);return}$(id).value=Math.round(D2.d/10);msg('عدد گذاشته شد؛ ذخیره را بزنید',false)}
+  $('tk_se').onclick=function(){put('tk_e')};
+  $('tk_sf').onclick=function(){put('tk_f')};
+  $('tk_s').onclick=function(){
+    var e=+$('tk_e').value,fv=+$('tk_f').value,l=+$('tk_l').value,h2=+$('tk_h').value;
+    if(!(e>=20&&e<=800)||!(fv>=5)||fv+10>e||!(l>=1&&l<=50)||!(h2>=60&&h2<=100)){msg('عددها معتبر نیستند (پر باید حداقل ۱۰ سانتی‌متر کمتر از خالی باشد)',true);return}
+    if(cmd('op=tank&e='+e+'&f='+fv+'&l='+l+'&h='+h2))msg('تنظیمات منبع ذخیره شد',false);
+  };
+}
+setInterval(function(){if(tab==='T'&&tB)tkTop();else if(tab==='L')tankUI()},10000);
+
 
 /* ---- tabs / wiring ---- */
 function setTab(t){
   tab=t;[].forEach.call($('tabs').children,function(b){b.classList.toggle('on',b.dataset.t===t)});
-  $('pL').hidden=t!=='L';$('pV').hidden=t!=='V';$('pR').hidden=t!=='R';$('pA').hidden=t!=='A';$('pS').hidden=t!=='S';
-  if(t==='V'){renderV();cmd('op=get')}
+  $('pL').hidden=t!=='L';$('pV').hidden=t!=='V';$('pR').hidden=t!=='R';$('pA').hidden=t!=='A';$('pT').hidden=t!=='T';$('pS').hidden=t!=='S';
+  if(t==='V'){renderV();if(!D.main||!D.al)cmd('op=get')}
   if(t==='R'){renderR();cmd('op=rep')}
-  if(t==='A'){renderA();cmd('op=get');cmd('op=rep')}
-  if(t==='S'){renderS();cmd('op=get')}
+  if(t==='A'){renderA();if(!D.al)cmd('op=get');if(!D.log||Date.now()-(D.logAt||0)>60000)cmd('op=rep')}
+  if(t==='T'){tB=false;renderT()}
+  if(t==='S'){renderS();if(!D.gs)cmd('op=get')}
 }
 [].forEach.call($('tabs').children,function(b){b.onclick=function(){setTab(b.dataset.t)}});
 $('go').onclick=open;$('stop').onclick=closeC;
@@ -652,7 +706,7 @@ setInterval(function(){if(connected&&tab==='L'&&D.main)tickSubs()},1000);
 setInterval(function(){if(connected&&!document.hidden&&dev==='online')pub('home/cfg/cmd','op=main')},30000);
 var c=ld('bagh_cfg',null);
 if(c){$('host').value=c.host;$('port').value=c.port;$('user').value=c.user;$('pass').value=c.pass;$('me').value=c.me||'';if(c.me)open()}
-render();gbarUI();vtogUI();status();alUI();
+render();gbarUI();vtogUI();status();alUI();setInterval(tankUI,30000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&want&&!connected){gap=2000;open()}});
 })();
 </script>
