@@ -1,0 +1,1595 @@
+<!DOCTYPE html>
+<!--
+  CHANGE LOG  (this file = remote web page of the Bagh garden module)
+
+  v37 - RESTRUCTURE: every menu only has its own things, and a HOME page that the person fills.
+   1. SENSORS: the sensors card (squares water / temperature / rain + the weather squares + sunrise line + alerts) moved from the first page
+      to the top of the SENSORS tab, above the weather card (forecast). The lights tab only has the lights (all on / off, group, travel mode,
+      the lights, their settings).
+   2. ALARM: the alarm card (state + arm / disarm button) was above every page; now it is only in the ALARM tab.
+   3. HOME page (new first button of the bottom bar, "خانه"): shows what the person chose, live. Every menu (lights, alarm, sensors) has the button
+      "🏠 افزودن به خانه" with a tick list of its things: all lights on / off, each light (tap = switch), the alarm card (state + button), each square
+      separately (tank water, tank temperature, rain sensor, air temperature, humidity, wind, rain today, soil, ET0), sunrise / sunset line,
+      weather alerts, full forecast. On the home page "✎ شخصی‌سازی" lists everything and has ▲ ▼ ✕ for the order and for removing.
+      The choice is kept on the phone (localStorage homew). When something is on the home page, the page opens on it first.
+   4. SMS / CALL panel, same separation (sections: lights / alarm / sensors / settings): lights = all on / off + each light; alarm = on / off;
+      sensors = the ONLINE weather read by the phone (squares + forecast, same fixed coordinates; works when the garden has no internet, needs the
+      internet of the phone); settings = restarts + number, PIN, pause, direct link. REMOVED from this panel: the "خروج / ورود" card and the
+      "وضعیت و سنسورها" card (status / sensors SMS buttons and the box for pasting the answer). The module firmware 71 still understands
+      "خروج" and "ورود" (not used by this page).
+   Nothing else changed.
+
+  v36 - MORE WEATHER DATA (all read by the phone from open-meteo.com, same fixed coordinates; if the service refuses the long request the page
+        asks again for the basic data of v35 and simply hides the extra items):
+   1. Sensors card (lights tab): the weather is now two rows of squares under water / temperature / rain:
+      row 1 = air temperature + weather type, air HUMIDITY, wind (with gust);
+      row 2 = rain today (% and mm), SOIL moisture (% + soil temperature), EVAPOTRANSPIRATION ET0 (mm of water lost today + need level).
+      Under them one line with SUNRISE / SUNSET (and the UV of today) - useful for the lights.
+   2. ALERTS (small coloured lines under the squares and at the top of the weather card): frost (lowest temperature today / tomorrow 2 degrees or less,
+      red at 0 or less), strong gusts (50 km/h or more, red at 70), rain within the next 6 hours (with the amount), very high UV (8 or more).
+   3. Weather card at the top of the sensors tab (the forecast): now / feels-like / wind, sunrise + sunset, UV, soil, ET0, gusts, rain of the next
+      6 hours and the chance of rain hour by hour (8 hours), and 3 days with max / min, chance of rain and rain amount in mm.
+      Values are estimates of the weather service for that place (soil moisture and ET0 are models, not measurements).
+      Nothing else changed (the weather card is still only a reading; it does not switch anything).
+
+  v35 - the weather is no longer a separate card on the lights tab. It is now INSIDE the sensors card (the one with the squares water /
+        temperature / rain): a second row of three squares under them: air temperature + weather type, chance of rain today, wind speed.
+        (They use the coordinates fixed in v34 and the internet of the phone; grey when the data is older than 1 hour. A tap on a square opens
+        the sensors tab.) The card is also shown when the tank module has sent nothing yet but the weather is known.
+        The FORECAST (now, feels-like, humidity, wind and today + 2 days) stays only in the weather card at the top of the sensors tab
+        (menu "سنسورها"). Nothing else changed.
+
+  v34 - (1) the weather card "آب‌وهوای باغ" now uses the FIXED coordinates of the garden (29.581852, 52.260598; constants PWLAT / PWLON in the
+        script): the buttons "موقعیت فعلی گوشی" and "نوشتن مختصات" and every position question are removed. To move the place, change
+        these two numbers in the file. (2) the same card is also at the TOP of the sensors tab (it was only on the lights tab); both
+        cards show the same data from one request of the phone (open-meteo.com, internet of the phone). (3) the squares of the sensors
+        card (water / temperature / rain) are a little smaller: less padding, smaller numbers and bar. The big charts of the sensors tab are unchanged.
+        The old saved location (pwloc) is ignored. Nothing else changed.
+
+  v33 - NEW card "آب‌وهوای باغ (از طریق گوشی)" on the lights tab, under the sensors card. The PHONE reads the weather from the free service
+        open-meteo.com (no key; needs the internet of the phone, the garden module is not used): temperature now, feels-like, humidity,
+        wind, weather type, and for today + 2 days: max / min temperature and chance of rain. The place is the phone position
+        (button "موقعیت فعلی گوشی", press it in the garden; needs the position permission and https) or typed coordinates
+        ("35.70, 51.40"). Place and the last answer are saved on the phone (localStorage pwloc / pwdata): without internet the old answer
+        is shown marked "قدیمی". It refreshes every 30 minutes while the page is open. When the tank module has a temperature, the card
+        also compares it with the weather service. The sensors of the garden and the weather effects of the page are NOT changed.
+        The SMS / call page has no weather card, because it is used without internet; the module sends water / temperature / rain by SMS ("سنسور").
+
+  v32 - fix in the SMS / call page: (1) the messages (for example "enter the number of the module first") were shown at the TOP of the
+        page, so after scrolling down to the buttons nothing seemed to happen. They are now a bar at the BOTTOM of the screen.
+        (2) when an SMS button is pressed the bar shows the text of the command with a "کپی متن" button: if a phone does not put the
+        text into the messaging app by itself, copy it and paste it there. (3) the messaging app / dialer is opened by a link click
+        (works in more browsers than a plain page change, for example when the page was added to the home screen). (4) spaces, dashes
+        and brackets in the number of the module are removed before the call / SMS. (5) if the number is missing, the settings open.
+
+  v31 - improvements of the SMS / call remote page (#offp). Only this file changes for items 1, 2, 3, 5, 6; item 4 also needs the
+        garden firmware 71 (bagh_lights_alarm_71.ino); item 7 is a separate Android project (bagh_sms_android).
+   1. DIRECT LINK: the address of this page + "#sms" opens the SMS / call page at once (no connection screen first). The page shows
+      the link (Settings of the page > "direct link", with a copy button); open it in the browser and use "Add to Home Screen".
+      Closing the page removes the #sms from the address.
+   2. OFFLINE USE: the page registers sw.js (file next to this page, only when the page is opened from http / https; the browser
+      needs https for it). sw.js keeps a copy of the page, so it opens even with no internet. The page tells whether it is active.
+      If this file is saved on the phone itself, nothing is needed.
+   3. CONFIRMATION: the sensitive commands (alarm off, arriving home, both restarts) first ask "Are you sure?" and need the PIN.
+   4. LEAVING / ARRIVING buttons ("خروج از خانه" = all lights off + alarm on, SMS "خروج از خانه" or keypad code 5;
+      "ورود به خانه" = alarm off + all lights on, SMS "ورود به خانه" + PIN or keypad code 6). Needs the garden firmware 71.
+      An older module answers "نامفهوم بود" to these two texts (nothing else breaks).
+   5. LAST COMMAND: the page remembers the last command prepared on this phone (name, SMS / call, how long ago) and shows it on top.
+      It only means "prepared"; whether the SMS was really sent is shown by the messaging app.
+   6. ANSWER BOX: copy the SMS answer of the module (button "چسباندن" or paste by hand) -> "نمایش مرتب" shows it as tidy tiles
+      (water %, temperature, rain %, lights, alarm ...). The last pasted answer is kept on the phone (localStorage smrep).
+      A web page cannot read the SMS of the phone (iPhone and Android do not allow it), so this one step is by hand.
+   Not changed: the commands of v29 / v30, the normal remote, the module firmware (except item 4).
+
+  v30 - the SMS / call remote page (#offp) now looks like the normal remote: tabs for SMS / call, alarm card, light tiles
+        (icon, name, colour, on / off) , sensors, restart, and the settings folded at the bottom. The commands are the same as v29.
+        The page only PREPARES the SMS (sms: link); the answer of the module is read in the phone messaging app.
+
+  v29 - "remote without internet" (SMS / phone-call remote). The garden firmware and the SIM module are NOT changed;
+        everything below only uses the commands they already understand (simCommand / simKeypad in bagh_lights_alarm_70.ino).
+   1. SMS / CALL REMOTE page (#offp, code block marked "v29" in the script). It is a full-screen page that opens in two cases:
+        a) connection screen > button "اینترنت ندارم؛ ریموت پیامکی" (no internet on the phone, no server connection needed);
+        b) the remote IS connected to the server but the garden module is OFFLINE: any action button shows a question
+           (#offq) "send by SMS?"; "Yes" only opens the SMS/CALL page, nothing is sent; the person then picks the command again.
+      Every button there prepares the command, the person only presses Send / the call button:
+        - mode SMS : opens the phone's messaging app (sms: link) with the SIM800 number and the command text.
+                     "alarm off" and "reset" need the command PIN, which is appended to the text.
+        - mode CALL: opens the dialer (tel: link) with the SIM800 number + commas (2 s pause each, set in "pause") + PIN + code + %23 (#).
+                     The SIM module answers after 3 rings (ATA) and then reads the keypad: PIN + code + '#'.
+                     Codes: 1 alarm on, 0 alarm off, 2 status+sensors (answer comes by SMS), 3/4 all lights on/off,
+                     1x / 0x light x on/off, 9 restart garden module, 8 restart only the remote (MQTT) link.
+      The mode (SMS/CALL), SIM number, PIN and pause are saved on the phone (localStorage: smmode, smnum, smpin, smpause).
+   2. ok() now takes a "quiet" flag: passive requests (op=get, op=rep) keep the old red message, every real user action while
+      the module is offline opens the question of item 1b.
+   3. The SIM number is remembered whenever the module sends its SMS settings; light names are remembered (localStorage lnames)
+      so the offline page can show them.
+   4. Signal ("antenna") icons in the header are smaller (.sgv / .sgm em).
+   5. Version label in the header and the page title raised to v29.
+  Not done on purpose: group select, timers, schedules and settings cannot be sent by SMS/call (the module does not understand them).
+  TO DO (separate work): wireless door sensor (RXB22 315 MHz receiver) - only discussed, not built.
+
+  v28 and older: see the comments inside the script.
+-->
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1210">
+<meta http-equiv="Cache-Control" content="no-store">
+<title>چراغ‌های باغ - از راه دور (دزدگیر + سنسورها + پیامک v23) · v37</title>
+<style>
+:root{--bg:#0a1311;--tx:#f2f7f3;--mut:#b2c4b9;--ok:#57d38c;--bad:#ff6b6b;--glass:rgba(18,32,27,.50);--gb:rgba(255,255,255,.17)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(6,14,11,.22),rgba(6,14,11,.5)),url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20400%20800%27%20preserveAspectRatio%3D%27xMidYMax%20slice%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27g%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23050d12%27%2F%3E%3Cstop%20offset%3D%27.55%27%20stop-color%3D%27%230d2a2a%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%2314402f%27%2F%3E%3C%2FlinearGradient%3E%3CradialGradient%20id%3D%27m%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23ffe9b0%27%20stop-opacity%3D%27.55%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23ffe9b0%27%20stop-opacity%3D%270%27%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%27400%27%20height%3D%27800%27%20fill%3D%27url%28%23g%29%27%2F%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27130%27%20r%3D%2790%27%20fill%3D%27url%28%23m%29%27%2F%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27130%27%20r%3D%2726%27%20fill%3D%27%23fff1c9%27%2F%3E%3Cg%20fill%3D%27%23fff%27%20opacity%3D%27.7%27%3E%3Ccircle%20cx%3D%2740%27%20cy%3D%2770%27%20r%3D%271.4%27%2F%3E%3Ccircle%20cx%3D%27120%27%20cy%3D%27140%27%20r%3D%271.2%27%2F%3E%3Ccircle%20cx%3D%27200%27%20cy%3D%2760%27%20r%3D%271.6%27%2F%3E%3Ccircle%20cx%3D%2770%27%20cy%3D%27210%27%20r%3D%271%27%2F%3E%3Ccircle%20cx%3D%27360%27%20cy%3D%27250%27%20r%3D%271.3%27%2F%3E%3Ccircle%20cx%3D%27170%27%20cy%3D%27250%27%20r%3D%271%27%2F%3E%3Ccircle%20cx%3D%27250%27%20cy%3D%27180%27%20r%3D%271.1%27%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%27M0%20560%20Q90%20480%20190%20540%20T400%20500%20V800%20H0Z%27%20fill%3D%27%230f2f26%27%2F%3E%3Cpath%20d%3D%27M0%20640%20Q120%20570%20250%20630%20T400%20610%20V800%20H0Z%27%20fill%3D%27%230a2019%27%2F%3E%3Cg%20fill%3D%27%2306110d%27%3E%3Crect%20x%3D%2752%27%20y%3D%27560%27%20width%3D%2712%27%20height%3D%27140%27%2F%3E%3Ccircle%20cx%3D%2758%27%20cy%3D%27520%27%20r%3D%2746%27%2F%3E%3Ccircle%20cx%3D%2728%27%20cy%3D%27560%27%20r%3D%2732%27%2F%3E%3Ccircle%20cx%3D%2792%27%20cy%3D%27556%27%20r%3D%2734%27%2F%3E%3Crect%20x%3D%27334%27%20y%3D%27590%27%20width%3D%2710%27%20height%3D%27110%27%2F%3E%3Ccircle%20cx%3D%27339%27%20cy%3D%27556%27%20r%3D%2738%27%2F%3E%3Ccircle%20cx%3D%27314%27%20cy%3D%27592%27%20r%3D%2726%27%2F%3E%3Ccircle%20cx%3D%27364%27%20cy%3D%27590%27%20r%3D%2728%27%2F%3E%3Cpath%20d%3D%27M170%20700%20L195%20610%20L220%20700Z%27%2F%3E%3Cpath%20d%3D%27M215%20700%20L232%20640%20L250%20700Z%27%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%27M0%20710%20Q150%20670%20400%20700%20V800%20H0Z%27%20fill%3D%27%23050e0b%27%2F%3E%3Cg%20fill%3D%27%23ffb84a%27%20opacity%3D%27.8%27%3E%3Ccircle%20cx%3D%2740%27%20cy%3D%27548%27%20r%3D%272.4%27%2F%3E%3Ccircle%20cx%3D%2770%27%20cy%3D%27532%27%20r%3D%272.4%27%2F%3E%3Ccircle%20cx%3D%2796%27%20cy%3D%27566%27%20r%3D%272.4%27%2F%3E%3Ccircle%20cx%3D%27326%27%20cy%3D%27568%27%20r%3D%272.4%27%2F%3E%3Ccircle%20cx%3D%27350%27%20cy%3D%27548%27%20r%3D%272.4%27%2F%3E%3Ccircle%20cx%3D%27372%27%20cy%3D%27600%27%20r%3D%272.4%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") center bottom/cover no-repeat}
+body{margin:0 auto;color:var(--tx);font-family:Tahoma,system-ui,sans-serif;min-height:100vh;padding:calc(14px + env(safe-area-inset-top)) 14px calc(96px + env(safe-area-inset-bottom));max-width:560px}
+button,input,select{font:inherit;color:inherit}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+h1{margin:0;font-size:18px;font-weight:800;text-shadow:0 2px 10px #000a}
+.glass,.box,.l,.tabs,.slot,.st span{background:var(--glass);border:1px solid var(--gb);-webkit-backdrop-filter:blur(10px) saturate(130%);backdrop-filter:blur(10px) saturate(130%);box-shadow:0 8px 22px -12px #000c,inset 0 1px 0 rgba(255,255,255,.14)}
+.st{display:flex;gap:4px;font-size:11px;flex:none}
+.st span{display:flex;align-items:center;gap:5px;padding:5px 9px;border-radius:14px}
+.st i{width:8px;height:8px;border-radius:50%;background:var(--mut)}
+.st .ok i{background:var(--ok);box-shadow:0 0 8px var(--ok)}.st .bad i{background:var(--bad)}
+.box{border-radius:22px;padding:16px;margin-bottom:14px}
+.box h2{margin:0 0 10px;font-size:15px}
+label{display:block;font-size:12px;color:var(--mut);margin:10px 0 4px}
+input,select{width:100%;height:42px;border-radius:12px;border:1px solid var(--gb);background:rgba(6,14,11,.55);padding:0 10px;direction:ltr;text-align:left}
+select{direction:rtl;text-align:right}
+input[type=checkbox]{width:22px;height:22px;accent-color:#ffa032;flex:none}
+input:focus,select:focus{outline:2px solid #ffa032;outline-offset:1px}
+input.need{border-color:var(--bad);box-shadow:0 0 0 2px rgba(255,107,107,.35)}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+.btn{--h:110,200,170;height:44px;border-radius:14px;border:1px solid rgba(var(--h),.6);background:linear-gradient(135deg,rgba(var(--h),.14),rgba(var(--h),.78));color:#fff;font-weight:700;cursor:pointer;padding:0 12px;text-shadow:0 1px 2px #0009;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 6px 16px -8px rgba(var(--h),.9)}
+.btn.p{--h:255,160,50;background:linear-gradient(135deg,rgba(var(--h),.32),rgba(var(--h),1))}
+.btn.c1{--h:255,160,50}.btn.c2{--h:90,150,255}.btn.c3{--h:60,200,125}.btn.c4{--h:255,95,110}.btn.c5{--h:170,110,255}.btn.c6{--h:40,200,210}
+.btn:active{transform:scale(.97)}
+#msg{font-size:13px;min-height:20px;margin-top:12px;color:#ffd08a;line-height:1.8}#msg.e{color:var(--bad)}
+.tabs{display:flex;gap:6px;border-radius:18px;padding:4px;margin-bottom:14px}
+.tabs button{flex:1;height:40px;border:0;border-radius:14px;background:none;color:var(--mut);font-weight:700;cursor:pointer}
+.tabs button.on{color:#fff;background:linear-gradient(135deg,rgba(255,160,50,.45),rgba(255,120,30,1))}
+.tabs button.on:nth-child(2){background:linear-gradient(135deg,rgba(170,110,255,.45),rgba(130,70,255,1))}
+.tabs button.on:nth-child(3){background:linear-gradient(135deg,rgba(90,150,255,.45),rgba(50,110,255,1))}
+.tabs button.on:nth-child(4){background:linear-gradient(135deg,rgba(255,95,110,.45),rgba(235,50,70,1))}
+.tabs button.on:nth-child(5){background:linear-gradient(135deg,rgba(40,200,210,.45),rgba(20,150,170,1))}
+.tabs button.on:nth-child(6){background:linear-gradient(135deg,rgba(150,165,185,.5),rgba(100,115,140,1))}
+.tabs button{font-size:12px;padding:0 1px}
+.hl{display:flex;align-items:center;gap:10px}
+.mnb{width:42px;height:42px;border-radius:14px;border:1px solid var(--gb);background:var(--glass);color:var(--tx);font-size:22px;line-height:1;cursor:pointer;padding:0;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.mnp{position:fixed;left:0;right:0;bottom:0;z-index:8;margin:0;padding:6px 8px calc(6px + env(safe-area-inset-bottom));border-radius:0;border-width:1px 0 0;background:rgba(9,18,15,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.mnp .tabs{max-width:560px;margin:0 auto;gap:4px;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0;border-radius:0}
+.mnp .tabs button{height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10.5px;line-height:1.1;padding:0 1px;border-radius:14px}
+.mnp .tabs button i{font-style:normal;font-size:20px;line-height:1}
+.t3{display:flex;gap:8px;margin-top:8px}.t3>div{flex:1;min-width:0}
+.tt{background:rgba(6,14,11,.45);border:1px solid var(--gb);border-radius:14px;padding:10px 4px;text-align:center}
+.tt b{display:block;font-size:20px;margin:2px 0}.tt small{display:block;font-size:10px;color:var(--mut)}
+#tabs button.on{background:linear-gradient(135deg,rgba(255,160,50,.45),rgba(255,120,30,1))}
+#tabs button.on[data-t="H"]{background:linear-gradient(135deg,rgba(40,190,110,.45),rgba(20,150,80,1))}
+#tabs button.on[data-t="V"]{background:linear-gradient(135deg,rgba(170,110,255,.45),rgba(130,70,255,1))}
+#tabs button.on[data-t="R"]{background:linear-gradient(135deg,rgba(90,150,255,.45),rgba(50,110,255,1))}
+#tabs button.on[data-t="A"]{background:linear-gradient(135deg,rgba(255,95,110,.45),rgba(235,50,70,1))}
+#tabs button.on[data-t="T"]{background:linear-gradient(135deg,rgba(40,200,210,.45),rgba(20,150,170,1))}
+#tabs button.on[data-t="S"]{background:linear-gradient(135deg,rgba(150,165,185,.5),rgba(100,115,140,1))}
+#offp .sec button{height:36px;font-size:11px}
+#offp .sec button.on[data-sc="L"]{background:linear-gradient(135deg,rgba(255,160,50,.45),rgba(255,120,30,1))}
+#offp .sec button.on[data-sc="A"]{background:linear-gradient(135deg,rgba(255,95,110,.45),rgba(235,50,70,1))}
+#offp .sec button.on[data-sc="T"]{background:linear-gradient(135deg,rgba(40,200,210,.45),rgba(20,150,170,1))}
+#offp .sec button.on[data-sc="S"]{background:linear-gradient(135deg,rgba(150,165,185,.5),rgba(100,115,140,1))}
+.hwt{flex-wrap:wrap}.hwt>div{flex:0 0 calc(33.333% - 6px)}
+#hwov{position:fixed;top:0;left:0;right:0;bottom:0;z-index:70;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+.hwsh{width:100%;max-width:560px;max-height:82vh;overflow:auto;border-radius:20px 20px 0 0;background:rgba(12,24,19,.98);border:1px solid var(--gb);padding:16px 14px calc(16px + env(safe-area-inset-bottom))}
+.hwsh h3{margin:0 0 10px;font-size:16px}.hwsh h4{margin:14px 0 6px;font-size:13px;color:var(--mut)}
+.hwr{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--gb);font-size:14px}.hwr span{flex:1}
+.hwr input{width:22px;height:22px}
+.hwr button{width:34px;height:32px;border-radius:10px;border:1px solid var(--gb);background:rgba(255,255,255,.08);color:var(--tx);font-weight:700}.hwr button:disabled{opacity:.3}
+.tt.tc{padding:6px 3px}.tt.tc b{font-size:16px;margin:1px 0}.tt.tc small{font-size:9px}.tt.tc .gt{height:4px!important;margin:2px 8px 3px!important}
+.tv{font-size:26px;font-weight:800}
+.gg{margin-top:12px}.gr{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;margin-bottom:5px}.gr b{font-size:16px}
+.gt{height:14px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden;direction:rtl}
+.gt i{display:block;height:100%;border-radius:9px;background-repeat:no-repeat;background-position:right center;transition:width .4s}
+.gg small{display:block;font-size:10px;color:var(--mut);margin-top:3px}
+.icb{width:44px;height:38px;display:inline-flex;align-items:center;justify-content:center;padding:0}.icb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.gcard{border:1px solid var(--gb);border-radius:16px;padding:12px;margin-top:12px}.gcard input[type=text],.gcard .gnm{flex:3}
+.all{display:flex;gap:10px;margin-bottom:12px}.all .btn{flex:1}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.l{position:relative;border-radius:16px;padding:9px 10px;min-height:84px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;transition:background .2s,box-shadow .2s,border-color .2s}
+.l:active{transform:scale(.98)}
+.l{border-inline-start:4px solid rgba(var(--c,255,176,70),.8)}.l.on{background:linear-gradient(160deg,rgba(var(--c,255,176,70),.45),rgba(var(--c,255,176,70),.16));border-color:rgba(var(--c,255,176,70),.9);box-shadow:0 0 26px -6px rgb(var(--c,255,138,43)),inset 0 1px 0 rgba(255,255,255,.2)}.l.sel{outline:3px solid #fff;outline-offset:-3px}
+.l.pend{opacity:.6}
+.l svg{width:24px;height:24px;stroke:var(--mut);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.l.on svg{stroke:rgb(var(--c,255,210,122));filter:drop-shadow(0 0 6px rgb(var(--c,255,138,43)))}
+.nm{font-weight:800;font-size:13px;margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 3px #0008}
+.sub{font-size:10px;color:var(--mut);line-height:1.6}.l.on .sub{color:#fff}
+.ed{position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:8px;border:0;background:rgba(255,255,255,.08);color:var(--mut);font-size:13px;cursor:pointer;padding:0}
+.hint{font-size:11px;color:var(--mut);line-height:1.9;margin-top:10px}
+.lk{background:none;border:0;color:#ffc46b;font-size:12px;padding:6px 0;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{--h:150,175,160;min-width:40px;height:36px;padding:0 10px;border-radius:12px;border:1px solid rgba(var(--h),.5);background:linear-gradient(135deg,rgba(var(--h),.10),rgba(var(--h),.45));color:#eaf3ec;cursor:pointer;font-weight:700}
+.chip:nth-child(6n+1){--h:255,160,50}.chip:nth-child(6n+2){--h:90,150,255}.chip:nth-child(6n+3){--h:60,200,125}.chip:nth-child(6n+4){--h:255,95,110}.chip:nth-child(6n+5){--h:170,110,255}.chip:nth-child(6n){--h:40,200,210}
+.chip.on{background:linear-gradient(135deg,rgba(var(--h),.6),rgba(var(--h),1));border-color:rgba(var(--h),1);color:#fff;text-shadow:0 1px 2px #0009}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:rgba(9,18,15,.80);border:1px solid var(--gb);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-radius:24px 24px 0 0;width:100%;max-width:560px;max-height:92vh;overflow:auto;padding:16px 14px calc(24px + env(safe-area-inset-bottom))}
+.sh-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.sh-h b{font-size:17px}
+.slot{border-radius:16px;padding:12px;margin-top:10px}
+.bar{height:10px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:linear-gradient(90deg,rgba(255,160,50,.4),#ff9a2b)}
+.rp{display:flex;justify-content:space-between;font-size:13px}.rp small{color:var(--mut)}
+.lg{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--gb);font-size:12px}
+.lg i{width:9px;height:9px;border-radius:50%;background:var(--mut);flex:none}.lg i.on{background:#ffb84a;box-shadow:0 0 6px #ffb84a}.lg small{color:var(--mut);margin-inline-start:auto}
+.al{border-radius:22px;padding:14px 16px;margin-bottom:14px;transition:border-color .3s}
+.al .alt{font-weight:800;font-size:16px}
+.al .btn{min-width:120px}
+.al.s-armed{border-color:rgba(87,211,140,.8)}.al.s-arming{border-color:rgba(255,184,74,.85)}.al.s-alarm{border-color:rgba(255,107,107,.95)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:transparent;transition:background .6s}
+html.th-ok{--bg:#052a14;--glass:rgba(10,62,32,.58);--gb:rgba(130,255,175,.38)}
+html.th-ok body::after{background:rgba(25,190,95,.45)}
+html.th-bad{--bg:#2d0508;--glass:rgba(84,10,14,.64);--gb:rgba(255,125,125,.45)}
+html.th-bad body::after{background:rgba(235,25,35,.52);animation:thp 1s ease-in-out infinite alternate}
+@keyframes thp{from{opacity:.55}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){html.th-bad body::after{animation:none}}
+.sw{width:34px;height:34px;border-radius:50%;border:3px solid transparent;padding:0;cursor:pointer;flex:none}.sw.on{border-color:#fff}
+.gbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.gbar .btn{flex:1 1 90px}
+.inf{display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:7px 0;border-top:1px solid var(--gb)}.inf span{color:var(--mut)}.inf b{text-align:left;font-weight:700}
+#toast{position:fixed;inset-inline:14px;bottom:calc(82px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;padding:12px 16px;border-radius:14px;background:rgba(10,20,16,.93);border:1px solid var(--gb);z-index:20;font-size:13px;text-align:center}#toast.e{border-color:var(--bad);color:#ffc9c9}
+#alc.s-alarm{background:linear-gradient(160deg,rgba(235,50,70,.5),rgba(120,15,25,.6));border-color:rgba(255,107,107,.98)}
+#alc.s-armed,#alc.s-arming{background:linear-gradient(160deg,rgba(40,190,110,.38),rgba(15,110,60,.5));border-color:rgba(87,211,140,.95)}
+.tabs button.g{background:linear-gradient(135deg,rgba(40,190,110,.6),rgba(20,150,80,1))!important;color:#fff}
+.tabs button.r{background:linear-gradient(135deg,rgba(255,95,110,.6),rgba(235,50,70,1))!important;color:#fff}
+#pA.green .box{border-color:rgba(87,211,140,.85);background:rgba(20,110,60,.32)}
+#pA.red .box{border-color:rgba(255,107,107,.95);background:rgba(120,15,25,.32)}
+.btn.vt{background:linear-gradient(135deg,rgba(170,110,255,.5),rgba(130,70,255,1))}.btn.vt.on{background:linear-gradient(135deg,rgba(255,176,70,.6),rgba(255,120,30,1))}
+a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none;text-align:center;line-height:1.5}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ===== v19: weather skins (temperature) + rain + frozen/cracked screen ===== */
+#wxbg,#wxfrost,#wxfx{position:fixed;inset:0;pointer-events:none}
+#wxbg{z-index:-1;opacity:0;transition:opacity 1.4s}
+#wxbg::before,#wxbg::after{content:"";position:absolute;inset:0;opacity:0;transition:opacity 1.4s}
+#wxfx{z-index:3;width:100%;height:100%}
+#wxfrost{z-index:3;opacity:0;transition:opacity 1.6s;overflow:hidden}
+html.wx-on #wxbg{opacity:1}
+html.th-bad #wxbg,html.th-bad #wxfrost,html.th-bad #wxfx,html.th-ok #wxbg,html.th-ok #wxfrost,html.th-ok #wxfx{display:none}
+/* skins */
+html.wx-freeze #wxbg{background:radial-gradient(120% 70% at 50% 0,rgba(200,240,255,.40),transparent 62%),linear-gradient(180deg,rgba(120,185,235,.38),rgba(15,45,95,.6))}
+html.wx-cold #wxbg{background:radial-gradient(110% 60% at 50% 0,rgba(180,220,250,.30),transparent 60%),linear-gradient(180deg,rgba(115,160,210,.30),rgba(22,52,92,.52))}
+html.wx-cool #wxbg{background:radial-gradient(100% 55% at 50% 0,rgba(170,225,225,.22),transparent 60%),linear-gradient(180deg,rgba(100,165,175,.24),rgba(14,52,62,.42))}
+html.wx-mild #wxbg{background:radial-gradient(90% 50% at 70% 0,rgba(190,250,170,.20),transparent 62%),linear-gradient(180deg,rgba(110,205,135,.12),rgba(10,62,36,.24))}
+html.wx-warm #wxbg{background:linear-gradient(180deg,rgba(255,196,95,.18),rgba(100,52,8,.30))}
+html.wx-hot #wxbg{background:linear-gradient(180deg,rgba(255,120,45,.28),rgba(120,22,6,.46))}
+/* fog (cool / cold / freeze) */
+html.wx-cool #wxbg::before,html.wx-cold #wxbg::before,html.wx-freeze #wxbg::before{inset:-20% -30%;opacity:1;background:radial-gradient(40% 16% at 20% 28%,rgba(235,248,252,.24),transparent 70%),radial-gradient(45% 18% at 78% 58%,rgba(235,248,252,.20),transparent 70%),radial-gradient(38% 15% at 40% 86%,rgba(235,248,252,.17),transparent 70%);animation:wxfog 46s ease-in-out infinite alternate}
+@keyframes wxfog{from{transform:translateX(-7%)}to{transform:translateX(7%)}}
+/* sun (mild light / warm / hot) */
+html.wx-mild #wxbg::before{opacity:1;background:conic-gradient(from 200deg at 85% -10%,transparent 0 12%,rgba(255,250,200,.10) 14% 18%,transparent 20% 26%,rgba(255,250,200,.08) 28% 31%,transparent 33%);animation:wxray 14s ease-in-out infinite alternate}
+@keyframes wxray{from{opacity:.55}to{opacity:1}}
+html.wx-warm #wxbg::before,html.wx-hot #wxbg::before{inset:auto;top:-80px;right:-70px;width:280px;height:280px;border-radius:50%;opacity:1;background:radial-gradient(circle,rgba(255,240,175,.96) 0,rgba(255,205,95,.55) 38%,rgba(255,170,60,.0) 70%);animation:wxsun 7s ease-in-out infinite alternate}
+html.wx-hot #wxbg::before{width:360px;height:360px;top:-110px;right:-95px;background:radial-gradient(circle,rgba(255,225,140,1) 0,rgba(255,150,40,.72) 36%,rgba(255,90,20,0) 70%);animation-duration:3.6s}
+@keyframes wxsun{from{transform:scale(.92);opacity:.8}to{transform:scale(1.08);opacity:1}}
+html.wx-hot #wxbg::after{opacity:1;background:repeating-linear-gradient(180deg,rgba(255,170,80,.0) 0 22px,rgba(255,200,120,.07) 24px 26px);animation:wxheat 3s linear infinite}
+@keyframes wxheat{from{transform:translateY(0) skewX(0)}50%{transform:translateY(-6px) skewX(.6deg)}to{transform:translateY(-12px) skewX(0)}}
+/* rain: darker, greyer sky */
+html.wx-rain #wxbg::after{opacity:1;background:linear-gradient(180deg,rgba(28,42,62,.50),rgba(8,16,28,.62))}
+html.wx-rain.wx-hot #wxbg::before,html.wx-rain.wx-warm #wxbg::before{opacity:.35}
+/* frozen screen */
+#wxfrost{background:radial-gradient(ellipse at 50% 50%,transparent 36%,rgba(205,235,255,.50) 100%)}
+#wxfrost::before{content:"";position:absolute;inset:0;mix-blend-mode:screen;opacity:.6;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .86  0 0 0 0 .95  0 0 0 0 1  0 0 0 1.5 -.55'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)'/%3E%3C/svg%3E");-webkit-mask-image:radial-gradient(ellipse at 50% 50%,transparent 28%,#000 100%);mask-image:radial-gradient(ellipse at 50% 50%,transparent 28%,#000 100%)}
+#wxfrost::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 70px 14px rgba(215,240,255,.55),inset 0 0 8px 2px rgba(255,255,255,.55)}
+#wxfrost svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#wxfrost svg path{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}
+#wxfrost svg .c1{stroke:rgba(240,250,255,.62);stroke-width:1}
+#wxfrost svg .c2{stroke:rgba(0,35,75,.28);stroke-width:1.4;transform:translate(1px,1px)}
+#wxfrost svg .c3{stroke:rgba(255,255,255,.45);stroke-width:.6}
+html.wx-frost #wxfrost{opacity:.85}
+html.wx-freeze #wxfrost{opacity:1}
+html.wx-frost #wxfrost svg path{animation:wxdraw 1.8s ease-out forwards}
+@keyframes wxdraw{to{stroke-dashoffset:0}}
+html.wx-frost.wx-rain #wxfrost{opacity:.55}
+html.wx-frost.wx-rain #wxfrost svg{opacity:0}
+@media(prefers-reduced-motion:reduce){#wxbg::before,#wxbg::after{animation:none!important}html.wx-frost #wxfrost svg path{animation:none;stroke-dashoffset:0}}
+#wxb{position:fixed;left:10px;bottom:calc(76px + env(safe-area-inset-bottom));width:36px;height:36px;border-radius:50%;border:1px solid var(--gb);background:var(--glass);color:var(--tx);font-size:17px;line-height:1;padding:0;cursor:pointer;z-index:6;opacity:.75;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#wxb.off{opacity:.45}
+#wxs{position:fixed;left:52px;bottom:calc(83px + env(safe-area-inset-bottom));font-size:11px;color:var(--mut);z-index:6;pointer-events:none;text-shadow:0 1px 4px #000c}
+.hr{display:flex;flex-direction:row;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:nowrap;min-width:0}
+#sgb{display:flex;align-items:flex-end;gap:7px;direction:ltr;padding:4px 7px;flex:none;border-radius:12px;border:1px solid var(--gb);background:var(--glass);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);cursor:pointer}
+#sgb[hidden]{display:none}
+#offp{display:none}
+.offl{cursor:default}.omb{display:flex;gap:6px;margin-top:8px}
+.mb{flex:1;height:34px;border-radius:11px;border:1px solid rgba(var(--c),.8);background:linear-gradient(135deg,rgba(var(--c),.35),rgba(var(--c),.95));color:#fff;font-weight:700;font-size:12px;cursor:pointer;padding:0;text-shadow:0 1px 2px #0009}
+.mb.off{background:rgba(255,255,255,.08);border-color:var(--gb);color:var(--tx);text-shadow:none}.mb:active{transform:scale(.96)}
+#offtoast{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:60;display:none;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:14px;border:1px solid var(--ok);background:rgba(10,24,19,.96);color:var(--tx);font-size:13px;box-shadow:0 6px 24px #000a}#offtoast button{flex:none;height:34px;padding:0 12px;border-radius:10px;border:1px solid var(--gb);background:rgba(255,255,255,.1);color:var(--tx);font-weight:700}
+#offp textarea{width:100%;border-radius:12px;border:1px solid var(--gb);background:rgba(6,14,11,.55);padding:8px 10px;color:var(--tx);font:inherit;resize:vertical}#offp{padding-bottom:30px}#offp .box{margin-bottom:14px}#offp summary{list-style:none}
+body.offm #offp{display:block}
+body.offm #cfg,body.offm #main,body.offm #mnp,body.offm #lcl,body.offm #alc,body.offm #mnb{display:none!important}
+.sgm{display:flex;flex-direction:column;align-items:center;gap:2px}.sgm em{font-style:normal;font-size:9px;line-height:1;color:var(--mut);direction:rtl}
+.sgv{display:flex;align-items:flex-end;gap:2px;height:12px}.sgv i{display:block;width:3px;border-radius:1px;background:rgba(255,255,255,.22)}
+.sgv i:nth-child(1){height:3px}.sgv i:nth-child(2){height:6px}.sgv i:nth-child(3){height:9px}.sgv i:nth-child(4){height:12px}
+@media(max-width:400px){.st span{padding:4px 6px}.st{gap:3px}#sgb{gap:5px;padding:3px 5px}header{gap:6px}}
+.sgm.l1 i:nth-child(-n+1){background:var(--bad)}.sgm.l2 i:nth-child(-n+2){background:#ffb347}.sgm.l3 i:nth-child(-n+3),.sgm.l4 i:nth-child(-n+4){background:var(--ok)}
+.sgm.x .sgv i{background:rgba(255,255,255,.12)}.sgm.x em{opacity:.5;text-decoration:line-through}
+</style>
+</head>
+<body>
+<div id="wxbg" aria-hidden="true"></div><div id="wxfrost" aria-hidden="true"></div><canvas id="wxfx" aria-hidden="true"></canvas><button id="wxb" aria-label="جلوه‌های هوا" hidden>🌦</button><div id="wxs"></div>
+<header><div class="hl"><button class="mnb" id="mnb" aria-label="تنظیمات اتصال" hidden>🔗</button><h1>باغ <small style="font-size:10px;color:var(--ok);font-weight:700">v۳۷</small></h1></div><div class="hr"><div class="st"><span id="sc"><i></i><b>قطع</b></span><span id="sd"><i></i><b>ماژول؟</b></span></div><div id="sgb" hidden></div></div></header>
+<div class="mnp box" id="mnp" hidden><div class="tabs" id="tabs"><button data-t="H"><i>🏠</i>خانه</button><button data-t="L" class="on"><i>💡</i>چراغ‌ها</button><button data-t="V"><i>🧳</i>حالت سفر</button><button data-t="R" style="display:none"><i>📊</i>گزارش</button><button data-t="A"><i>🛡</i>دزدگیر</button><button data-t="T"><i>🌡</i>سنسورها</button><button data-t="M"><i>💬</i>پیامک</button><button data-t="S"><i>⚙</i>تنظیمات</button></div></div>
+<div class="box" id="lcl" style="padding:12px"><a class="btn c5" href="http://192.168.4.1" rel="noopener" style="width:100%;height:48px">ورود محلی: باز کردن مستقیم پنل ماژول (192.168.4.1)</a><div class="hint" style="margin:8px 0 0;text-align:center">گوشی باید به وای‌فای «bagh» ماژول وصل باشد. بدون اینترنت هم کار می‌کند.</div><a class="btn c2" href="http://192.168.5.1" rel="noopener" style="width:100%;height:48px;margin-top:12px">ورود محلی: باز کردن مستقیم ماژول منبع آب (192.168.5.1)</a><div class="hint" style="margin:8px 0 0;text-align:center">گوشی باید به وای‌فای «bagh-tank» ماژول منبع آب وصل باشد. اگر به وای‌فای bagh وصل است، آدرس ماژول را در تب سنسورها ببینید.</div></div>
+<div class="box al" id="alc" hidden><div class="row"><div style="flex:1.7"><div class="alt" id="alT">دزدگیر: ؟</div><div class="hint" id="alS" style="margin:4px 0 0"></div><div class="hint" id="alP" style="margin:6px 0 0;font-weight:700"></div></div><button class="btn c3" id="alB" disabled>؟</button></div></div>
+
+<div class="box" id="cfg">
+  <button class="btn c5" id="offgo" style="width:100%;height:48px;margin-bottom:14px">📩 اینترنت ندارم؛ ریموت پیامکی / تماس</button>
+  <h2>اتصال به سرور</h2>
+  <label>نام خود را وارد کنید</label><input id="me" maxlength="8" placeholder="نام شما" autocomplete="off" style="direction:rtl;text-align:right">
+  <label>آدرس سرور</label><input id="host" value="g1d68888.ala.asia-southeast1.emqxsl.com" autocapitalize="off" spellcheck="false">
+  <label>پورت WebSocket (TLS)</label><input id="port" value="8084" inputmode="numeric">
+  <label>نام کاربری</label><input id="user" autocapitalize="off" autocomplete="username" spellcheck="false">
+  <label>رمز عبور</label><input id="pass" type="password" autocomplete="current-password">
+  <div class="row" style="margin-top:14px"><button class="btn p c3" id="go">اتصال</button><button class="btn c4" id="stop">قطع اتصال</button></div>
+  <div id="msg"></div>
+  <div class="hint">نام کاربری و رمز همانی است که در EMQX ساخته‌اید و فقط روی همین گوشی ذخیره می‌شود.</div>
+</div>
+<button class="lk" id="tg" hidden style="display:none">تنظیمات اتصال</button>
+
+<div id="main" hidden>
+  <div id="pL"><div class="all" style="margin:0 0 10px"><button class="btn c2 pinb" data-g="L">🏠 افزودن به خانه</button></div><div class="all"><button class="btn p c1" id="allon">روشن همه</button><button class="btn c2" id="alloff">خاموش همه</button></div><div class="all"><button class="btn c5" id="gsel">انتخاب گروهی</button><button class="btn vt" id="vtog">حالت سفر</button></div><div class="grid" id="grid"></div><div class="gbar" id="gbar" hidden></div>
+    <div class="hint">برای تغییر نام، رنگ، تایمر، خاموشی خودکار و زمان‌بندی هر چراغ، دکمه‌ی ⚙ روی همان کارت را بزنید. برای تنظیم چند چراغ با هم، «انتخاب گروهی» را بزنید.</div></div>
+  <div id="pH" hidden></div>
+  <div id="pV" hidden></div>
+  <div id="pR" hidden></div>
+  <div id="pA" hidden></div>
+  <div id="pT" hidden></div>
+  <div id="pS" hidden></div>
+  <div id="pM" hidden></div>
+</div>
+<div class="box" id="offp"></div>
+<div class="ov" id="offq" hidden><div class="sheet"><h2>ماژول باغ آفلاین است</h2><div class="hint" style="margin:0 0 12px">ماژول باغ به اینترنت وصل نیست و این دستور از راه سرور انجام نمی‌شود. می‌خواهید دستورها را با پیامک یا تماس بفرستید؟</div><div class="row"><button class="btn p c3" id="offy">بله، پیامکی / تماس</button><button class="btn c4" id="offn">نه</button></div></div></div>
+<div id="toast" hidden></div>
+<div class="ov" id="ov" hidden><div class="sheet" id="sheet"></div></div>
+
+<script>
+(function(){
+var $=function(id){return document.getElementById(id)};
+var enc=new TextEncoder(),dec=new TextDecoder();
+var ws=null,want=false,buf=new Uint8Array(0),pingT=null,retryT=null,gap=2000,connected=false,opened=false,connT=null,gotSub=false;
+var lights=[null,null,null,null,null,null,null,null],pend=[0,0,0,0,0,0,0,0],dev='?';
+var D={n:[],ic:[],mx:[],rn:[],sch:[],main:null,mainAt:0,stats:null,log:null},openI=-1,tab='L',fa='۰۱۲۳۴۵۶۷۸۹';
+var SN=['دستی','زمان‌بندی','تایمر','خاموشی خودکار','مسافرت','دکمه','بازیابی','پایان دسترسی مهمان','ربات','اینترنت (MQTT)','دزدگیر','پیامک / تماس'];
+var RES=[2,3]; /* RES[0] = relay of the PIR sensor, RES[1] = relay of the siren (not lights); same as PIR_RELAY and SIREN_RELAY in the module code */
+var DAYS=[['ش',6],['ی',0],['د',1],['س',2],['چ',3],['پ',4],['ج',5]];
+function f(n){return String(n).replace(/\d/g,function(d){return fa[d]})}
+function p2(n){return (n<10?'0':'')+n}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function hm(m){return p2(Math.floor(m/60))+':'+p2(m%60)}
+function fm(m){return m>=60?f(Math.floor(m/60))+' ساعت '+(m%60?f(m%60)+' دقیقه':''):f(m)+' دقیقه'}
+function ld(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+
+/* ---- minimal MQTT 3.1.1 over WebSocket ---- */
+function u16(n){return [n>>8,n&255]}
+function str(s){var b=enc.encode(s);return u16(b.length).concat(Array.prototype.slice.call(b))}
+function remLen(n){var o=[],d;do{d=n%128;n=Math.floor(n/128);if(n>0)d|=128;o.push(d)}while(n>0);return o}
+function pkt(first,body){return new Uint8Array([first].concat(remLen(body.length),body))}
+function send(p){if(ws&&ws.readyState===1)ws.send(p)}
+function pub(topic,val){send(pkt(0x30,str(topic).concat(Array.prototype.slice.call(enc.encode(val)))))}
+function me(){return $('me').value.replace(/[@&<>"]/g,'').trim().slice(0,8)}
+function tagMe(){var m=me();return m?'@'+m:''}
+function cmd(q){if(!ok(q==='op=get'||q==='op=rep'))return false;pub('home/cfg/cmd',q);return true}
+var toastT=0;
+function msg(t,err){var m=$('msg');m.textContent=t;m.className=err?'e':'';if(connected&&$('cfg').hidden){var o=$('toast');o.textContent=t;o.className=err?'e':'';o.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){o.hidden=true},2600)}}
+function badge(id,cls,txt){var e=$(id);e.className=cls;e.querySelector('b').textContent=txt}
+function status(){
+  var c=ws&&ws.readyState===1&&connected;
+  var lc=$('lcl');if(lc)lc.hidden=!!c;   // the local-entry button is only needed while not connected
+  badge('sc',c?'ok':(want?'':'bad'),c?'متصل':(want?'در حال اتصال':'قطع'));
+  badge('sd',dev==='online'?'ok':(dev==='offline'?'bad':''),dev==='online'?'ماژول آنلاین':(dev==='offline'?'ماژول آفلاین':'ماژول؟'));
+}
+/* v29: ok(quiet). quiet=true for passive requests (op=get / op=rep): old red message only.
+   Real user actions while the garden module is offline open the question #offq (SMS / call remote). */
+function ok(quiet){
+  if(!connected){msg('اتصال برقرار نیست',true);return false}
+  if(dev==='offline'){if(quiet)msg('ماژول آفلاین است؛ برق و اینترنت ماژول را بررسی کنید',true);else $('offq').hidden=false;return false}
+  return true;
+}
+var TOP=['names','sch','main','stats','log','alarm','guests','sms'];
+function handle(type,flags,body){
+  if(type===2){
+    if(body[1]===0){
+      clearTimeout(connT);connected=true;gap=2000;gotSub=false;msg('متصل شد ✓',false);
+      var s=[0,1].concat(str('home/lights/+/state'),[0],str('home/device/status'),[0],str('home/device/rssi'),[0],str('home/alarm/state'),[0],str('home/alarm/pir'),[0],str('home/alarm/fw'),[0],str('home/alarm/info'),[0],str('home/tank/state'),[0],str('home/tank/hist'),[0],str('home/sim/state'),[0]);
+      TOP.forEach(function(t){s=s.concat(str('home/cfg/'+t),[0])});
+      send(pkt(0x82,s));
+      setTimeout(function(){if(connected)cmd('op=get')},1500);
+      clearInterval(pingT);pingT=setInterval(function(){send(new Uint8Array([0xC0,0]))},20000);
+      $('cfg').hidden=true;$('tg').hidden=false;$('main').hidden=false;$('mnb').hidden=false;$('mnp').hidden=false;status();render();
+    }else{
+      var why={1:'نسخه‌ی پروتکل پذیرفته نشد',2:'شناسه‌ی کلاینت نامعتبر',3:'سرور در دسترس نیست',4:'نام کاربری یا رمز اشتباه است',5:'این کاربر اجازه‌ی اتصال ندارد'}[body[1]]||'اتصال رد شد';
+      want=false;msg(why,true);$('cfg').hidden=false;status();
+    }
+  }else if(type===9){
+    if(!gotSub){gotSub=true;pub('home/cfg/cmd','op=get')}
+  }else if(type===3){
+    var tl=(body[0]<<8)|body[1],topic=dec.decode(body.slice(2,2+tl)),qos=(flags>>1)&3,off=2+tl+(qos?2:0),raw=dec.decode(body.slice(off)),val=raw.trim().toUpperCase();
+    var m=/^home\/lights\/([1-8])\/state$/.exec(topic);
+    if(m){var i=+m[1]-1;lights[i]=(val==='ON');clearTimeout(pend[i]);pend[i]=0;render();clearTimeout(handle.mt);handle.mt=setTimeout(function(){pub('home/cfg/cmd','op=main')},700)}
+    else if(topic==='home/alarm/state'){setAlarm(val)}
+    else if(topic==='home/alarm/pir'){PIR=(val==='1');pirUI()}
+    else if(topic==='home/alarm/fw'){FW=val;pirUI()}
+    else if(topic==='home/alarm/info'){setInfo(raw)}
+    else if(topic==='home/tank/state'){setTank(raw)}
+    else if(topic==='home/tank/hist'){setHist(raw)}
+    else if(topic==='home/sim/state'){setSim(raw)}
+    else if(topic==='home/device/status'){dev=val==='ONLINE'?'online':'offline';status();sgUI()}
+  else if(topic==='home/device/rssi'){GRS=parseInt(raw,10);if(isNaN(GRS))GRS=null;sgUI()}
+    else if(topic.indexOf('home/cfg/')===0){
+      var j;try{j=JSON.parse(raw)}catch(e){return}
+      var k=topic.slice(9);
+      if(k==='names'){D.n=j.n;sv('lnames',j.n);D.ic=j.ic;D.mx=j.mx;D.rn=j.rn||[];render();if(openI>=0)openSheet(openI,true)}
+      else if(k==='sch'){D.sch=j.sch;if(openI>=0)openSheet(openI,true)}
+      else if(k==='main'){D.main=j;D.mainAt=Date.now();render();vtogUI();bsUI();if(tab==='V')renderV()}
+      else if(k==='stats'){D.stats=j.m;if(tab==='R')renderR()}
+      else if(k==='log'){D.log=j.l;D.logAt=Date.now();if(tab==='R')renderR();if(tab==='A')renderA()}
+      else if(k==='alarm'){D.al=j;if(tab==='A')renderA();if(tab==='V')renderV()}
+      else if(k==='sms'){D.sms=j;if(j&&j.sim)sv('smnum',j.sim);if(tab==='M'&&!$('pM').contains(document.activeElement))renderM()}
+      else if(k==='guests'){D.gs=j.g;if(tab==='S')renderS()}
+    }
+  }
+}
+function onData(e){
+  var d=new Uint8Array(e.data),t=new Uint8Array(buf.length+d.length);t.set(buf);t.set(d,buf.length);buf=t;
+  for(;;){
+    if(buf.length<2)return;
+    var mul=1,len=0,i=1,b;
+    do{if(i>=buf.length)return;b=buf[i++];len+=(b&127)*mul;mul*=128}while(b&128);
+    if(buf.length<i+len)return;
+    var type=buf[0]>>4,flags=buf[0]&15,body=buf.slice(i,i+len);
+    buf=buf.slice(i+len);handle(type,flags,body);
+  }
+}
+function open(){
+  clearTimeout(retryT);
+  var host=$('host').value.trim(),port=$('port').value.trim()||'8084',user=$('user').value.trim(),pw=$('pass').value;
+  $('me').classList.remove('need');
+  if(!me()){msg('نام خود را وارد کنید',true);$('me').classList.add('need');$('me').focus();want=false;return}
+  if(!host||!user||!pw){msg('آدرس، نام کاربری و رمز را وارد کنید',true);want=false;return}
+  sv('bagh_cfg',{host:host,port:port,user:user,pass:pw,me:me()});
+  want=true;connected=false;opened=false;buf=new Uint8Array(0);status();msg('در حال اتصال به '+host+' …',false);
+  clearTimeout(connT);connT=setTimeout(function(){if(want&&!connected)msg('بعد از ۱۰ ثانیه سرور جواب نداد. VPN را روشن کنید و آدرس و پورت را بررسی کنید.',true)},10000);
+  try{ws=new WebSocket('wss://'+host+':'+port+'/mqtt','mqtt')}catch(e){msg('آدرس معتبر نیست',true);return}
+  ws.binaryType='arraybuffer';
+  ws.onopen=function(){opened=true;var id='web-'+Math.random().toString(16).slice(2,10);send(pkt(0x10,str('MQTT').concat([4,0xC2],u16(30),str(id),str(user),str(pw))))};
+  ws.onmessage=onData;ws.onerror=function(){};
+  ws.onclose=function(){
+    connected=false;clearInterval(pingT);dev='?';status();resetAlarm();
+    if(want){msg(opened?'ارتباط با سرور قطع شد؛ تلاش دوباره…':'به سرور وصل نشد (فیلتر بودن، آدرس یا پورت اشتباه)؛ تلاش دوباره…',true);retryT=setTimeout(open,gap);gap=Math.min(gap*2,15000)}
+  };
+}
+function closeC(){want=false;clearTimeout(connT);clearTimeout(retryT);clearInterval(pingT);if(ws){try{ws.close()}catch(e){}}connected=false;lights=[null,null,null,null,null,null,null,null];resetAlarm();status();render();msg('قطع شد',false);$('cfg').hidden=false;$('main').hidden=true;$('mnb').hidden=true;$('mnp').hidden=true;$('tg').hidden=true;closeSheet()}
+
+
+/* ---- alarm ---- */
+var GRS=null,AL=null,theft=false,greenT=0,alPend=0,PIR=null,FW='',INF=null;
+function pirUI(){
+  var e=$('alP');if(!e)return;
+  if(PIR===null||dev==='offline'){e.textContent='';e.style.color='';return}
+  e.textContent=(PIR?'● حرکت‌سنج: روشن (حرکت می‌بیند)':'● حرکت‌سنج: آرام')+(FW?' · نسخه‌ی ماژول '+f(FW):'');
+  e.style.color=PIR?'#ff6b6b':'#57d38c';
+}
+function setTheme(t){
+  var r=document.documentElement;r.classList.toggle('th-ok',t==='ok');r.classList.toggle('th-bad',t==='bad');
+  var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',t==='ok'?'#0a5a2c':(t==='bad'?'#7a0a12':'#0b1210'));
+}
+function alUI(note){
+  var T=$('alT'),S=$('alS'),B=$('alB'),c=$('alc'),txt,sub='',bt,cls,dis=false,sc='';
+  if(AL==='DISARMED'){txt='دزدگیر: خاموش';bt='مسلح کردن';cls='btn p c3'}
+  else if(AL==='ARMING'){txt='دزدگیر: در حال مسلح شدن…';sub='بیرون بروید؛ بعد از چند ثانیه مسلح می‌شود';bt='لغو';cls='btn c4';sc=' s-arming'}
+  else if(AL==='ARMED'){
+    if(theft){   /* the siren was cut but a motion had been detected: red card and a clear text */
+      txt='🔕 دزدگیر مسلح · آژیر قطع شد';
+      sub='⚠️ حرکت تشخیص داده شد'+(INF&&INF.n>0?' ('+f(INF.n)+' بار'+(INF.fmot>0?'، اولین: '+fullT(INF.fmot):'')+')':'')+'. آژیر قطع شده ولی دزدگیر هنوز مسلح است. برای بستن هشدار، دزدگیر را غیرفعال کنید.';
+      sc=' s-alarm';
+    }else{txt='دزدگیر: مسلح';sub='';sc=' s-armed'}
+    bt='غیرفعال کردن';cls='btn c4';
+  }
+  else if(AL==='ENTRY'){txt='⚠️ حرکت تشخیص داده شد';sub='آژیر تا چند ثانیه دیگر روشن می‌شود';bt='غیرفعال کردن';cls='btn p c4';sc=' s-alarm'}
+  else if(AL==='ALARM'){txt='🚨 هشدار سرقت! آژیر روشن است';sub='برای قطع آژیر، دزدگیر را غیرفعال کنید';bt='غیرفعال و قطع آژیر';cls='btn p c4';sc=' s-alarm'}
+  else{txt='دزدگیر: ؟';sub=connected?'وضعیت دزدگیر از ماژول دریافت نشده است. برنامه‌ی جدید ماژول را آپلود کرده‌اید؟':'ابتدا به سرور وصل شوید (پایین‌تر، «اتصال»)';bt='؟';cls='btn c3';dis=true}
+  if(dev==='offline')sub='ماژول آفلاین است؛ وضعیت بالا ممکن است قدیمی باشد. '+sub;
+  if(note)sub=note;
+  T.textContent=txt;S.textContent=sub;pirUI();infoUI();
+  var tb=document.querySelector('.tabs button[data-t="A"]'),isG=(AL==='ARMING'||AL==='ARMED')&&!theft,isR=!!theft||AL==='ALARM'||AL==='ENTRY',pa=$('pA');
+  if(tb){tb.classList.toggle('g',isG);tb.classList.toggle('r',isR)}
+  if(pa){pa.classList.toggle('green',isG);pa.classList.toggle('red',isR)}B.textContent=bt;B.className=cls;B.disabled=dis;c.className='box al'+sc;
+  try{homeUI()}catch(x){}
+}
+function incident(){return AL==='ARMED'&&!!INF&&INF.n>0}
+function setAlarm(v){
+  var prev=AL;AL=v;clearTimeout(alPend);alPend=0;
+  if(v==='ALARM'||v==='ENTRY')theft=true;
+  if(v==='DISARMED')theft=false;
+  if(incident())theft=true;   /* armed again after the siren, but motions were counted since the arming (also when this page opened after the alarm) */
+  if(v!==prev){
+    if(theft){clearTimeout(greenT);greenT=0;setTheme('bad')}
+    else if(v==='ARMED'&&prev!==null){clearTimeout(greenT);setTheme('ok');greenT=setTimeout(function(){greenT=0;setTheme('')},30000)}
+    else{clearTimeout(greenT);greenT=0;setTheme('')}
+  }
+  alUI();
+}
+function resetAlarm(){D.tk=null;tankUI();if(tab==='T'&&tB)tkTop();AL=null;PIR=null;FW='';INF=null;GRS=null;theft=false;clearTimeout(greenT);greenT=0;clearTimeout(alPend);alPend=0;setTheme('');alUI()}
+$('alB').onclick=function(){
+  if(AL===null||!ok())return;
+  pub('home/alarm/set',(AL==='DISARMED'?'ON':'OFF')+tagMe());
+  $('alB').disabled=true;$('alB').textContent='در حال ارسال…';
+  clearTimeout(alPend);alPend=setTimeout(function(){alPend=0;alUI('ماژول جواب نداد؛ دوباره امتحان کنید')},6000);
+};
+
+/* ---- lights ---- */
+var BULB='<svg viewBox="0 0 24 24"><path d="M9 21h6M10 18h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>';
+function nm(i){if(i===RES[1])return 'آژیر';if(i===RES[0])return 'حرکت‌سنج';return D.n[i]||('چراغ '+f(i+1))}
+function left(k,i){var M=D.main;if(!M||!M[k]||!(M[k][i]>0))return 0;return Math.max(0,M[k][i]-Math.floor((Date.now()-D.mainAt)/1000))}
+function subTxt(i){
+  var on=lights[i]===true,ao=on?left('ao',i):0,an=!on?left('an',i):0,sub=pend[i]?'در حال ارسال…':(lights[i]===null?'نامشخص':(on?'روشن':'خاموش'));
+  if(ao>0)sub+=' · خاموشی تا '+fm(Math.ceil(ao/60));else if(an>0)sub+=' · روشن شدن تا '+fm(Math.ceil(an/60));
+  return sub;
+}
+function tickSubs(){[].forEach.call($('grid').children,function(c,i){var e=c.querySelector('.sub');if(e)e.textContent=subTxt(i)})}
+function render(){
+  var g=$('grid');g.innerHTML='';
+  for(var i=0;i<8;i++)(function(i){
+    if(RES.indexOf(i)>=0)return;
+    var on=lights[i]===true,b=document.createElement('div'),sub=subTxt(i);
+    b.className='l'+(on?' on':'')+(pend[i]?' pend':'')+(selMode&&((selMask>>i)&1)?' sel':'');b.style.setProperty('--c',colOf(i));b.setAttribute('role','button');b.tabIndex=0;
+    b.innerHTML=iconSvg(i)+'<div><div class="nm">'+esc(nm(i))+'</div><div class="sub">'+sub+'</div></div><button class="ed" aria-label="تنظیم چراغ">⚙</button>';
+    function act(){if(selMode){selMask^=(1<<i);render();gbarUI()}else setL(i,!on)}
+    b.onclick=act;
+    b.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();act()}};
+    b.querySelector('.ed').onclick=function(e){e.stopPropagation();openSheet(i)};
+    g.appendChild(b);
+  })(i);
+  try{homeUI()}catch(x){}
+}
+function setL(i,v){
+  if(!ok())return;pub('home/lights/'+(i+1)+'/set',(v?'ON':'OFF')+tagMe());
+  clearTimeout(pend[i]);pend[i]=setTimeout(function(){pend[i]=0;render();msg('ماژول جواب نداد؛ دوباره امتحان کنید',true)},5000);render();
+}
+function setAll(v){if(ok())pub('home/lights/all/set',(v?'ON':'OFF')+tagMe())}
+
+/* ---- light sheet: name, timer, auto-off, schedules ---- */
+function closeSheet(){openI=-1;$('ov').hidden=true}
+function opts(list,cur,fn){return list.map(function(v){return '<option value="'+v+'"'+(v==cur?' selected':'')+'>'+fn(v)+'</option>'}).join('')}
+function slotHtml(i,k){
+  var e=(D.sch[i]&&D.sch[i][k])||[0,127,0,1080,1,360];
+  var ch=DAYS.map(function(d){return '<button class="chip'+((e[1]>>d[1])&1?' on':'')+'" data-b="'+d[1]+'">'+d[0]+'</button>'}).join('');
+  function side(pre,mode,val,lab){
+    return '<label>'+lab+'</label><div class="row"><select class="'+pre+'m" style="flex:1.2"><option value="0"'+(mode==0?' selected':'')+'>ساعت ثابت</option><option value="1"'+(mode==1?' selected':'')+'>'+(pre==='on'?'غروب':'طلوع')+'</option></select>'
+      +'<input class="'+pre+'t" type="time" value="'+(mode==0?hm(Math.max(0,Math.min(1439,val))):'18:00')+'"'+(mode==0?'':' hidden')+'>'
+      +'<input class="'+pre+'o" type="number" min="-180" max="180" value="'+(mode==1?val:0)+'" placeholder="± دقیقه"'+(mode==1?'':' hidden')+'></div>';
+  }
+  return '<div class="slot" data-k="'+k+'"><div class="row"><b style="flex:2">برنامه '+f(k+1)+'</b><span style="flex:none"><input type="checkbox" class="en"'+(e[0]?' checked':'')+'></span></div>'
+    +'<div class="chips" style="margin-top:8px">'+ch+'</div>'+side('on',e[2],e[3],'روشن شدن')+side('off',e[4],e[5],'خاموش شدن')
+    +'<button class="btn p c6 sv" style="width:100%;margin-top:12px">ذخیره‌ی برنامه '+f(k+1)+'</button></div>';
+}
+function openSheet(i,keep){
+  openI=i;$('ov').hidden=false;
+  var sh=$('sheet'),sc=keep?sh.scrollTop:0,mx=D.mx[i]||0;
+  var h='<div class="sh-h"><b>تنظیم '+esc(nm(i))+'</b><button class="btn c4" id="xs" style="height:38px">✕</button></div>'
+   +'<label>نام چراغ</label><div class="row"><input id="nmi" maxlength="14" value="'+esc(D.n[i]||'')+'" style="direction:rtl;text-align:right"><button class="btn p c3" id="nmb" style="flex:none">ذخیره</button></div>'
+   +'<label>آیکن چراغ</label><div class="chips">'+icHtml(i)+'</div>'
+   +'<label>رنگ چراغ</label><div class="chips" style="align-items:center">'+swHtml(i)+'</div>'
+   +'<label>تایمر (روشن شدن و خاموش شدن بعد از …)</label><div class="chips">'+[15,30,60,120,240].map(function(m){return '<button class="chip tm" data-m="'+m+'">'+fm(m)+'</button>'}).join('')+'<button class="chip tm" data-m="0">لغو تایمر</button></div>'
+   +'<label>خاموشی خودکار (هر بار که روشن شود)</label><div class="row"><select id="mxs">'+opts([0,30,60,120,240,480,720,1440],mx,function(v){return v?fm(v):'غیرفعال'})+'</select><button class="btn p c5" id="mxb" style="flex:none">ذخیره</button></div>'
+   +'<label>زمان‌بندی هفتگی</label>'+[0,1,2].map(function(k){return slotHtml(i,k)}).join('')
+   +'<div class="hint">ساعت‌های غروب و طلوع از موقعیت مکانی تنظیم‌شده در ماژول محاسبه می‌شوند.</div>';
+  sh.innerHTML=h;sh.scrollTop=sc;
+  $('xs').onclick=closeSheet;bindSw(i);bindIc(i);
+  $('nmb').onclick=function(){if(cmd('op=name&r='+i+'&n='+encodeURIComponent($('nmi').value.trim())))msg('ارسال شد',false)};
+  $('mxb').onclick=function(){if(cmd('op=max&m='+(1<<i)+'&min='+$('mxs').value))msg('ارسال شد',false)};
+  [].forEach.call(sh.querySelectorAll('.tm'),function(b){b.onclick=function(){if(cmd('op=timer&m='+(1<<i)+'&min='+b.dataset.m))msg(b.dataset.m==='0'?'تایمر لغو شد':'تایمر تنظیم شد',false)}});
+  [].forEach.call(sh.querySelectorAll('.slot'),function(s){
+    [].forEach.call(s.querySelectorAll('.chip'),function(c){c.onclick=function(){c.classList.toggle('on')}});
+    ['on','off'].forEach(function(p){s.querySelector('.'+p+'m').onchange=function(){var m=this.value==='1';s.querySelector('.'+p+'t').hidden=m;s.querySelector('.'+p+'o').hidden=!m}});
+    s.querySelector('.sv').onclick=function(){
+      var days=0;[].forEach.call(s.querySelectorAll('.chip.on'),function(c){days|=1<<(+c.dataset.b)});
+      function side(p){var m=+s.querySelector('.'+p+'m').value,v=m?(+s.querySelector('.'+p+'o').value||0):(function(t){var a=t.split(':');return (+a[0])*60+(+a[1])})(s.querySelector('.'+p+'t').value||'00:00');return [m,v]}
+      var a=side('on'),b=side('off'),en=s.querySelector('.en').checked?1:0;
+      if(en&&!days){msg('حداقل یک روز را انتخاب کنید',true);return}
+      if(cmd('op=sch&m='+(1<<i)+'&sk='+s.dataset.k+'&en='+en+'&days='+days+'&onm='+a[0]+'&on='+a[1]+'&offm='+b[0]+'&off='+b[1]))msg('برنامه ذخیره شد',false);
+    };
+  });
+}
+$('ov').onclick=function(e){if(e.target===$('ov'))closeSheet()};
+
+/* ---- travel mode ---- */
+function renderV(){
+  var M=D.main,p=$('pV');
+  if(!M){p.innerHTML='<div class="box">در حال دریافت از ماژول…</div>';return}
+  var v=M.v,mask=v[1];
+  p.innerHTML='<div class="box"><div class="row"><div><h2 style="margin:0">حالت سفر</h2><div class="hint" style="margin:4px 0 0">بعد از غروب، چراغ‌های انتخابی به‌صورت تصادفی روشن و خاموش می‌شوند تا خانه خالی به نظر نرسد.</div></div><span style="flex:none"><input type="checkbox" id="vo"'+(v[0]?' checked':'')+'></span></div>'
+   +'<label>چراغ‌های حالت سفر</label><div class="chips" id="vm">'+[0,1,2,3,4,5,6,7].filter(function(i){return RES.indexOf(i)<0}).map(function(i){return '<button class="chip'+((mask>>i)&1?' on':'')+'" data-i="'+i+'">'+esc(nm(i))+'</button>'}).join('')+'</div>'
+   +'<label>پایان شب (همه خاموش می‌شوند)</label><input id="ve" type="time" min="18:00" max="23:59" value="'+hm(v[2])+'">'
+   +'<label>حداکثر تأخیر بعد از غروب (دقیقه)</label><input id="vd" type="number" min="0" max="180" value="'+v[3]+'">'
+   +'<label>مدت روشن بودن، از … تا … دقیقه</label><div class="row"><input id="va" type="number" min="1" max="600" value="'+v[4]+'"><input id="vb" type="number" min="1" max="600" value="'+v[5]+'"></div>'
+   +'<label>فاصله‌ی خاموشی، از … تا … دقیقه</label><div class="row"><input id="vc" type="number" min="1" max="600" value="'+v[6]+'"><input id="vd2" type="number" min="1" max="600" value="'+v[7]+'"></div>'
+   +'<div class="row" style="margin-top:14px"><div style="flex:3;font-size:13px">دزدگیر هم‌زمان با حالت سفر: با روشن شدن حالت سفر مسلح شود و با خاموش شدن غیرفعال شود</div><span style="flex:none"><input type="checkbox" id="vv"'+(D.al&&D.al.vac?' checked':'')+(D.al?'':' disabled')+'></span></div>'
+   +'<button class="btn p c5" id="vs" style="width:100%;margin-top:14px">ذخیره</button></div>';
+  [].forEach.call(p.querySelectorAll('#vm .chip'),function(c){c.onclick=function(){c.classList.toggle('on')}});
+  $('vs').onclick=function(){
+    var m=0;[].forEach.call(p.querySelectorAll('#vm .chip.on'),function(c){m|=1<<(+c.dataset.i)});
+    var t=($('ve').value||'23:00').split(':'),end=(+t[0])*60+(+t[1]);
+    if(end<1080||end>1439){msg('پایان شب باید بین ۱۸:۰۰ و ۲۳:۵۹ باشد',true);return}
+    if(cmd('op=vac&on='+($('vo').checked?1:0)+'&mask='+m+'&delay='+$('vd').value+'&a='+$('va').value+'&b='+$('vb').value+'&c='+$('vc').value+'&d='+$('vd2').value+'&end='+end)){if(D.al)cmd('op=alcfg&vac='+($('vv').checked?1:0));msg('ذخیره شد',false)}
+  };
+}
+
+/* ---- report ---- */
+function lgTime(t){if(t<=0)return '—';var d=new Date(t*1000),dd='';try{dd=d.toLocaleDateString('fa-IR',{timeZone:'UTC',month:'2-digit',day:'2-digit'})}catch(x){}return dd+' '+f(p2(d.getUTCHours())+':'+p2(d.getUTCMinutes()))}
+function renderR(){
+  var p=$('pR');
+  if(!D.stats&&!D.log){p.innerHTML='<div class="box">در حال دریافت از ماژول…</div>';return}
+  var h='<div class="box"><h2>زمان روشن بودن هر چراغ</h2>',mx=60;
+  (D.stats||[]).forEach(function(r){r.forEach(function(x){if(x>mx)mx=x})});
+  (D.stats||[]).forEach(function(r,i){
+    if(RES.indexOf(i)>=0)return;
+    var tot=r.reduce(function(a,b){return a+b},0);
+    h+='<div style="margin-top:12px"><div class="rp"><b>'+esc(nm(i))+'</b><small>امروز '+fm(r[0])+' · ۷ روز '+fm(tot)+'</small></div><div class="bar"><i style="width:'+Math.round(100*r[0]/mx)+'%"></i></div></div>';
+  });
+  h+='</div><div class="box"><h2>رویدادهای اخیر</h2><div class="chips" id="rfc" style="margin-bottom:6px">'+['همه','دزدگیر','چراغ‌ها'].map(function(t,k){return '<button class="chip'+(RF===k?' on':'')+'" data-k="'+k+'">'+t+'</button>'}).join('')+'</div>';
+  var shown=0;
+  (D.log||[]).forEach(function(e){
+    var al=e[1]===8;if(RF===1&&!al)return;if(RF===2&&al)return;shown++;
+    if(al)h+='<div class="lg"><i class="'+(e[2]===1?'on':'')+'"></i><span>دزدگیر '+(['غیرفعال شد','مسلح شد','حرکت دیده شد'][e[2]]||'')+'</span><small>'+esc(byTxt(e[3],e[4]))+' · '+fullT(e[0])+'</small></div>';
+    else h+='<div class="lg"><i class="'+(e[2]?'on':'')+'"></i><span>'+esc(nm(e[1]))+' '+(e[2]?'روشن':'خاموش')+'</span><small>'+esc(SN[e[3]]||'')+(e[4]>=200?' · '+esc(D.rn[e[4]-200]||'ریموت'):'')+' · '+lgTime(e[0])+'</small></div>';
+  });
+  if(!shown)h+='<div class="hint">رویدادی ثبت نشده است.</div>';
+  p.innerHTML=h+'</div><button class="btn c2" id="rr" style="width:100%">بروزرسانی</button>';
+  $('rr').onclick=function(){D.stats=null;D.log=null;renderR();cmd('op=rep')};
+  [].forEach.call(p.querySelectorAll('#rfc .chip'),function(c){c.onclick=function(){RF=+c.dataset.k;renderR()}});
+}
+
+
+/* ---- travel mode: quick on/off button (settings stay in the travel tab) ---- */
+function vtogUI(){var b=$('vtog');if(!b)return;var M=D.main;if(!M){b.textContent='حالت سفر';b.classList.remove('on');return}var on=!!M.v[0];b.textContent='حالت سفر: '+(on?'روشن':'خاموش');b.classList.toggle('on',on)}
+function vtogClick(){var M=D.main;if(!M){msg('در حال دریافت از ماژول…',true);cmd('op=get');return}var on=!!M.v[0];if(cmd('op=vacon&on='+(on?0:1)))msg(on?'حالت سفر خاموش شد':'حالت سفر روشن شد',false)}
+
+/* ---- light icons ---- */
+var IK=['bulb','lamp','tree','home','star','wave','car','door','fence','fountain','sun','moon'];
+var IP={bulb:'<path d="M9 21h6M10 18h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',lamp:'<path d="M8 3h8l2 6H6zM12 9v12M8 21h8"/>',tree:'<path d="M12 22v-6M12 3l5 7h-3l4 6H6l4-6H7z"/>',home:'<path d="M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/>',star:'<path d="M12 2l3 6.6 7 .8-5.2 4.8 1.4 7-6.2-3.4-6.2 3.4 1.4-7L2 9.4l7-.8z"/>',wave:'<path d="M2 8c2-2 4-2 6 0s4 2 6 0 4-2 6 0M2 14c2-2 4-2 6 0s4 2 6 0 4-2 6 0M2 20c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/>',car:'<path d="M3 17v-4l2-5h14l2 5v4M3 17h18M3 17v2M21 17v2M7 13h.01M17 13h.01"/>',door:'<path d="M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17M4 21h16M14 12h.01"/>',fence:'<path d="M5 21V8l2-3 2 3v13M11 21V8l2-3 2 3v13M17 21V8l2-3 2 3v13M3 14h18"/>',fountain:'<path d="M12 21v-8M8 21h8M12 13c-4 0-6-3-6-7M12 13c4 0 6-3 6-7M12 10c-1.5-2-1.5-4 0-6 1.5 2 1.5 4 0 6z"/>',sun:'<circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/>',moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/>'};
+function svgI(k){return '<svg viewBox="0 0 24 24">'+(IP[k]||IP.bulb)+'</svg>'}
+function iconSvg(i){return svgI(IK[(D.ic&&D.ic[i])||0])}
+function icHtml(i){return IK.map(function(k,j){return '<button class="chip icb'+((((D.ic&&D.ic[i])||0)===j)?' on':'')+'" data-ic="'+j+'" aria-label="آیکن">'+svgI(k)+'</button>'}).join('')}
+function bindIc(i){
+  var sh=$('sheet');
+  [].forEach.call(sh.querySelectorAll('.icb'),function(b){b.onclick=function(){
+    if(cmd('op=name&r='+i+'&n='+encodeURIComponent((($('nmi')||{}).value||'').trim())+'&ic='+b.dataset.ic)){[].forEach.call(sh.querySelectorAll('.icb'),function(x){x.classList.toggle('on',x===b)})}
+  }});
+}
+
+/* ---- colours (kept on this phone) ---- */
+var PAL=['255,159,10','52,199,89','10,132,255','191,90,242','255,55,95','20,184,166','255,122,69','234,179,8'];
+var COL=ld('bagh_colors',null);if(!COL||COL.length!==8)COL=PAL.slice();
+function colOf(i){return COL[i]||PAL[i%8]}
+function rgb2hex(c){return '#'+c.split(',').map(function(x){return ('0'+(+x).toString(16)).slice(-2)}).join('')}
+function hex2rgb(h){return [1,3,5].map(function(k){return parseInt(h.substr(k,2),16)}).join(',')}
+function swHtml(i){return PAL.map(function(c){return '<button class="sw'+(colOf(i)===c?' on':'')+'" data-c="'+c+'" style="background:rgb('+c+')" aria-label="رنگ"></button>'}).join('')+'<input type="color" id="swc" value="'+rgb2hex(colOf(i))+'" style="width:46px;height:34px;padding:0;border-radius:10px;direction:ltr">'}
+function bindSw(i){
+  var sh=$('sheet');
+  [].forEach.call(sh.querySelectorAll('.sw'),function(b){b.onclick=function(){COL[i]=b.dataset.c;sv('bagh_colors',COL);render();[].forEach.call(sh.querySelectorAll('.sw'),function(x){x.classList.toggle('on',x===b)});$('swc').value=rgb2hex(COL[i])}});
+  $('swc').oninput=function(){COL[i]=hex2rgb(this.value);sv('bagh_colors',COL);render();[].forEach.call(sh.querySelectorAll('.sw'),function(x){x.classList.remove('on')})};
+}
+
+/* ---- group selection ---- */
+var selMode=false,selMask=0,RF=0;
+function selCount(){var n=0;for(var i=0;i<8;i++)if((selMask>>i)&1)n++;return n}
+function gbarUI(){
+  $('gsel').textContent=selMode?'خروج از انتخاب گروهی':'انتخاب گروهی';
+  var b=$('gbar');b.hidden=!selMode;
+  if(!selMode)return;
+  b.innerHTML='<div class="hint" style="flex:1 1 100%;margin:0">'+f(selCount())+' چراغ انتخاب شده؛ روی کارت چراغ‌ها بزنید.</div><button class="btn p c1" id="g_on">روشن</button><button class="btn c2" id="g_off">خاموش</button><button class="btn c3" id="g_all">انتخاب همه</button><button class="btn c5" id="g_cfg">تایمر و زمان‌بندی گروهی</button>';
+  $('g_all').onclick=function(){selMask=0;for(var i=0;i<8;i++)if(RES.indexOf(i)<0)selMask|=1<<i;render();gbarUI()};
+  $('g_on').onclick=function(){grpSet(true)};$('g_off').onclick=function(){grpSet(false)};
+  $('g_cfg').onclick=function(){if(!selCount()){msg('ابتدا چراغ‌ها را انتخاب کنید',true);return}openGroup(selMask)};
+}
+function grpSet(v){if(!selCount()||!ok())return;for(var i=0;i<8;i++)if(((selMask>>i)&1)&&RES.indexOf(i)<0)pub('home/lights/'+(i+1)+'/set',(v?'ON':'OFF')+tagMe())}
+function bindSlots(sh,mask){
+  [].forEach.call(sh.querySelectorAll('.slot'),function(s){
+    [].forEach.call(s.querySelectorAll('.chip'),function(c){c.onclick=function(){c.classList.toggle('on')}});
+    ['on','off'].forEach(function(p){s.querySelector('.'+p+'m').onchange=function(){var m=this.value==='1';s.querySelector('.'+p+'t').hidden=m;s.querySelector('.'+p+'o').hidden=!m}});
+    s.querySelector('.sv').onclick=function(){
+      var days=0;[].forEach.call(s.querySelectorAll('.chip.on'),function(c){days|=1<<(+c.dataset.b)});
+      function side(p){var m=+s.querySelector('.'+p+'m').value,v=m?(+s.querySelector('.'+p+'o').value||0):(function(t){var a=t.split(':');return (+a[0])*60+(+a[1])})(s.querySelector('.'+p+'t').value||'00:00');return [m,v]}
+      var a=side('on'),b=side('off'),en=s.querySelector('.en').checked?1:0;
+      if(en&&!days){msg('حداقل یک روز را انتخاب کنید',true);return}
+      if(cmd('op=sch&m='+mask+'&sk='+s.dataset.k+'&en='+en+'&days='+days+'&onm='+a[0]+'&on='+a[1]+'&offm='+b[0]+'&off='+b[1]))msg('برنامه ذخیره شد',false);
+    };
+  });
+}
+function openGroup(mask){
+  openI=-1;$('ov').hidden=false;
+  var sh=$('sheet'),names=[];for(var i=0;i<8;i++)if((mask>>i)&1)names.push(esc(nm(i)));
+  sh.innerHTML='<div class="sh-h"><b>تنظیم گروهی</b><button class="btn c4" id="xs" style="height:38px">✕</button></div><div class="hint" style="margin-top:0">'+names.join('، ')+'</div>'
+   +'<label>تایمر</label><div class="chips">'+[15,30,60,120,240].map(function(m){return '<button class="chip tm" data-m="'+m+'">'+fm(m)+'</button>'}).join('')+'<button class="chip tm" data-m="0">لغو تایمر</button></div>'
+   +'<label>خاموشی خودکار (هر بار که روشن شود)</label><div class="row"><select id="mxs">'+opts([0,30,60,120,240,480,720,1440],0,function(v){return v?fm(v):'غیرفعال'})+'</select><button class="btn p c5" id="mxb" style="flex:none">ذخیره</button></div>'
+   +'<label>زمان‌بندی هفتگی برای همه‌ی چراغ‌های انتخابی</label>'+[0,1,2].map(function(k){return slotHtml(-1,k)}).join('')
+   +'<div class="hint">با ذخیره، برنامه روی همه‌ی چراغ‌های انتخابی جایگزین می‌شود.</div>';
+  $('xs').onclick=closeSheet;
+  $('mxb').onclick=function(){if(cmd('op=max&m='+mask+'&min='+$('mxs').value))msg('ارسال شد',false)};
+  [].forEach.call(sh.querySelectorAll('.tm'),function(b){b.onclick=function(){if(cmd('op=timer&m='+mask+'&min='+b.dataset.m))msg(b.dataset.m==='0'?'تایمر لغو شد':'تایمر تنظیم شد',false)}});
+  bindSlots(sh,mask);
+}
+
+/* ---- alarm: who / when, history, settings ---- */
+function fullT(t){if(!(t>0))return '—';var d=new Date(t*1000);try{return d.toLocaleDateString('fa-IR',{timeZone:'UTC',year:'numeric',month:'2-digit',day:'2-digit'})+' ساعت '+f(p2(d.getUTCHours())+':'+p2(d.getUTCMinutes()))}catch(x){return lgTime(t)}}
+function byTxt(s,w){
+  if(s===0){if(w===0)return 'پنل (مالک)';if(w>=200)return 'ریموت: '+(D.rn[w-200]||'؟');return 'مهمان '+f(w)}
+  if(w>=200)return 'ریموت: '+(D.rn[w-200]||'؟');
+  return SN[s]||'';
+}
+function setInfo(r){var a=String(r).split(',').map(Number);if(a.length<6||a.some(isNaN))return;INF={armed:a[0],dis:a[1],mot:a[2],fmot:a[3],n:a[4],ever:a[5],as:a[6]||0,aw:a[7]||0,ds:a[8]||0,dw:a[9]||0};
+  if(incident()&&!theft){theft=true;clearTimeout(greenT);greenT=0;setTheme('bad');alUI()}
+  infoUI();if(tab==='A')renderA()}
+function infoUI(){
+  var e=$('alI');if(!e)return;
+  if(!INF){e.innerHTML='';return}
+  var h='';
+  if(AL&&AL!=='DISARMED'&&INF.armed>0)h+='🛡 مسلح شد: '+fullT(INF.armed)+' · توسط '+esc(byTxt(INF.as,INF.aw));
+  else if(INF.dis>0)h+='🔓 آخرین غیرفعال شدن: '+fullT(INF.dis)+' · توسط '+esc(byTxt(INF.ds,INF.dw));
+  if(INF.n>0)h+='<br>👁 اولین حرکت: '+fullT(INF.fmot)+(INF.n>1?' · آخرین: '+fullT(INF.mot):'')+' · '+f(INF.n)+' بار';
+  e.innerHTML=h;
+}
+function infLine(a,b){return '<div class="inf"><span>'+a+'</span><b>'+b+'</b></div>'}
+function renderA(){
+  var p=$('pA'),I=INF,h='<div class="all" style="margin:0 0 10px"><button class="btn c2 pinb" data-g="A">🏠 افزودن به خانه</button></div>';
+  var st={DISARMED:'خاموش',ARMING:'در حال مسلح شدن',ARMED:(theft?'مسلح · آژیر قطع شد، حرکت دیده شده':'مسلح'),ENTRY:'حرکت تشخیص داده شد',ALARM:'هشدار! آژیر روشن است'}[AL]||'؟';
+  h+='<div class="box"><h2>وضعیت و ثبت رویدادها</h2>'+infLine('وضعیت فعلی',st)
+   +infLine('آخرین مسلح شدن',I&&I.armed>0?fullT(I.armed)+' · '+esc(byTxt(I.as,I.aw)):'—')
+   +infLine('آخرین غیرفعال شدن',I&&I.dis>0?fullT(I.dis)+' · '+esc(byTxt(I.ds,I.dw)):'—')
+   +infLine('اولین حرکت بعد از مسلح شدن',I&&I.fmot>0?fullT(I.fmot):(I&&I.n>0?'زمان نامشخص':'—'))
+   +infLine('آخرین حرکت',I&&I.mot>0?fullT(I.mot)+' · '+f(I.n)+' بار':(I&&I.n>0?f(I.n)+' بار':'—'))+'</div>';
+  var ev=(D.log||[]).filter(function(e){return e[1]===8}).slice(0,12);
+  h+='<div class="box"><h2>تاریخچه‌ی دزدگیر</h2>';
+  ev.forEach(function(e){h+='<div class="lg"><i class="'+(e[2]===1?'on':'')+'"></i><span>'+(['غیرفعال شد','مسلح شد','حرکت دیده شد'][e[2]]||'')+'</span><small>'+esc(byTxt(e[3],e[4]))+' · '+fullT(e[0])+'</small></div>'});
+  if(!ev.length)h+='<div class="hint">رویدادی در فهرست اخیر نیست (فهرست با خاموش شدن ماژول پاک می‌شود، ولی «آخرین»‌های بالا می‌مانند).</div>';
+  h+='</div>';
+  var A=D.al;
+  if(!A)h+='<div class="box">در حال دریافت تنظیمات دزدگیر از ماژول…</div>';
+  else{
+    var dy=DAYS.map(function(d){return '<button class="chip'+((A.days>>d[1])&1?' on':'')+'" data-b="'+d[1]+'">'+d[0]+'</button>'}).join('');
+    var lm=[0,1,2,3,4,5,6,7].filter(function(i){return RES.indexOf(i)<0}).map(function(i){return '<button class="chip'+((A.lights>>i)&1?' on':'')+'" data-i="'+i+'">'+esc(nm(i))+'</button>'}).join('');
+    h+='<div class="box"><h2>زمان‌بندی خودکار دزدگیر</h2><div class="row"><div style="flex:3;font-size:13px">فعال</div><span style="flex:none"><input type="checkbox" id="as"'+(A.sch?' checked':'')+'></span></div>'
+     +'<label>مسلح شدن در ساعت</label><input id="aa" type="time" value="'+hm(A.arm)+'">'
+     +'<label>غیرفعال شدن در ساعت</label><input id="ae" type="time" value="'+hm(A.dis)+'">'
+     +'<label>روزهای مسلح شدن</label><div class="chips" id="ad">'+dy+'</div>'
+     +'<div class="row" style="margin-top:12px"><div style="flex:3;font-size:13px">هم‌زمان با حالت سفر روشن و خاموش شود</div><span style="flex:none"><input type="checkbox" id="av"'+(A.vac?' checked':'')+'></span></div>'
+     +'<label>چراغ‌هایی که هنگام هشدار روشن شوند</label><div class="chips" id="al2">'+lm+'</div>'
+     +'<div class="hint">با غیرفعال کردن دزدگیر، همین چراغ‌ها خاموش می‌شوند. غیرفعال شدن هر روز در ساعت تعیین‌شده انجام می‌شود.</div>'
+     +'<button class="btn p c3" id="asv" style="width:100%;margin-top:12px">ذخیره</button></div>';
+  }
+  p.innerHTML=h;
+  if(A){
+    [].forEach.call(p.querySelectorAll('#ad .chip,#al2 .chip'),function(c){c.onclick=function(){c.classList.toggle('on')}});
+    $('asv').onclick=function(){
+      var d=0,l=0;[].forEach.call(p.querySelectorAll('#ad .chip.on'),function(c){d|=1<<(+c.dataset.b)});[].forEach.call(p.querySelectorAll('#al2 .chip.on'),function(c){l|=1<<(+c.dataset.i)});
+      function pm(v){var a=(v||'').split(':');return a.length<2?-1:(+a[0])*60+(+a[1])}
+      var s=$('as').checked?1:0,a=pm($('aa').value),e=pm($('ae').value);
+      if(s&&(a<0||e<0||a===e)){msg('ساعت‌ها را درست وارد کنید (ساعت روشن و خاموش نباید یکی باشد)',true);return}
+      if(s&&!d){msg('حداقل یک روز را برای مسلح شدن انتخاب کنید',true);return}
+      if(cmd('op=alcfg&sch='+s+'&arm='+(a<0?0:a)+'&dis='+(e<0?0:e)+'&days='+d+'&vac='+($('av').checked?1:0)+'&lights='+l))msg('تنظیمات دزدگیر ذخیره شد',false);
+    };
+  }
+}
+
+/* ---- settings tab: general settings, guests, restart ---- */
+function pmin(v){var a=(v||'').split(':');return a.length<2?-1:(+a[0])*60+(+a[1])}
+function bsUI(){var t=$('bst'),b=$('bsb');if(!t||!b)return;var m=D.main;if(!m||m.bs===undefined){t.textContent='در حال دریافت…';b.textContent='…';return}t.textContent=m.bs?'🟢 روشن':'🔴 خاموش';b.textContent=m.bs?'خاموش کن':'روشن کن'}
+function renderS(){
+  var p=$('pS'),gs=D.gs,h='<div class="box"><h2>مهمان‌ها</h2>',RM=(1<<RES[0])|(1<<RES[1]);
+  if(!gs)h+='<div class="hint">در حال دریافت…</div>';
+  else if(!gs.length)h+='<div class="hint">مهمانی تعریف نشده است.</div>';
+  else gs.forEach(function(g){
+    var lm=[0,1,2,3,4,5,6,7].filter(function(i){return RES.indexOf(i)<0}).map(function(i){return '<button class="chip'+((g[2]>>i)&1?' on':'')+'" data-i="'+i+'">'+esc(nm(i))+'</button>'}).join('');
+    var ap=g[8]|0;
+    h+='<div class="gcard" data-g="'+g[0]+'"><div class="row"><input class="gnm" value="'+esc(g[1])+'" maxlength="19"><span style="flex:none"><input type="checkbox" class="gen"'+(g[3]?' checked':'')+'></span></div>'
+     +'<label>مجاز از ساعت تا ساعت</label><div class="row"><input class="gfr" type="time" value="'+hm(g[4])+'"><input class="gun" type="time" value="'+hm(Math.min(g[5],1439))+'"></div>'
+     +'<label>چراغ‌های مجاز</label><div class="chips gl">'+lm+'</div>'
+     +'<label>دسترسی به دزدگیر</label><select class="gap"><option value="0"'+(ap===0?' selected':'')+'>ندارد</option><option value="1"'+(ap===1?' selected':'')+'>فقط خاموش کردن</option><option value="2"'+(ap===2?' selected':'')+'>روشن و خاموش کردن</option></select>'
+     +'<button class="btn p c3 gsv2" style="width:100%;margin-top:10px">ذخیره‌ی این مهمان</button></div>';
+  });
+  h+='<div class="box"><h2>ارسال پیام بله</h2><div class="row"><span id="bst" style="flex:1">…</span><button class="btn p c5" id="bsb" style="flex:none">…</button></div><div class="hint">وقتی خاموش است ماژول هیچ پیامی به بله نمی‌فرستد و دستورهای بله را هم نمی‌خواند؛ حافظه‌ی آزاد بیشتری برای اتصال ریموت می‌ماند. پیامک (SIM) بدون تغییر کار می‌کند.</div></div>';
+  h+='<div class="hint">افزودن و حذف مهمان، تغییر رمز و تنظیمات عمومی ماژول فقط از پنل خود ماژول انجام می‌شود.</div></div>';
+  p.innerHTML=h;
+  bsUI();
+  var bb=$('bsb');if(bb)bb.onclick=function(){if(!D.main||D.main.bs===undefined){msg('وضعیت هنوز نرسیده؛ چند ثانیه صبر کنید',true);return}if(cmd('op=bale&on='+(D.main.bs?0:1)))msg(D.main.bs?'در حال خاموش کردن بله…':'در حال روشن کردن بله…',false)};
+  [].forEach.call(p.querySelectorAll('.gcard'),function(c){
+    var g=+c.dataset.g,orig=(gs||[]).filter(function(x){return x[0]===g})[0]||[];
+    [].forEach.call(c.querySelectorAll('.gl .chip'),function(b){b.onclick=function(){b.classList.toggle('on')}});
+    c.querySelector('.gsv2').onclick=function(){
+      var m=(orig[2]||0)&RM;[].forEach.call(c.querySelectorAll('.gl .chip.on'),function(b){m|=1<<(+b.dataset.i)});
+      var nmv=c.querySelector('.gnm').value.trim(),fr=pmin(c.querySelector('.gfr').value),un=pmin(c.querySelector('.gun').value);
+      if(un===1439)un=1440;
+      if(!nmv||fr<0||un<1||un<=fr){msg('نام و ساعت‌ها را درست وارد کنید (پایان باید بعد از شروع باشد)',true);return}
+      if(cmd('op=guest&g='+g+'&n='+encodeURIComponent(nmv)+'&en='+(c.querySelector('.gen').checked?1:0)+'&mask='+m+'&from='+fr+'&until='+un+'&ap='+c.querySelector('.gap').value))msg('مهمان ذخیره شد',false);
+    };
+  });
+}
+
+/* ---- water tank, temperature and rain (sent by the Wemos tank module to the garden module, published on MQTT) ---- */
+var tB=false,tkAsk=0,tkAskT=0;
+/* "measure now": the module measures at once, sends the values to Bale and publishes them here; the page tells when they arrived */
+function tkReq(){
+  if(!cmd('op=tanknow'))return;
+  var sl=D.tk&&D.tk.s&&D.tk.s[0]?D.tk.s[1]:0;   /* deep sleep on: the module hears the request at its next short wake-up */
+  tkAsk=Date.now();clearTimeout(tkAskT);
+  tkAskT=setTimeout(function(){if(tkAsk){tkAsk=0;msg('ماژول منبع آب جواب نداد؛ برق و وای‌فای آن را بررسی کنید',true)}},sl?(sl*60+90)*1000:25000);
+  msg(sl?'ماژول در خواب عمیق است؛ اگر بیدار نباشد، اندازه‌گیری در اولین بیدار شدن (تا '+fm(sl)+' دیگر) انجام می‌شود و در بله هم ارسال می‌شود':'اندازه‌گیری شروع شد؛ نتیجه چند ثانیه دیگر می‌آید و در بله هم ارسال می‌شود',false);
+}
+function tkAge(){var T=D.tk;return T?T.a+Math.floor((Date.now()-T.at)/1000):0}
+function tkOn(){var T=D.tk;return !!T&&!T.o&&dev!=='offline'&&tkAge()<=Math.max(90,(T.iv||30)*2+30)}   /* o = the garden module says the tank module is silent; an old retained message must not look 'connected' */
+function tkCol(T,o){return (!o||T.p<0)?'#98a1a8':(T.p<=T.l?'#ff6b6b':(T.p>=T.h?'#57d38c':'#5b9cff'))}
+function tkAgo(s){return s<60?f(s)+' ثانیه':(s<3600?f(Math.floor(s/60))+' دقیقه':(s<86400?f(Math.floor(s/3600))+' ساعت':f(Math.floor(s/86400))+' روز'))}
+function tkDec(n){return f(n.toFixed(1)).replace('.','٫')}
+function tkTemp(t){return t>-900?tkDec(t/10)+'°':'—'}
+function tkSer(){
+  var H=D.th;if(!H)return {p:[],t:[],r:[]};
+  return {p:H.p.map(function(x){return x<0?null:x}),t:H.t.map(function(x){return x<=-900?null:x/10}),r:H.r.map(function(x){return x<0?null:x})};
+}
+function tkChart(a,o){
+  var H=D.th,N=(H&&H.m)||72,W=320,Hh=o.h||64,pl=o.ax?34:4,pr=4,pt=6,pb=o.ax?18:4,iw=W-pl-pr,ih=Hh-pt-pb,v=a.filter(function(x){return x!==null});
+  if(v.length<2)return '<div class="hint" style="margin:8px 0;text-align:center">هنوز داده‌ی کافی برای گراف نیست؛ هر '+f((H&&H.i)||20)+' دقیقه یک نقطه ثبت می‌شود.</div>';
+  var mn=o.min!=null?o.min:Math.min.apply(null,v),mx=o.max!=null?o.max:Math.max.apply(null,v);
+  if(mx-mn<(o.span||1)){var c=(mx+mn)/2;mn=c-(o.span||1)/2;mx=c+(o.span||1)/2}
+  var n=a.length,d='',ar='',dots='',seg=[];
+  function X(i){return pl+iw-(n-1-i)*iw/(N-1)}
+  function Y(x){return pt+ih*(1-(x-mn)/(mx-mn))}
+  function flush(){
+    if(seg.length>1){var p='';seg.forEach(function(q,k){p+=(k?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)});d+=p;ar+=p+'L'+seg[seg.length-1][0].toFixed(1)+' '+(pt+ih)+'L'+seg[0][0].toFixed(1)+' '+(pt+ih)+'Z'}
+    else if(seg.length==1)dots+='<circle cx="'+seg[0][0].toFixed(1)+'" cy="'+seg[0][1].toFixed(1)+'" r="2" fill="'+o.c+'"/>';
+    seg=[];
+  }
+  a.forEach(function(x,i){if(x===null){flush();return}seg.push([X(i),Y(x)])});flush();
+  var ax='';
+  if(o.ax){
+    var hrs=Math.round((N-1)*((H&&H.i)||20)/60);
+    ax='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+pt+'" y2="'+pt+'" stroke="currentColor" opacity=".18"/><line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+(pt+ih/2)+'" y2="'+(pt+ih/2)+'" stroke="currentColor" opacity=".1"/><line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+(pt+ih)+'" y2="'+(pt+ih)+'" stroke="currentColor" opacity=".18"/>'
+     +'<text x="'+(pl-4)+'" y="'+(pt+4)+'" text-anchor="end" font-size="9" fill="currentColor" opacity=".75">'+o.lab(mx)+'</text>'
+     +'<text x="'+(pl-4)+'" y="'+(pt+ih+3)+'" text-anchor="end" font-size="9" fill="currentColor" opacity=".75">'+o.lab(mn)+'</text>'
+     +'<text x="'+pl+'" y="'+(Hh-4)+'" font-size="9" fill="currentColor" opacity=".75">'+f(hrs)+' ساعت پیش</text>'
+     +'<text x="'+(W-pr)+'" y="'+(Hh-4)+'" text-anchor="end" font-size="9" fill="currentColor" opacity=".75">اکنون</text>';
+  }
+  return '<svg viewBox="0 0 '+W+' '+Hh+'" style="width:100%;height:auto;display:block;direction:ltr;color:var(--mut)">'+ax+'<path d="'+ar+'" fill="'+o.c+'" opacity=".16"/><path d="'+d+'" fill="none" stroke="'+o.c+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'+dots+'</svg>';
+}
+var TKC=['#5b9cff','#ffb347','#40d6e0'];
+function tkRain(T){return T.w<0?'—':f(T.w)+'٪'}
+function tkRainSub(T){return T.w<0?'':(T.w>=30?'می‌بارد':'خشک')}
+function tkTile(i,l,v,c,s){return '<div class="tt"><small>'+i+' '+l+'</small><b style="color:'+c+'">'+v+'</b><small>'+(s||'&nbsp;')+'</small></div>'}
+/* home page: three small squares (water, temperature, rain). Under half the colour changes with the percentage; tap = Sensors tab */
+var TKB={w:[91,156,255],t:[255,179,71],r:[64,214,224],a:[255,179,71],q:[64,214,224],v:[167,139,250],h:[110,190,255],s:[120,200,110],e:[240,200,80]},TKL={w:[239,68,68],t:[90,150,255],r:[140,150,155],a:[90,150,255],q:[140,150,155],v:[140,150,155],h:[140,150,155],s:[160,140,110],e:[140,150,155]};
+function tkMix(a,b,t){return [0,1,2].map(function(i){return Math.round(a[i]+(b[i]-a[i])*t)}).join(',')}
+function tkCell(k,ic,l,val,pct,sub,off){
+  pct=Math.max(0,Math.min(100,Math.round(pct||0)));
+  var t=pct>=50?0:(50-pct)/50,rgb=off?'120,128,136':tkMix(TKB[k],TKL[k],t),bs=pct>0?10000/pct:100;   // faint -> strong: the end colour tells the percentage
+  return '<div class="tt tc" style="background:rgba('+rgb+',.2);border-color:rgba('+rgb+',.85);cursor:pointer"><small>'+ic+' '+l+'</small><b style="color:rgb('+rgb+')">'+val+'</b>'
+   +'<div class="gt" style="height:6px;margin:3px 8px 4px"><i style="width:'+pct+'%;background-size:'+bs.toFixed(1)+'% 100%;background-image:linear-gradient(270deg,rgba('+rgb+',.12),rgba('+rgb+',1))"></i></div><small>'+(sub||'&nbsp;')+'</small></div>';
+}
+/* v35: second row of the sensors card: three squares of the WEATHER read by the phone (air temperature, chance of rain today, wind).
+   The forecast of the next days is NOT here: it is in the card at the top of the sensors tab (menu "سنسورها"). */
+function pwData(){var W=ld('pwdata',null);return W&&W.k===PWK&&W.cur?W:null}
+/* v36: more weather data: humidity, rain amount (mm), sunrise / sunset, UV, soil moisture + temperature, evapotranspiration (ET0 = water the
+   plants lose per day), wind gusts, rain in the next hours, frost / gust / rain-soon alerts. All read by the phone from open-meteo.com. */
+function pwHM(iso){return iso?f(String(iso).slice(11,16)):'—'}
+function pwMm(v){return v==null?'—':(v<0.1?'۰':pwNum(v,1))+' میلی‌متر'}
+function pwHumTxt(h){return h==null?'':(h<30?'خشک':(h<60?'مطبوع':'مرطوب'))}
+function pwUvTxt(u){return u==null?'':(u<3?'کم':(u<6?'متوسط':(u<8?'زیاد':(u<11?'خیلی زیاد':'شدید'))))}
+function pwEtTxt(e){return e==null?'':(e<3?'نیاز آبی کم':(e<6?'نیاز آبی متوسط':'نیاز آبی زیاد'))}
+function pwSoilTxt(m){return m==null?'':(m<15?'خشک':(m<30?'مناسب':'خیس'))}
+function pwSoilPct(W){return W&&W.soil&&W.soil.m!=null?W.soil.m*100:null}
+function pwAlerts(W){   // [{k:'bad'|'warn',t:text}] - only what matters now
+  var a=[],d=W.day||[],c=W.cur||{},H=W.hr||[],i;
+  for(i=0;i<2;i++){if(d[i]&&d[i].min!=null&&d[i].min<=2){a.push({k:d[i].min<=0?'bad':'warn',t:'❄ احتمال یخ‌زدگی '+(i?'فردا':'امروز')+' (کمترین '+pwNum(d[i].min,1)+'°)'});break}}
+  var g=Math.max(c.gu||0,(d[0]&&d[0].gu)||0);
+  if(g>=50)a.push({k:g>=70?'bad':'warn',t:'💨 تندباد تا '+pwNum(g,0)+' کیلومتر بر ساعت'});
+  var sum=0,first=-1;
+  for(i=0;i<Math.min(6,H.length);i++){if((H[i].mm||0)>=0.2||(H[i].pp||0)>=60){if(first<0)first=i;sum+=(H[i].mm||0)}}
+  if(first>=0)a.push({k:'warn',t:'☔ '+(first===0?'تا یک ساعت دیگر':'تا '+f(first)+' ساعت دیگر')+' احتمال باران'+(sum>=0.2?' (حدود '+pwMm(sum)+')':'')});
+  if(d[0]&&d[0].uv!=null&&d[0].uv>=8)a.push({k:'warn',t:'☀ شاخص UV امروز '+pwUvTxt(d[0].uv)+' ('+pwNum(d[0].uv,0)+')'});
+  return a;
+}
+function pwAlertHtml(W){
+  return pwAlerts(W).map(function(x){return '<div class="hint" style="font-weight:700;margin-top:6px;color:'+(x.k==='bad'?'var(--bad)':'#ffb347')+'">'+esc(x.t)+'</div>'}).join('');
+}
+function pwTileSet(W){   // every weather square and line as its own piece (used by the sensors card, the SMS panel and the home page)
+  var c=(W&&W.cur)||{},d0=(W&&W.day&&W.day[0])||{},w=PWC[c.code]||['—','🌡'],old=!W||Date.now()-W.at>3600000,sm=pwSoilPct(W),o={};
+  o.a=tkCell('a',W?w[1]:'🌡','هوا',c.t==null?'—':pwNum(c.t,0)+'°',c.t==null?0:c.t*2,esc(w[0]),old);
+  o.h=tkCell('h','💦','رطوبت هوا',c.h==null?'—':pwNum(c.h,0)+'٪',c.h==null?0:c.h,pwHumTxt(c.h),old);
+  o.v=tkCell('v','💨','باد',c.wd==null?'—':pwNum(c.wd,0),c.wd==null?0:c.wd*2,c.gu!=null&&c.wd!=null&&c.gu>=c.wd+10?'وزش تا '+pwNum(c.gu,0):'کیلومتر/ساعت',old);
+  o.q=tkCell('q','☂','باران امروز',d0.rain==null?'—':pwNum(d0.rain,0)+'٪',d0.rain==null?0:d0.rain,d0.mm!=null?pwMm(d0.mm):(d0.rain==null?'':(d0.rain>=50?'احتمال زیاد':(d0.rain>=20?'احتمال کم':'بعید'))),old);
+  o.s=tkCell('s','🌱','خاک',sm==null?'—':pwNum(sm,0)+'٪',sm==null?0:sm*2.5,sm==null?'':pwSoilTxt(sm)+(W.soil.t!=null?' · '+pwNum(W.soil.t,0)+'°':''),old);
+  o.e=tkCell('e','🌿','تبخیر امروز',d0.et==null?'—':pwNum(d0.et,1),d0.et==null?0:d0.et*10,pwEtTxt(d0.et)||'میلی‌متر',old);
+  o.sun=(d0.sr||d0.ss)?'<div class="hint" style="text-align:center;margin-top:8px">🌅 طلوع '+pwHM(d0.sr)+' · 🌇 غروب '+pwHM(d0.ss)+(d0.uv!=null?' · ☀ UV '+pwNum(d0.uv,0):'')+'</div>':'';
+  o.al=W?pwAlertHtml(W):'';
+  return o;
+}
+function pwTiles(W){
+  if(!W)return '';
+  var o=pwTileSet(W);
+  return '<div class="t3">'+o.a+o.h+o.v+'</div><div class="t3">'+o.q+o.s+o.e+'</div>'+o.sun+o.al;
+}
+function tkTileSet(){   // the three squares of the tank module (water, temperature, rain)
+  var T=D.tk,o=T?tkOn():false,tc=T&&T.t>-900?T.t/10:null;
+  return {
+    w:tkCell('w','💧','آب',T&&T.p>=0?f(T.p)+'٪':'—',T&&T.p>=0?T.p:0,T&&T.p>=0&&T.d>0?f(Math.round(T.d/10))+' سانتی‌متر':'',!o),
+    t:tkCell('t','🌡','دما',tc===null?'—':tkDec(tc)+'°',tc===null?0:tc*2,'',!o),
+    r:tkCell('r','🌧','باران',T?tkRain(T):'—',T&&T.w>=0?T.w:0,T?tkRainSub(T):'',!o)};
+}
+function tankUI(){
+  sgUI();wxUpdate();
+  var e=$('tkc');   // v37: this card is on the sensors tab only
+  if(e){
+    var T=D.tk,W=pwData();
+    if(!T&&!W){e.hidden=true}
+    else{
+      e.hidden=false;e.style.borderColor='';e.style.cursor='';e.onclick=null;
+      var h='';
+      if(T){
+        var o=tkOn(),ts=tkTileSet();
+        h='<div class="row" style="align-items:center;gap:8px"><b style="flex:none">سنسورها</b><span style="flex:1;font-size:11px;color:'+(o?'#57d38c':'#ff6b6b')+'">● '+(o?'وصل':(T.n?'آفلاین':'آفلاین · '+tkAgo(tkAge())+' پیش'))+'</span><button class="btn c2" id="tk_nowh" style="flex:none;height:30px;padding:0 10px;font-size:11px">↻ اندازه‌گیری</button></div>'
+         +'<div class="t3">'+ts.w+ts.t+ts.r+'</div>';
+      }else h='<div class="row" style="align-items:center;gap:8px"><b style="flex:none">سنسورها</b><span style="flex:1;font-size:11px;color:#ff6b6b">● ماژول منبع آب هنوز چیزی نفرستاده</span></div>';
+      h+=pwTiles(W);
+      e.innerHTML=h;
+      var nb=$('tk_nowh');if(nb)nb.onclick=function(ev){ev.stopPropagation();tkReq()};
+    }
+  }
+  try{homeUI()}catch(x){}
+}
+function setTank(r){
+  try{
+    var j=JSON.parse(r);
+    D.tk={p:j.p,d:j.d,a:j.a,e:j.e,f:j.f,l:j.l,h:j.h,t:(j.t==null?-999:j.t),w:(j.w==null?-1:j.w),rs:j.rs||0,iv:j.iv||30,up:j.up||0,ip:String(j.ip||'').replace(/[^0-9.]/g,''),o:j.o?1:0,n:j.n?1:0,s:(j.s&&j.s.length>=7)?j.s:null,m:(j.m==null?-1:j.m),at:Date.now()};
+    tankUI();if(tab==='T'){if(tB&&$('tk_s'))tkTop();else renderT()}
+    if(tkAsk&&!D.tk.o&&D.tk.m>=0&&D.tk.m<=Math.floor((Date.now()-tkAsk)/1000)+1){tkAsk=0;clearTimeout(tkAskT);msg('اطلاعات سنسورها به‌روز شد و به بله ارسال شد',false)}
+  }catch(x){}
+}
+function setHist(r){
+  try{
+    var j=JSON.parse(r);
+    if(!j||!j.p)return;
+    D.th=j;tankUI();if(tab==='T'&&tB)tkTop();
+  }catch(x){}
+}
+function tkBox(t,v,sub,c,ch){return '<div class="box"><div class="row" style="align-items:center"><b style="flex:1.5">'+t+'</b><span class="tv" style="flex:1;text-align:left;color:'+c+'">'+v+'</span></div>'+(sub?'<div class="hint" style="margin:0 0 4px">'+sub+'</div>':'')+ch+'</div>'}
+function tkTop(){
+  var e=$('tk_top');if(!e)return;
+  var T=D.tk,h='';
+  if(!T){e.innerHTML='<div class="box" style="border-color:rgba(255,107,107,.8)"><b>ماژول منبع آب (Wemos)</b><div class="hint">هنوز چیزی از این ماژول دریافت نشده است. این‌ها را بررسی کنید:<br>۱) برق ماژول Wemos روشن باشد.<br>۲) رمز وای‌فای در کد Wemos (WIFI_PASS) با رمز وای‌فای ماژول باغ یکی باشد.<br>۳) در باغ، با گوشی به وای‌فای «bagh-tank» وصل شوید و آدرس 192.168.5.1 را باز کنید؛ آن صفحه دلیل را نشان می‌دهد.</div></div>';return}
+  var o=tkOn(),s=tkSer(),col=tkCol(T,o),vs=s.t.filter(function(x){return x!==null});
+  h+='<div class="box" style="border-color:'+(o?'rgba(87,211,140,.8)':'rgba(255,107,107,.9)')+'"><div class="row" style="align-items:center"><b style="flex:1.4">ماژول منبع آب (Wemos)</b><span style="flex:1.6;text-align:left;font-size:12px;color:'+(o?'#57d38c':'#ff6b6b')+'">● '+(o?'وصل به ماژول باغ':'قطع')+'</span></div>'
+   +'<div class="rp" style="margin-top:8px"><span>آخرین ارتباط ماژول</span><b>'+(T.n?'هنوز چیزی دریافت نشده':tkAgo(tkAge())+' پیش')+'</b></div>'
+   +'<div class="rp" style="margin-top:6px"><span>آخرین اندازه‌گیری</span><b>'+(T.m<0?'—':tkAgo(T.m+Math.floor((Date.now()-T.at)/1000))+' پیش')+'</b></div>'
+   +(T.s?'<div class="rp" style="margin-top:6px"><span>خواب عمیق</span><b>'+(T.s[0]?'روشن · بیداری هر '+fm(T.s[1]):'خاموش')+'</b></div>':'')
+   +'<div class="rp" style="margin-top:6px"><span>قدرت سیگنال وای‌فای</span><b style="direction:ltr">'+(T.rs?T.rs+' dBm':'—')+'</b></div>'
+   +'<div class="rp" style="margin-top:6px"><span>روشن بودن ماژول</span><b>'+(T.up?tkAgo(T.up):'—')+'</b></div>'
+   +(T.ip?'<div class="rp" style="margin-top:6px"><span>آدرس ماژول در شبکه‌ی باغ</span><b style="direction:ltr">'+T.ip+'</b></div>':'')
+   +'<div class="hint">'+(o?'':'ماژول منبع آب جواب نمی‌دهد؛ برق، سیم‌ها و فاصله تا ماژول باغ را بررسی کنید. ')+'برای دیدن خود ماژول به‌تنهایی: در باغ با گوشی به وای‌فای «bagh-tank» وصل شوید و آدرس 192.168.5.1 را باز کنید'+(T.ip?'، یا وقتی گوشی به وای‌فای bagh وصل است آدرس '+T.ip+' را باز کنید':'')+'.</div><a class="btn c5" href="http://192.168.5.1" rel="noopener" style="width:100%;height:44px;margin-top:10px">ورود محلی به صفحه‌ی خود ماژول (192.168.5.1)</a><button class="btn p c2" id="tk_now" style="width:100%;margin-top:10px">اندازه‌گیری و ارسال همین حالا</button></div>';
+  h+=tkBox('آب منبع',T.p>=0?f(T.p)+'٪':'—',T.d>0?'فاصله‌ی سنسور تا آب: '+f(Math.round(T.d/10))+' سانتی‌متر':'اندازه‌گیری فاصله ناموفق بود (سیم‌ها یا فاصله زیر ۲۰ سانتی‌متر)',col,tkChart(s.p,{c:col,min:0,max:100,ax:1,h:110,lab:function(x){return f(Math.round(x))+'٪'}}));
+  h+=tkBox('دما',tkTemp(T.t),T.t>-900?(vs.length>1?'کمترین '+tkDec(Math.min.apply(null,vs))+'° · بیشترین '+tkDec(Math.max.apply(null,vs))+'° در ۲۴ ساعت گذشته':''):'سنسور دما (DS18B20) خوانده نشد؛ سیم‌ها و مقاومت ۴٫۷ کیلو را بررسی کنید',TKC[1],tkChart(s.t,{c:TKC[1],span:4,ax:1,h:110,lab:function(x){return tkDec(x)+'°'}}));
+  h+=tkBox('باران',tkRain(T),T.w<0?'سنسور باران خوانده نشد':tkRainSub(T),TKC[2],tkChart(s.r,{c:TKC[2],min:0,max:100,ax:1,h:110,lab:function(x){return f(Math.round(x))+'٪'}}));
+  e.innerHTML=h;
+  var nb=$('tk_now');if(nb)nb.onclick=tkReq;
+}
+function slHtml(s){
+  var h='<div class="box"><h2>حالت خواب ماژول منبع آب (باتری)</h2>'
+   +'<div class="row"><div style="flex:3;font-size:13px">خواب عمیق روشن باشد</div><span style="flex:none"><input type="checkbox" id="sl_on"'+(s[0]?' checked':'')+'></span></div>'
+   +'<label>بیدار شدن کوتاه برای دیدن درخواست‌ها، هر</label><select id="sl_ck">'+opts([1,2,5,10,15,30,60],s[1],function(v){return fm(v)})+'</select>'
+   +'<label>اندازه‌گیری دوره‌ای، هر</label><select id="sl_ev">'+opts([0,30,60,120,180,360,720,1440],s[2],function(v){return v?fm(v):'خاموش'})+'</select>';
+  for(var i=0;i<3;i++){var t=s[3+i];h+='<label>اندازه‌گیری در ساعت '+f(i+1)+'</label><div class="row"><span style="flex:none"><input type="checkbox" id="sl_e'+i+'"'+(t>=0?' checked':'')+'></span><input type="time" id="sl_t'+i+'" value="'+hm(t>=0?t:[1260,540,900][i])+'"></div>'}
+  h+='<div class="row" style="margin-top:12px"><div style="flex:3;font-size:13px">گزارش در بله در زمان اندازه‌گیری برنامه‌ریزی‌شده</div><span style="flex:none"><input type="checkbox" id="sl_rp"'+(s[6]?' checked':'')+'></span></div>'
+   +'<div class="hint">با خواب عمیق، ماژول فقط در زمان‌های بالا اندازه می‌گیرد و باتری کمتر مصرف می‌شود. «اندازه‌گیری همین حالا» در اولین بیدار شدن کوتاه انجام می‌شود (تا چند دقیقه). تنظیمات در اولین بیدار شدن بعدی ماژول اعمال می‌شود. سیم D0 باید به RST وصل باشد.</div>'
+   +'<button class="btn p c3" id="sl_s" style="width:100%;margin-top:12px">ذخیره</button></div>';
+  return h}
+function slSave(){
+  var q='op=tanksleep&on='+($('sl_on').checked?1:0)+'&ck='+$('sl_ck').value+'&ev='+$('sl_ev').value+'&rp='+($('sl_rp').checked?1:0);
+  for(var i=0;i<3;i++){var v=($('sl_t'+i).value||'').split(':');q+='&t'+(i+1)+'='+($('sl_e'+i).checked&&v.length>1?(+v[0])*60+(+v[1]):-1)}
+  if(cmd(q))msg('ذخیره شد؛ بعد از بیدار شدن بعدی ماژول منبع آب اعمال می‌شود',false);
+}
+function renderT(){
+  tB=true;var p=$('pT'),T=D.tk;
+  var h='<div class="all" style="margin:0 0 10px"><button class="btn c2 pinb" data-g="T">🏠 افزودن به خانه</button></div><div class="box" id="tkc" hidden></div><div class="box pwcard"></div><div id="tk_top"></div>';
+  if(T)h+='<div class="box"><h2>تنظیم منبع آب</h2>'
+   +'<label>فاصله‌ی سنسور تا آب وقتی منبع خالی است (سانتی‌متر)</label><input id="tk_e" type="number" value="'+T.e+'">'
+   +'<label>فاصله‌ی سنسور تا آب وقتی منبع پر است (سانتی‌متر)</label><input id="tk_f" type="number" value="'+T.f+'">'
+   +'<label>پیام کم‌آبی زیر (٪)</label><input id="tk_l" type="number" value="'+T.l+'">'
+   +'<label>پیام پر شدن بالای (٪)</label><input id="tk_h" type="number" value="'+T.h+'">'
+   +'<div class="hint">برای تنظیم دقیق: وقتی منبع خالی است «همین فاصله = خالی» را بزنید و ذخیره کنید؛ وقتی پر است «همین فاصله = پر» را بزنید و ذخیره کنید.</div>'
+   +'<div class="row" style="margin-top:10px"><button class="btn c2" id="tk_se">همین فاصله = خالی</button><button class="btn c2" id="tk_sf">همین فاصله = پر</button></div>'
+   +'<button class="btn p c3" id="tk_s" style="width:100%;margin-top:12px">ذخیره</button></div>';
+  if(T&&T.s)h+=slHtml(T.s);
+  p.innerHTML=h;pwRender();tkTop();
+  if($('sl_s'))$('sl_s').onclick=slSave;
+  if(!T)return;
+  function put(id){var D2=D.tk;if(!D2||!(D2.d>0)){msg('فاصله‌ای از سنسور دریافت نشده',true);return}$(id).value=Math.round(D2.d/10);msg('عدد گذاشته شد؛ ذخیره را بزنید',false)}
+  $('tk_se').onclick=function(){put('tk_e')};
+  $('tk_sf').onclick=function(){put('tk_f')};
+  $('tk_s').onclick=function(){
+    var e=+$('tk_e').value,fv=+$('tk_f').value,l=+$('tk_l').value,h2=+$('tk_h').value;
+    if(!(e>=20&&e<=800)||!(fv>=5)||fv+10>e||!(l>=1&&l<=50)||!(h2>=60&&h2<=100)){msg('عددها معتبر نیستند (پر باید حداقل ۱۰ سانتی‌متر کمتر از خالی باشد)',true);return}
+    if(cmd('op=tank&e='+e+'&f='+fv+'&l='+l+'&h='+h2))msg('تنظیمات منبع ذخیره شد',false);
+  };
+}
+setInterval(function(){if(tab==='T'&&tB)tkTop();else if(tab==='L')tankUI()},10000);
+
+
+/* ---- tabs / wiring ---- */
+function mnOpen(v){}
+
+/* ---- SMS tab (v20): commands by SMS, call codes, SMS settings ---- */
+/* ===================== v29: SMS / CALL REMOTE (no internet needed) =====================
+   Page #offp. Opens from the connection screen (#offgo) or from the question #offq when the garden module is offline.
+   body.offm hides the normal screens, so closing it returns to exactly where the person was.
+   SMS texts = commands of simCommand() in the garden firmware; call codes = simKeypad() (see the change log at the top). */
+function offSave(){   // keep the typed values on the phone
+  var n=$('smfn'),p=$('smfp'),s=$('smfs');
+  if(n)sv('smnum',ed(n.value).trim());
+  if(p)sv('smpin',ed(p.value).trim());
+  if(s)sv('smpause',Math.max(0,Math.min(30,parseInt(ed(s.value),10)||0)));
+}
+var offTT=0;
+/* v32: messages of the SMS / call page are a bar at the bottom of the screen (the old line was at the top of the page and
+   could not be seen after scrolling down to the buttons). cp = text that can be copied with one tap (the command). */
+function offMsg(t,err,cp){
+  var e=$('offtoast');
+  if(!e){e=document.createElement('div');e.id='offtoast';document.body.appendChild(e)}
+  e.innerHTML='';
+  var sp=document.createElement('span');sp.textContent=t;e.appendChild(sp);
+  if(cp){
+    var b=document.createElement('button');b.textContent='کپی متن';
+    b.onclick=function(){try{navigator.clipboard.writeText(cp).then(function(){sp.textContent='متن کپی شد؛ در برنامه‌ی پیام بچسبانید'})}catch(x){}};
+    e.appendChild(b);
+  }
+  e.style.borderColor=err?'var(--bad)':'var(--ok)';
+  e.style.display='flex';
+  clearTimeout(offTT);offTT=setTimeout(function(){e.style.display='none'},cp?12000:6000);
+}
+function offOpen(url){   // open the messaging app / dialer (a real link click works in more browsers than location.href)
+  var a=document.createElement('a');a.href=url;a.style.display='none';document.body.appendChild(a);a.click();
+  setTimeout(function(){document.body.removeChild(a)},500);
+}
+function offNm(i){var a=ld('lnames',[]);return (a&&a[i])||('چراغ '+f(i+1))}
+/* v31: SMS / call page (look of v30) + direct link #sms, "last command", confirmation of sensitive commands,
+   leaving / arriving buttons, a box to paste the answer of the module, offline storage (sw.js).
+   One button = data-t (SMS text), data-k (keypad code), data-p (1 = needs the PIN = sensitive), data-l (label). */
+function offBtn(cls,label,t,k,pn,lb){return '<button class="'+cls+'" data-t="'+esc(t)+'" data-k="'+k+'" data-p="'+pn+'" data-l="'+esc(lb||label)+'">'+esc(label)+'</button>'}
+function offTile(i){
+  var ic='';try{ic=iconSvg(i)}catch(e){}
+  var col='255,176,70';try{col=colOf(i)}catch(e){}
+  return '<div class="l on offl" style="--c:'+col+'">'+ic+'<div><div class="nm">'+esc(offNm(i))+'</div>'
+   +'<div class="omb">'+offBtn('mb','روشن','چراغ '+(i+1)+' روشن','1'+(i+1),0,offNm(i)+' روشن')+offBtn('mb off','خاموش','چراغ '+(i+1)+' خاموش','0'+(i+1),0,offNm(i)+' خاموش')+'</div></div></div>';
+}
+function offAgo(t){var d=Math.max(0,Math.floor((Date.now()-t)/1000));if(d<60)return 'همین حالا';if(d<3600)return f(Math.floor(d/60))+' دقیقه پیش';if(d<86400)return f(Math.floor(d/3600))+' ساعت پیش';return f(Math.floor(d/86400))+' روز پیش'}
+function offLast(){   // the last command that was prepared on this phone (saved in localStorage: smlast)
+  var e=$('offlast');if(!e)return;
+  var L=ld('smlast',null);
+  e.innerHTML=L?'آخرین دستور: <b>'+esc(L.l)+'</b> · '+(L.m==='c'?'تماس':'پیامک')+' · '+offAgo(L.t)+'<span style="color:var(--mut)"> (فقط آماده شدن؛ ارسال شدنش را برنامه‌ی پیام نشان می‌دهد)</span>':'هنوز دستوری از این صفحه فرستاده نشده است.';
+}
+/* answer of the module (pasted by the person) -> tidy tiles. Answers look like "آب 55٪ · دما 23.4°C · باران 0٪" or "روشن: چراغ 1، چراغ 2 · دزدگیر خاموش" */
+function offParse(t){
+  var parts=String(t||'').split(/\s*(?:·|\n|\|)\s*/).filter(function(x){return x.trim()}),big='',txt='';
+  parts.forEach(function(x){
+    x=x.trim();
+    var m=x.match(/^(\S+(?:\s\S+)?)\s+([\d٠-٩۰-۹][\d٠-٩۰-۹.٫]*\s?(?:٪|%|°C))(.*)$/),k=x.indexOf(':');
+    if(m)big+='<div class="tt"><small>'+esc(m[1])+'</small><b>'+esc(m[2])+'</b><small>'+esc(m[3].replace(/[()]/g,'').trim())+'</small></div>';
+    else if(k>0&&k<14)txt+=infLine(esc(x.slice(0,k)),esc(x.slice(k+1).trim()));
+    else txt+=infLine('',esc(x));
+  });
+  return (big?'<div class="t3" style="flex-wrap:wrap;margin-bottom:8px">'+big+'</div>':'')+txt;
+}
+function offRep(t,save){
+  var e=$('offrv');if(!e)return;
+  t=String(t||'').trim();
+  if(!t){e.innerHTML='';return}
+  if(save)sv('smrep',{t:t,at:Date.now()});
+  var R=ld('smrep',null);
+  e.innerHTML=offParse(t)+(R&&R.at?'<div class="hint">دریافت‌شده: '+offAgo(R.at)+'</div>':'');
+}
+function offLink(){return location.href.split('#')[0]+'#sms'}
+function renderOff(){
+  var m=ld('smmode','s'),sc=ld('smsec','L'),p=$('offp'),h,num=ld('smnum','');
+  if(['L','A','T','S'].indexOf(sc)<0)sc='L';
+  h='<div class="row" style="margin-bottom:12px"><button class="mnb" id="offb" aria-label="بازگشت" style="flex:none">→</button><h2 style="margin:0;font-size:17px">ریموت پیامکی / تماس</h2></div>'
+   +'<div class="hint" id="offlast" style="margin:0 0 10px"></div>'
+   +'<div class="tabs"><button data-md="s"'+(m==='s'?' class="on"':'')+'>📩 پیامک</button><button data-md="c"'+(m==='c'?' class="on"':'')+'>📞 تماس</button></div>'
+   +'<div class="hint" style="margin:-4px 0 12px">'+(m==='s'
+     ?'با لمس هر دکمه، برنامه‌ی پیام گوشی با شماره‌ی ماژول و متن دستور باز می‌شود؛ فقط «ارسال» را بزنید. جواب ماژول در برنامه‌ی پیام گوشی می‌آید.'
+     :'با لمس هر دکمه، تماس گرفته می‌شود. ماژول بعد از ۳ بوق جواب می‌دهد و رمز و کد خودکار زده می‌شود. یک بوق کوتاه = انجام شد، بوق بم = رد شد.')
+   +' گوشی شما باید یکی از ۳ شماره‌ی مجاز ماژول باشد.</div>'
+   // same sections as the normal remote: lights only lights, alarm only alarm, sensors = the weather read online, settings
+   +'<div class="tabs sec">'+[['L','💡 چراغ‌ها'],['A','🛡 دزدگیر'],['T','🌡 سنسورها'],['S','⚙ تنظیمات']].map(function(x){return '<button data-sc="'+x[0]+'"'+(sc===x[0]?' class="on"':'')+'>'+x[1]+'</button>'}).join('')+'</div>';
+  if(sc==='L'){
+    h+='<div class="all">'+offBtn('btn p c1','روشن همه','روشن همه','3',0)+offBtn('btn c2','خاموش همه','خاموش همه','4',0)+'</div><div class="grid" style="margin-bottom:14px">';
+    for(var i=0;i<8;i++){if(RES.indexOf(i)>=0)continue;h+=offTile(i)}
+    h+='</div>';
+  }
+  if(sc==='A'){
+    h+='<div class="box al"><div class="alt">🛡 دزدگیر</div><div class="all" style="margin:12px 0 0">'
+     +offBtn('btn p c1','دزدگیر روشن','دزدگیر روشن','1',0)+offBtn('btn c2','دزدگیر خاموش','دزدگیر خاموش','0',1)+'</div></div>';
+  }
+  if(sc==='T'){
+    h+='<div class="box pwsq"></div><div class="box pwcard"></div>'
+     +'<div class="hint">آب‌وهوا را گوشی از اینترنت خودش می‌خواند (نه از باغ)؛ پس وقتی اینترنت باغ قطع است هم کار می‌کند، به شرط اینکه گوشی اینترنت داشته باشد.</div>';
+  }
+  if(sc==='S'){
+    h+='<div class="box"><h2>🔄 راه‌اندازی مجدد</h2><div class="all" style="margin:0">'
+     +offBtn('btn c4','ریست ماژول باغ','ریست','9',1)+offBtn('btn c4','ریست اتصال ریموت','ریست ریموت','8',1)+'</div></div>'
+     +'<div class="box"><h2>⚙ تنظیمات این صفحه</h2>'
+     +'<label>شماره‌ی سیم‌کارت ماژول پیامک</label><input id="smfn" inputmode="tel" dir="ltr" autocomplete="off" value="'+esc(num)+'">'
+     +'<label>رمز دستور (فقط روی همین گوشی)</label><input id="smfp" type="password" inputmode="numeric" autocomplete="off" value="'+esc(ld('smpin',''))+'">'
+     +(m==='c'?'<label>مکث بعد از جواب دادن ماژول (ثانیه، هر ۲ ثانیه یک «,»)</label><input id="smfs" inputmode="numeric" value="'+esc(String(ld('smpause',4)))+'"><div class="hint">اگر کد زودتر از جواب دادن ماژول زده می‌شود و دستور اجرا نمی‌شود، این عدد را بیشتر کنید.</div>':'')
+     +'<label>لینک مستقیم این صفحه (بدون گذشتن از صفحه‌ی اتصال)</label><input id="offlnk" readonly dir="ltr" value="'+esc(offLink())+'">'
+     +'<div class="all" style="margin:8px 0 0"><button class="btn c5" id="offcopy">کپی لینک</button></div>'
+     +'<div class="hint">این لینک را در مرورگر باز کنید و «افزودن به صفحه‌ی اصلی» (Add to Home Screen) را بزنید؛ از آن به بعد با یک لمس مستقیم همین صفحه باز می‌شود.</div>'
+     +'<div class="hint">ذخیره برای حالت بدون اینترنت: <b>'+((function(){try{return !!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){return false}})()?'فعال':'غیرفعال')+'</b> (فقط وقتی ریموت از آدرس https باز شود و فایل sw.js کنار آن باشد؛ اگر فایل را روی خود گوشی ذخیره کرده‌اید، لازم نیست).</div></div>';
+  }
+  p.innerHTML=h;
+  $('offb').onclick=hideOff;
+  offLast();
+  [].forEach.call(p.querySelectorAll('[data-md]'),function(b){b.onclick=function(){offSave();sv('smmode',b.dataset.md);renderOff()}});
+  [].forEach.call(p.querySelectorAll('[data-sc]'),function(b){b.onclick=function(){offSave();sv('smsec',b.dataset.sc);renderOff();window.scrollTo(0,0)}});
+  [].forEach.call(p.querySelectorAll('[data-t]'),function(b){b.onclick=function(e){e.stopPropagation();offGo(b)}});
+  if(sc==='T'){pwRender();pwFetch(false)}
+  if(sc==='S'){
+    $('offcopy').onclick=function(){
+      var v=offLink();
+      try{navigator.clipboard.writeText(v).then(function(){offMsg('لینک کپی شد')},function(){$('offlnk').select();offMsg('لینک انتخاب شد؛ آن را کپی کنید')})}
+      catch(e){$('offlnk').select();offMsg('لینک انتخاب شد؛ آن را کپی کنید')}
+    };
+  }
+}
+function offToSettings(){sv('smsec','S');renderOff();window.scrollTo(0,0)}
+function offGo(b){
+  offSave();
+  var num=ld('smnum','').replace(/[\s\-()]/g,''),pin=ld('smpin',''),m=ld('smmode','s'),lb=b.dataset.l||b.textContent;
+  if(!num){offMsg('اول شماره‌ی سیم‌کارت ماژول را در «تنظیمات این صفحه» (پایین صفحه) وارد کنید',true);offToSettings();return}
+  if(m==='c'&&!pin){offMsg('برای تماس، رمز دستور را در «تنظیمات این صفحه» وارد کنید',true);offToSettings();return}
+  if(b.dataset.p==='1'){   // sensitive command (alarm off, arriving, restarts): PIN needed + ask first
+    if(!pin){offMsg('برای این دستور رمز لازم است؛ آن را در «تنظیمات این صفحه» وارد کنید',true);offToSettings();return}
+    if(!confirm('مطمئن هستید؟\n«'+lb+'»'))return;
+  }
+  sv('smlast',{l:lb,t:Date.now(),m:m});offLast();
+  if(m==='c'){   // call: dialer with pause(s) + PIN + code + '#'  (%23 = '#')
+    var ps=ld('smpause',4),pz=new Array(Math.ceil(ps/2)+1).join(',');
+    offOpen('tel:'+num+pz+pin+b.dataset.k+'%23');
+  }else{          // SMS: text of the command; the PIN is appended only where the module asks for it
+    var tx=b.dataset.t;
+    if(b.dataset.p==='1')tx+=' '+pin;
+    offMsg('برنامه‌ی پیام باز می‌شود؛ فقط «ارسال» را بزنید. متن دستور: «'+tx.replace(pin,'●●●●')+'»',false,tx);
+    offOpen(smsLink(num,tx));
+  }
+}
+function showOff(){$('offq').hidden=true;document.body.classList.add('offm');renderOff();window.scrollTo(0,0)}
+function hideOff(){offSave();document.body.classList.remove('offm');if(location.hash==='#sms'){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}}
+$('offgo').onclick=showOff;
+$('offy').onclick=showOff;
+$('offn').onclick=function(){$('offq').hidden=true};
+/* =================== end of the SMS / CALL REMOTE =================== */
+var SIMS=null;
+var SMCAT=['چراغ‌ها (روشن/خاموش شدن)','دزدگیر (مسلح/غیرفعال، قطع آژیر)','باران (شروع و پایان)','تغییر دما','تغییر سطح آب','پر شدن و پُر بودن منبع','اتصال ماژول منبع آب','کم‌آبی منبع','گزارش سنسورها','سیستم (راه‌اندازی مجدد و ...)'];
+function smsLink(num,body){var sep=/iPhone|iPad|iPod/.test(navigator.userAgent)?'&':'?';return 'sms:'+num+sep+'body='+encodeURIComponent(body)}
+function ed(s){return String(s).replace(/[۰-۹]/g,function(c){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(c)}).replace(/[٠-٩]/g,function(c){return '٠١٢٣٤٥٦٧٨٩'.indexOf(c)})}
+function simStatHtml(){
+  var s=SIMS;
+  if(!s)return '<div class="hint">وضعیت ماژول پیامک هنوز نرسیده است (ماژول SIM800C روشن و به وای‌فای باغ وصل است؟).</div>';
+  var on=s.on===1;
+  return infLine('ماژول پیامک',on?'متصل':'خاموش یا قطع')+(on?infLine('آنتن',f(s.csq)+' از ۳۱')+infLine('شبکه',(s.reg===1||s.reg===5)?'ثبت‌شده':'بدون شبکه'):'')
+   +infLine('پیامک‌های فرستاده‌شده',f(s.n|0))+(s.ls>0?infLine('آخرین پیامک',fullT(s.ls)):'')+(s.gp?infLine('آخرین تست بله روی GPRS','کد '+f(s.gp)):'');
+}
+function setSim(raw){try{SIMS=JSON.parse(raw)}catch(e){return}var e=$('smst');if(e)e.innerHTML=simStatHtml();sgUI()}
+/* ---- v26: antenna graph in the header on the same line as the connection badges, one small bar graph per module ---- */
+function sgLvW(d){return d>=-55?4:(d>=-67?3:(d>=-75?2:1))}
+function sgLvC(q){return q>=20?4:(q>=15?3:(q>=10?2:1))}
+function sgM(lv,off,lab){return '<span class="sgm'+(off?' x':' l'+lv)+'"><span class="sgv"><i></i><i></i><i></i><i></i></span><em>'+lab+'</em></span>'}
+var SGT='';
+function sgUI(){
+  var e=$('sgb');if(!e)return;
+  var T=D.tk,tip=[],h='',on,lv,q;
+  on=(dev!=='offline'&&GRS!==null);lv=on?sgLvW(GRS):0;
+  h+=sgM(lv,!on,'باغ');tip.push('وای‌فای ماژول باغ: '+(on?GRS+' dBm':'نامشخص'));
+  on=!!(T&&tkOn()&&T.rs);lv=on?sgLvW(T.rs):0;
+  h+=sgM(lv,!on,'آب');tip.push('وای‌فای ماژول منبع آب: '+(on?T.rs+' dBm':'جواب نمی‌دهد'));
+  q=SIMS?(SIMS.csq|0):0;on=!!(SIMS&&SIMS.on===1&&q>0&&q!==99);lv=on?sgLvC(q):0;
+  h+=sgM(lv,!on,'پیامک');tip.push('آنتن ماژول پیامک: '+(on?q+' از 31':(SIMS&&SIMS.on===1?'بدون آنتن':'خاموش یا قطع')));
+  SGT=tip.join(' · ');
+  e.innerHTML=h;e.hidden=!connected;
+}
+(function(){var e=$('sgb');if(e)e.onclick=function(){msg(SGT,false)}})();
+setInterval(sgUI,5000);
+function lightsList(){return [0,1,2,3,4,5,6,7].filter(function(i){return RES.indexOf(i)<0})}
+function renderM(){
+  var p=$('pM'),S=D.sms,h='<div class="box"><h2>ماژول پیامک (SIM800C)</h2><div id="smst">'+simStatHtml()+'</div></div>';
+  if(!S){p.innerHTML=h+'<div class="box">در حال دریافت تنظیمات پیامک از ماژول…</div>';return}
+  var num=S.sim||'',L=lightsList();
+  h+='<div class="box"><h2>ارسال دستور با پیامک</h2>';
+  if(!num)h+='<div class="hint" style="margin:0 0 8px">اول شماره‌ی سیم‌کارت ماژول را پایین در «تنظیمات پیامک» وارد و ذخیره کنید.</div>';
+  h+='<label>رمز دستور (فقط روی همین گوشی نگه داشته می‌شود)</label><input id="smpin" type="password" inputmode="numeric" value="'+esc(ld('smpin',''))+'">'
+   +'<div class="hint" style="margin:6px 0 12px">با لمس هر دکمه، برنامه‌ی پیام گوشی با متن آماده باز می‌شود؛ فقط «ارسال» را بزنید. رمز فقط برای «دزدگیر خاموش» لازم است.</div>'
+   +'<div class="all"><button class="btn p c1" data-sm="دزدگیر روشن">دزدگیر روشن</button><button class="btn c2" data-sm="دزدگیر خاموش" data-pin="1">دزدگیر خاموش</button></div>'
+   +'<div class="all"><button class="btn c5" data-sm="وضعیت">وضعیت</button><button class="btn c5" data-sm="سنسور">سنسورها</button></div>'
+   +'<div class="all"><button class="btn p c1" data-sm="روشن همه">روشن همه</button><button class="btn c2" data-sm="خاموش همه">خاموش همه</button></div>';
+  L.forEach(function(i){h+='<div class="all"><button class="btn c1" data-sm="چراغ '+(i+1)+' روشن">'+esc(nm(i))+' روشن</button><button class="btn c2" data-sm="چراغ '+(i+1)+' خاموش">'+esc(nm(i))+' خاموش</button></div>'});
+  h+='<div class="all"><button class="btn c6" data-sm="راهنما">راهنما (فهرست دستورها)</button></div></div>';
+  var codes=[['1','دزدگیر روشن'],['0','دزدگیر خاموش'],['2','وضعیت و سنسورها (جواب با پیامک)'],['3','روشن کردن همه‌ی چراغ‌ها'],['4','خاموش کردن همه‌ی چراغ‌ها']];
+  L.forEach(function(i){codes.push(['1'+(i+1),esc(nm(i))+' روشن']);codes.push(['0'+(i+1),esc(nm(i))+' خاموش'])});
+  h+='<div class="box"><h2>کدهای تماس تلفنی</h2><div class="hint" style="margin:0 0 8px">با یکی از سه شماره‌ی مجاز به سیم‌کارت ماژول زنگ بزنید. <b>میس‌کال:</b> قبل از ۳ بوق قطع کنید = دزدگیر روشن. <b>کد با کلید تلفن:</b> تماس را بیشتر از ۳ بوق نگه دارید تا ماژول جواب بدهد، بعد «رمز + کد + #» را بزنید. مثال: رمز 1234 و کد ۱ یعنی 12341#. یک بوق کوتاه = انجام شد؛ جواب کامل با پیامک می‌آید.</div>';
+  codes.forEach(function(c){h+=infLine('<span dir="ltr">'+c[0]+'#</span>',c[1])});
+  h+='</div>';
+  var sm='',fl=S.f||[0,0,0];
+  for(var i=0;i<3;i++)sm+='<label>شماره‌ی مجاز '+f(i+1)+(i===0?' (اصلی)':'')+'</label><input class="smn" type="tel" value="'+esc((S.n||[])[i]||'')+'" placeholder="09121234567">'
+   +'<div class="chips" data-i="'+i+'"><button class="chip smf'+((fl[i]&1)?' on':'')+'" data-b="1">پیام اصلی</button><button class="chip smf'+((fl[i]&2)?' on':'')+'" data-b="2">اطلاع‌رسانی</button><button class="chip smf'+((fl[i]&4)?' on':'')+'" data-b="4">تماس سرقت</button></div>';
+  var ct='';
+  SMCAT.forEach(function(n,c){var v=(S.cats>>(2*c))&3;ct+='<label>'+n+'</label><select class="smk">'+['پیامک نشود','فقط اگر بله نرسید','همیشه'].map(function(o,k){return '<option value="'+k+'"'+(k===v?' selected':'')+'>'+o+'</option>'}).join('')+'</select>'});
+  h+='<div class="box"><h2>تنظیمات پیامک</h2><div class="row"><div style="flex:3;font-size:13px">فعال</div><span style="flex:none"><input type="checkbox" id="sme"'+(S.en?' checked':'')+'></span></div>'
+   +'<label>شماره‌ی سیم‌کارت ماژول (برای دکمه‌های بالا)</label><input id="sms" type="tel" value="'+esc(num)+'">'+sm
+   +'<div class="hint">پیام اصلی: هشدار سرقت، وضعیت دزدگیر، قطع ماژول منبع آب و کم‌آبی. پیامک سرقت همیشه ارسال می‌شود.</div>'
+   +'<label style="margin-top:14px"><b>کدام رویدادها پیامک شوند</b></label>'+ct
+   +'<div class="row" style="margin-top:12px"><div style="flex:3;font-size:13px">ساعت سکوت پیامک‌های اطلاع‌رسانی</div><span style="flex:none"><input type="checkbox" id="smqe"'+(S.qe?' checked':'')+'></span></div>'
+   +'<div class="row"><input id="smqf" type="time" value="'+hm(S.qf)+'"><input id="smqt" type="time" value="'+hm(S.qt)+'"></div>'
+   +'<label>دور تماس هنگام سرقت (۱ تا ۵)</label><input id="smrd" type="number" min="1" max="5" value="'+(S.rd|0)+'">'
+   +'<div class="row" style="margin-top:12px"><div style="flex:3;font-size:13px">میس‌کال = روشن کردن دزدگیر</div><span style="flex:none"><input type="checkbox" id="smmc"'+(S.mc?' checked':'')+'></span></div>'
+   +'<div class="row" style="margin-top:8px"><div style="flex:3;font-size:13px">دستور با کلید تلفن</div><span style="flex:none"><input type="checkbox" id="smdt"'+(S.dt?' checked':'')+'></span></div>'
+   +'<div class="row" style="margin-top:8px"><div style="flex:3;font-size:13px">تلاش بله روی GPRS</div><span style="flex:none"><input type="checkbox" id="smgb"'+(S.gb?' checked':'')+'></span></div>'
+   +'<div class="hint">رمز دستورها فقط از پنل خود ماژول باغ عوض می‌شود'+(S.dp?' (هنوز پیش‌فرض است؛ عوضش کنید)':'')+'.</div>'
+   +'<button class="btn p c3" id="smsv" style="width:100%;margin-top:12px">ذخیره‌ی تنظیمات پیامک</button></div>';
+  p.innerHTML=h;
+  [].forEach.call(p.querySelectorAll('.smf'),function(b){b.onclick=function(){b.classList.toggle('on')}});
+  $('smpin').onchange=function(){sv('smpin',ed(this.value).trim())};
+  [].forEach.call(p.querySelectorAll('[data-sm]'),function(b){b.onclick=function(){
+    if(!num){msg('اول شماره‌ی سیم‌کارت ماژول را ذخیره کنید',true);return}
+    var t=b.dataset.sm;
+    if(b.dataset.pin){var pn=ed($('smpin').value).trim();if(!pn){msg('رمز دستور را وارد کنید',true);return}sv('smpin',pn);t+=' '+pn}
+    location.href=smsLink(num,t)}});
+  $('smsv').onclick=function(){
+    function pmm(v){var a=(v||'').split(':');return a.length<2?-1:(+a[0])*60+(+a[1])}
+    var q='op=sms&en='+($('sme').checked?1:0)+'&sim='+encodeURIComponent(ed($('sms').value));
+    var ns=p.querySelectorAll('.smn'),cs=p.querySelectorAll('.chips[data-i]');
+    for(var i=0;i<3;i++){var fv=0;[].forEach.call(cs[i].querySelectorAll('.smf.on'),function(b){fv|=+b.dataset.b});q+='&n'+i+'='+encodeURIComponent(ed(ns[i].value))+'&f'+i+'='+fv}
+    var cats=0;[].forEach.call(p.querySelectorAll('.smk'),function(s,c){cats+=(+s.value)*Math.pow(4,c)});
+    q+='&cats='+cats+'&qe='+($('smqe').checked?1:0)+'&qf='+pmm($('smqf').value)+'&qt='+pmm($('smqt').value)+'&rd='+(+$('smrd').value||2)+'&mc='+($('smmc').checked?1:0)+'&dt='+($('smdt').checked?1:0)+'&gb='+($('smgb').checked?1:0);
+    if(cmd(q))msg('تنظیمات پیامک ذخیره شد',false);
+  };
+}
+function setTab(t){
+  mnOpen(false);tab=t;[].forEach.call($('tabs').children,function(b){b.classList.toggle('on',b.dataset.t===t)});
+  $('pH').hidden=t!=='H';$('alc').hidden=t!=='A';$('pL').hidden=t!=='L';$('pV').hidden=t!=='V';$('pR').hidden=t!=='R';$('pA').hidden=t!=='A';$('pT').hidden=t!=='T';$('pS').hidden=t!=='S';$('pM').hidden=t!=='M';
+  if(t==='H')homeUI();
+  if(t==='V'){renderV();if(!D.main||!D.al)cmd('op=get')}
+  if(t==='A'){renderA();if(!D.al)cmd('op=get');if(!D.log||Date.now()-(D.logAt||0)>60000)cmd('op=rep')}
+  if(t==='T'){tB=false;renderT()}
+  if(t==='S'){renderS();if(!D.gs)cmd('op=get')}
+  if(t==='M'){renderM();if(!D.sms)cmd('op=get')}
+}
+[].forEach.call($('tabs').children,function(b){b.onclick=function(){setTab(b.dataset.t)}});
+$('go').onclick=open;$('stop').onclick=closeC;
+$('vtog').onclick=vtogClick;
+$('gsel').onclick=function(){selMode=!selMode;if(!selMode)selMask=0;render();gbarUI()};
+$('allon').onclick=function(){setAll(true)};$('alloff').onclick=function(){setAll(false)};
+$('tg').onclick=function(){$('cfg').hidden=!$('cfg').hidden};
+$('mnb').onclick=function(){$('cfg').hidden=!$('cfg').hidden;window.scrollTo(0,0)};
+setInterval(function(){if(connected&&tab==='L'&&D.main)tickSubs()},1000);
+setInterval(function(){if(connected&&!document.hidden&&dev==='online')pub('home/cfg/cmd','op=main')},30000);
+var c=ld('bagh_cfg',null);
+if(c){$('host').value=c.host;$('port').value=c.port;$('user').value=c.user;$('pass').value=c.pass;$('me').value=c.me||'';if(c.me)open()}
+
+/* ===== v19: weather look =====
+   skin by temperature: <0 freeze, 0-10 cold, 10-18 cool, 18-26 mild, 26-33 warm, >33 hot
+   rain (wetness >= 30%) -> falling rain drops; under 10 degrees without rain -> frozen screen with cracks
+   preview without a sensor: add ?wx=TEMP:RAIN% to the page address, for example ?wx=7:0  or  ?wx=22:80 */
+var WXF=null,WXOFF=false,WXR={on:false,raf:0,cv:null,cx:null,w:0,h:0,drops:[],spl:[],lvl:0,last:0},WXCR={w:0,h:0};
+(function(){
+  var m=/[?&]wx=(-?[\d.]+):(\d+)/.exec(location.search);
+  if(m)WXF={t:parseFloat(m[1]),w:parseInt(m[2],10)};
+  try{WXOFF=localStorage.getItem('wxoff')==='1'}catch(e){}
+})();
+function wxRnd(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function wxCracks(){
+  var fr=$('wxfrost');if(!fr)return;
+  var W=window.innerWidth,H=window.innerHeight;
+  if(WXCR.w===W&&WXCR.h===H)return;WXCR.w=W;WXCR.h=H;
+  var old=fr.querySelector('svg');if(old)fr.removeChild(old);
+  var R=wxRnd(20240611),S=Math.min(W,H),paths=[];
+  function pt(x,y){return x.toFixed(1)+' '+y.toFixed(1)}
+  function ray(x,y,a,len,depth){
+    var d='M'+pt(x,y),L=0;
+    while(L<len){
+      var st=16+R()*30;a+=(R()-.5)*.55;x+=Math.cos(a)*st;y+=Math.sin(a)*st;L+=st;d+='L'+pt(x,y);
+      if(depth<1&&R()<.22&&L>46)ray(x,y,a+(R()<.5?-1:1)*(.5+R()*.7),(len-L)*(.35+R()*.4),depth+1);
+    }
+    paths.push(d);
+  }
+  function ring(x,y,r){
+    var a=R()*6.28,n=3+Math.floor(R()*3);
+    for(var k=0;k<n;k++){
+      var span=.5+R()*1.1,d='',steps=Math.max(3,Math.round(span/.22));
+      for(var s=0;s<=steps;s++){var aa=a+span*s/steps,rr=r*(.92+R()*.16);d+=(s?'L':'M')+pt(x+Math.cos(aa)*rr,y+Math.sin(aa)*rr)}
+      paths.push(d);a+=span+.3+R()*.9;
+    }
+  }
+  function impact(fx,fy,rays,size){
+    var x=W*fx,y=H*fy,i;
+    for(i=0;i<rays;i++)ray(x,y,6.283*i/rays+(R()-.5)*.5,size*(.55+R()*.6),0);
+    ring(x,y,size*.14);ring(x,y,size*.3);if(size>S*.3)ring(x,y,size*.5);
+  }
+  impact(.26,.17,9,S*.52);impact(.82,.70,8,S*.40);impact(.90,.08,5,S*.20);
+  var g='';
+  ['c2','c1','c3'].forEach(function(c){paths.forEach(function(d){g+='<path class="'+c+'" pathLength="1" d="'+d+'"/>'})});
+  var svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('preserveAspectRatio','none');svg.innerHTML=g;
+  fr.appendChild(svg);
+}
+function wxRainSize(){
+  var cv=WXR.cv;if(!cv)return;
+  var dpr=Math.min(window.devicePixelRatio||1,1.5),W=window.innerWidth,H=window.innerHeight;
+  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);WXR.w=W;WXR.h=H;WXR.cx.setTransform(dpr,0,0,dpr,0,0);
+}
+function wxDrop(init){
+  var l=WXR.lvl,sp=620+Math.random()*520+l*3;
+  return {x:Math.random()*(WXR.w+120)-20,y:init?Math.random()*WXR.h:-30-Math.random()*200,len:10+Math.random()*16+l*.1,v:sp,a:.25+Math.random()*.45};
+}
+function wxRainTick(ts){
+  if(!WXR.on)return;
+  WXR.raf=requestAnimationFrame(wxRainTick);
+  var dt=Math.min(.05,(ts-WXR.last)/1000||.016);WXR.last=ts;
+  var c=WXR.cx,W=WXR.w,H=WXR.h,i,d;
+  c.clearRect(0,0,W,H);
+  var want=Math.round(55+WXR.lvl*1.4);
+  while(WXR.drops.length<want)WXR.drops.push(wxDrop(true));
+  if(WXR.drops.length>want)WXR.drops.length=want;
+  c.lineWidth=1.2;c.lineCap='round';
+  for(i=0;i<WXR.drops.length;i++){
+    d=WXR.drops[i];
+    var dx=-d.v*dt*.16,dy=d.v*dt;
+    c.strokeStyle='rgba(200,225,250,'+Math.min(1,d.a*1.35)+')';
+    c.beginPath();c.moveTo(d.x,d.y);c.lineTo(d.x+d.len*-.16,d.y+d.len);c.stroke();
+    d.x+=dx;d.y+=dy;
+    if(d.y>H){
+      if(Math.random()<.35&&WXR.spl.length<40)WXR.spl.push({x:d.x,y:H-2-Math.random()*10,r:1,a:.55});
+      WXR.drops[i]=wxDrop(false);
+    }
+  }
+  c.lineWidth=1;
+  for(i=WXR.spl.length-1;i>=0;i--){
+    var s=WXR.spl[i];s.r+=dt*26;s.a-=dt*1.4;
+    if(s.a<=0){WXR.spl.splice(i,1);continue}
+    c.strokeStyle='rgba(200,225,248,'+s.a+')';c.beginPath();c.ellipse(s.x,s.y,s.r,s.r*.35,0,0,6.283);c.stroke();
+  }
+}
+function wxRain(on,lvl){
+  var still=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if(on&&!still){
+    WXR.lvl=lvl;
+    if(!WXR.on){
+      WXR.cv=$('wxfx');if(!WXR.cv)return;WXR.cx=WXR.cv.getContext('2d');wxRainSize();
+      WXR.on=true;WXR.last=performance.now();WXR.raf=requestAnimationFrame(wxRainTick);
+    }
+  }else if(WXR.on){
+    WXR.on=false;cancelAnimationFrame(WXR.raf);WXR.drops=[];WXR.spl=[];
+    if(WXR.cx)WXR.cx.clearRect(0,0,WXR.w,WXR.h);
+  }
+}
+function wxState(){
+  if(WXF)return {t:WXF.t,w:WXF.w};
+  var T=D&&D.tk;if(!T||!tkOn())return null;
+  return {t:T.t>-900?T.t/10:null,w:T.w>=0?T.w:null};
+}
+var WXN={freeze:'یخ‌بندان',cold:'سرد و یخ‌زده',cool:'خنک',mild:'معتدل',warm:'گرم',hot:'بسیار گرم'};
+function wxUpdate(){
+  var r=document.documentElement,b=$('wxb'),sl=$('wxs');
+  if(!r||!b)return;
+  var s=wxState();
+  b.hidden=!(s||(D&&D.tk));b.classList.toggle('off',WXOFF);b.textContent=WXOFF?'🚫':'🌦';
+  var cls=['wx-on','wx-freeze','wx-cold','wx-cool','wx-mild','wx-warm','wx-hot','wx-rain','wx-frost'],i;
+  var add=[],rain=false,lvl=0,txt='';
+  if(s&&!WXOFF){
+    var t=s.t;
+    if(t!=null){
+      var k=t<0?'freeze':(t<10?'cold':(t<18?'cool':(t<26?'mild':(t<33?'warm':'hot'))));
+      add.push('wx-on','wx-'+k);txt=WXN[k];
+      if(t<10){add.push('wx-frost');wxCracks()}
+    }
+    if(s.w!=null&&s.w>=30){rain=true;lvl=s.w;add.push('wx-on','wx-rain');txt=(txt?txt+' · ':'')+'بارانی'}
+  }
+  for(i=0;i<cls.length;i++)r.classList.remove(cls[i]);
+  for(i=0;i<add.length;i++)r.classList.add(add[i]);
+  wxRain(rain,lvl);
+  if(sl)sl.textContent=(s&&!WXOFF)?txt:'';
+}
+(function(){
+  var b=$('wxb');
+  if(b)b.onclick=function(){WXOFF=!WXOFF;try{localStorage.setItem('wxoff',WXOFF?'1':'0')}catch(e){}wxUpdate()};
+  var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){if(WXR.on)wxRainSize();if(document.documentElement.classList.contains('wx-frost')){WXCR.w=0;wxCracks()}},250)});
+  document.addEventListener('visibilitychange',function(){if(document.hidden){if(WXR.on){cancelAnimationFrame(WXR.raf);WXR.on=false;WXR.drops=[];WXR.spl=[]}}else wxUpdate()});
+  setInterval(wxUpdate,20000);
+})();
+/* ===== WEATHER READ BY THE PHONE (card "آب‌وهوای باغ": lights tab under the sensors card, and at the top of the sensors tab) =====
+   v34: the place of the garden is FIXED in the code (PWLAT / PWLON below); the phone never asks for its position.
+   The phone itself asks the free service open-meteo.com (no key; needs the internet of the PHONE, not of the garden) for the weather at
+   that place: now, today, next 2 days. The last answer is kept on the phone (localStorage pwdata) and shown, marked "old", without internet. */
+var PWLAT=29.581852,PWLON=52.260598,PWK=PWLAT+','+PWLON;
+var PWC={0:['صاف','☀️'],1:['عمدتاً صاف','🌤'],2:['کمی ابری','⛅'],3:['ابری','☁️'],45:['مه','🌫'],48:['مه','🌫'],51:['نم‌نم باران','🌦'],53:['نم‌نم باران','🌦'],55:['نم‌نم باران','🌦'],56:['باران یخ‌زده','🌧'],57:['باران یخ‌زده','🌧'],61:['باران ضعیف','🌧'],63:['باران','🌧'],65:['باران شدید','🌧'],66:['باران یخ‌زده','🌧'],67:['باران یخ‌زده','🌧'],71:['برف ضعیف','🌨'],73:['برف','🌨'],75:['برف شدید','🌨'],77:['دانه‌های برف','🌨'],80:['رگبار','🌦'],81:['رگبار','🌧'],82:['رگبار شدید','🌧'],85:['بارش برف','🌨'],86:['بارش برف شدید','🌨'],95:['رعدوبرق','⛈'],96:['رعدوبرق و تگرگ','⛈'],99:['رعدوبرق و تگرگ','⛈']};
+var pwBusy=false;
+function pwAgoTxt(t){var d=Math.max(0,Math.floor((Date.now()-t)/1000));return d<60?'همین حالا':tkAgo(d)+' پیش'}
+function pwDay(iso,i){if(i===0)return 'امروز';if(i===1)return 'فردا';try{return new Date(iso+'T12:00:00').toLocaleDateString('fa-IR',{weekday:'long'})}catch(e){return iso}}
+function pwNum(v,d){return v==null||isNaN(v)?'—':f((Math.round(v*Math.pow(10,d||0))/Math.pow(10,d||0)).toString()).replace('.','٫')}
+function pwHtml(msg,err){
+  var W=ld('pwdata',null);if(W&&W.k!==PWK)W=null;
+  var h='<div class="row" style="align-items:center;gap:8px"><b style="flex:none">☁ آب‌وهوای باغ</b><span style="flex:1;font-size:11px;color:var(--mut)">از طریق اینترنت گوشی</span>'
+   +'<button class="btn c2 pwre" style="flex:none;height:30px;padding:0 10px;font-size:11px">↻ به‌روزرسانی</button></div>';
+  if(!W){
+    h+='<div class="hint">'+(pwBusy?'در حال گرفتن آب‌وهوا…':'هنوز اطلاعاتی گرفته نشده است.')+'</div>';
+  }else{
+    var c=W.cur||{},d=W.day||[],H=W.hr||[],d0=d[0]||{},w=PWC[c.code]||['—','🌡'],old=Date.now()-W.at>3600000,sm=pwSoilPct(W);
+    h+=pwAlertHtml(W)
+     +'<div class="t3">'
+     +'<div class="tt"><small>الان</small><b>'+w[1]+' '+pwNum(c.t,0)+'°</b><small>'+esc(w[0])+'</small></div>'
+     +'<div class="tt"><small>احساس‌شده</small><b>'+pwNum(c.ft,0)+'°</b><small>رطوبت '+pwNum(c.h,0)+'٪ '+pwHumTxt(c.h)+'</small></div>'
+     +'<div class="tt"><small>باد</small><b>'+pwNum(c.wd,0)+'</b><small>'+(c.gu!=null?'وزش تا '+pwNum(c.gu,0):'کیلومتر بر ساعت')+'</small></div>'
+     +'</div><div style="margin-top:6px">';
+    if(d0.sr||d0.ss)h+=infLine('🌅 طلوع / 🌇 غروب امروز','طلوع '+pwHM(d0.sr)+' · غروب '+pwHM(d0.ss));
+    if(d0.uv!=null)h+=infLine('☀ شاخص UV (بیشترین امروز)',pwNum(d0.uv,0)+' · '+pwUvTxt(d0.uv));
+    if(sm!=null)h+=infLine('🌱 خاک (چند سانتی‌متر زیر سطح)','رطوبت '+pwNum(sm,0)+'٪ · '+pwSoilTxt(sm)+(W.soil.t!=null?' · دما '+pwNum(W.soil.t,0)+'°':''));
+    if(d0.et!=null)h+=infLine('🌿 تبخیر و تعرق امروز (آب از دست‌رفته)',pwMm(d0.et)+' · '+pwEtTxt(d0.et));
+    if(d0.gu!=null)h+=infLine('💨 تندباد امروز (بیشترین)','تا '+pwNum(d0.gu,0)+' کیلومتر بر ساعت');
+    if(H.length){
+      var sm6=0,k;for(k=0;k<Math.min(6,H.length);k++)sm6+=(H[k].mm||0);
+      h+=infLine('☔ ۶ ساعت آینده','باران حدود '+pwMm(sm6));
+      h+='<div class="hint" style="direction:rtl;line-height:1.9">احتمال باران ساعت‌به‌ساعت: '+H.slice(0,8).map(function(x){return f(x.h)+' ◂ '+pwNum(x.pp,0)+'٪'}).join(' · ')+'</div>';
+    }
+    h+='</div><div style="margin-top:6px">';
+    for(var i=0;i<d.length;i++){
+      var x=d[i],wc=PWC[x.code]||['—','🌡'];
+      h+=infLine(pwDay(x.date,i)+' · '+wc[1]+' '+esc(wc[0]),pwNum(x.max,0)+'° / '+pwNum(x.min,0)+'° · باران '+pwNum(x.rain,0)+'٪'+(x.mm!=null?' · '+pwMm(x.mm):''));
+    }
+    h+='</div>';
+    try{var T=D.tk;if(T&&T.t>-900&&c.t!=null)h+=infLine('دمای سنسور باغ ↔ آب‌وهوای گوشی',tkDec(T.t/10)+'° ↔ '+pwNum(c.t,1)+'°')}catch(x){}
+    h+='<div class="hint" style="color:'+(old?'var(--bad)':'var(--mut)')+'">'+(old?'قدیمی: ':'به‌روز شد: ')+pwAgoTxt(W.at)+'</div>';
+  }
+  if(msg)h+='<div class="hint" style="font-weight:700;color:'+(err?'var(--bad)':'var(--ok)')+'">'+esc(msg)+'</div>';
+  return h;
+}
+function pwRender(msg,err){   // fills every card with class "pwcard" (forecast) and "pwsq" (squares, SMS panel) and the sensors card
+  var h=pwHtml(msg,err),W=pwData();
+  [].forEach.call(document.querySelectorAll('.pwcard'),function(e){
+    e.innerHTML=h;
+    var b=e.querySelector('.pwre');if(b)b.onclick=function(){pwFetch(true)};
+  });
+  [].forEach.call(document.querySelectorAll('.pwsq'),function(e){
+    e.innerHTML='<div class="row" style="align-items:center;gap:8px"><b style="flex:none">☁ آب‌وهوای باغ</b><span style="flex:1;font-size:11px;color:var(--mut)">از طریق اینترنت گوشی</span></div>'
+     +(W?pwTiles(W):'<div class="hint">'+(pwBusy?'در حال گرفتن آب‌وهوا…':'هنوز اطلاعاتی گرفته نشده است.')+'</div>');
+  });
+  try{tankUI()}catch(x){}   // the sensors card and the home page
+}
+function pwFetch(force){
+  if(pwBusy)return;
+  var W=ld('pwdata',null);if(W&&W.k!==PWK)W=null;
+  if(!force&&W&&W.x&&Date.now()-W.at<1800000)return;   // fresh enough (30 min); data of an older version (no W.x) is renewed at once
+  pwBusy=true;if(!W||force)pwRender();
+  var base='https://api.open-meteo.com/v1/forecast?latitude='+PWLAT+'&longitude='+PWLON+'&forecast_days=3&timezone=auto';
+  var full=base+'&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,wind_gusts_10m'
+    +'&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,sunrise,sunset,uv_index_max,et0_fao_evapotranspiration,wind_gusts_10m_max'
+    +'&hourly=precipitation_probability,precipitation,soil_temperature_6cm,soil_moisture_3_to_9cm';
+  var basic=base+'&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m'
+    +'&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max';   // fallback if the full request is refused
+  function get(u){
+    var ctl=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},12000);
+    return fetch(u,ctl?{signal:ctl.signal}:{}).then(function(r){clearTimeout(tm);if(!r.ok)throw 'http';return r.json()},function(e){clearTimeout(tm);throw e});
+  }
+  function pick(a,i){return a&&a[i]!=null?a[i]:null}
+  get(full).catch(function(e){if(e==='http')return get(basic);throw e}).then(function(j){
+    var c=j.current||{},dd=j.daily||{},hh=j.hourly||{},day=[],hr=[],i;
+    for(i=0;i<(dd.time||[]).length;i++)day.push({date:dd.time[i],code:pick(dd.weather_code,i),max:pick(dd.temperature_2m_max,i),min:pick(dd.temperature_2m_min,i),rain:pick(dd.precipitation_probability_max,i),mm:pick(dd.precipitation_sum,i),uv:pick(dd.uv_index_max,i),et:pick(dd.et0_fao_evapotranspiration,i),gu:pick(dd.wind_gusts_10m_max,i),sr:pick(dd.sunrise,i),ss:pick(dd.sunset,i)});
+    var ht=hh.time||[],st=0,ct=String(c.time||'').slice(0,13);
+    while(st<ht.length&&ht[st]<ct)st++;
+    for(i=st;i<Math.min(ht.length,st+8);i++)hr.push({h:String(ht[i]).slice(11,13),pp:pick(hh.precipitation_probability,i),mm:pick(hh.precipitation,i)});
+    sv('pwdata',{k:PWK,x:2,at:Date.now(),cur:{t:c.temperature_2m,ft:c.apparent_temperature,h:c.relative_humidity_2m,wd:c.wind_speed_10m,gu:pick([c.wind_gusts_10m],0),code:c.weather_code},
+      day:day,hr:hr,soil:{t:pick(hh.soil_temperature_6cm,st),m:pick(hh.soil_moisture_3_to_9cm,st)}});
+    pwBusy=false;pwRender();
+  }).catch(function(){
+    pwBusy=false;
+    pwRender('اینترنت گوشی در دسترس نیست'+(ld('pwdata',null)?'؛ آخرین اطلاعات ذخیره‌شده نشان داده شده است':''),true);
+  });
+}
+/* ===== v37: HOME page (bottom bar "خانه") - the person chooses what is shown =====
+   Every menu (lights, alarm, sensors) has the button "🏠 افزودن به خانه": it opens a list of the things of that menu (a light, all lights on / off,
+   the alarm card, each square of the sensors, the sunrise line, the alerts, the forecast ...) with a tick for each. The home page shows the ticked
+   things live. "✎ شخصی‌سازی" on the home page shows all of them, with ▲ ▼ ✕ to change the order or remove. The list is saved on the phone (homew). */
+var HWG={L:'💡 چراغ‌ها',A:'🛡 دزدگیر',T:'🌡 سنسورها'};
+function hwIds(){var a=ld('homew',[]);return Array.isArray(a)?a:[]}
+function hwLight(i){
+  var on=lights[i]===true;
+  return '<div class="l'+(on?' on':'')+(pend[i]?' pend':'')+'" style="--c:'+colOf(i)+'" role="button" tabindex="0" data-hl="'+i+'">'+iconSvg(i)+'<div><div class="nm">'+esc(nm(i))+'</div><div class="sub">'+subTxt(i)+'</div></div></div>';
+}
+function hwAlarm(){
+  var B=$('alB'),T=$('alT'),S=$('alS');
+  if(!B||!T)return '';
+  return '<div class="row"><div style="flex:1.7"><div class="alt">'+esc(T.textContent)+'</div><div class="hint" style="margin:4px 0 0">'+esc(S.textContent)+'</div></div><button class="'+B.className+'" data-hal="1"'+(B.disabled?' disabled':'')+'>'+esc(B.textContent)+'</button></div>';
+}
+function hwDefs(){   // everything that can be put on the home page: {id, g = menu, t = title, k = kind (tile / light / wide), h = html}
+  var a=[],i,ts=tkTileSet(),W=pwData(),ws=pwTileSet(W);
+  a.push({id:'lall',g:'L',t:'روشن / خاموش همه',k:'wide',ti:1,h:function(){return '<div class="all" style="margin:0"><button class="btn p c1" data-ha="on">روشن همه</button><button class="btn c2" data-ha="off">خاموش همه</button></div>'}});
+  for(i=0;i<8;i++){if(RES.indexOf(i)>=0)continue;(function(i){a.push({id:'l'+i,g:'L',t:nm(i),k:'light',h:function(){return hwLight(i)}})})(i)}
+  a.push({id:'alarm',g:'A',t:'وضعیت و کنترل دزدگیر',k:'wide',h:hwAlarm,wc:function(){var c=$('alc');return c?c.className:'box al'}});
+  [['tw','آب منبع','w'],['tt','دمای منبع آب','t'],['tr','باران (سنسور منبع آب)','r']].forEach(function(x){a.push({id:x[0],g:'T',t:x[1],k:'tile',h:function(){return ts[x[2]]}})});
+  [['wa','هوا (دمای آب‌وهوا)','a'],['wh','رطوبت هوا','h'],['wv','باد','v'],['wq','باران امروز','q'],['ws','رطوبت خاک','s'],['we','تبخیر امروز','e']].forEach(function(x){a.push({id:x[0],g:'T',t:x[1],k:'tile',h:function(){return ws[x[2]]}})});
+  a.push({id:'wsun',g:'T',t:'طلوع، غروب و UV',k:'wide',ti:1,h:function(){return ws.sun||'<div class="hint">هنوز اطلاعاتی گرفته نشده است.</div>'}});
+  a.push({id:'wal',g:'T',t:'هشدارهای آب‌وهوا (یخ‌زدگی، تندباد، باران)',k:'wide',ti:1,h:function(){return ws.al||'<div class="hint" style="color:var(--ok)">✓ هشدار آب‌وهوایی وجود ندارد.</div>'}});
+  a.push({id:'wfc',g:'T',t:'پیش‌بینی آب‌وهوا (کامل)',k:'wide',h:function(){return pwHtml()}});
+  return a;
+}
+function homeUI(){
+  var p=$('pH');if(!p||tab!=='H')return;
+  var ids=hwIds(),map={},h,grp=null,buf='',n=0;
+  hwDefs().forEach(function(d){map[d.id]=d});
+  function flush(){if(!buf)return;h+=grp==='tile'?'<div class="t3 hwt">'+buf+'</div>':'<div class="grid" style="margin-top:8px">'+buf+'</div>';buf='';grp=null}
+  h='<div class="row" style="align-items:center;gap:8px;margin-bottom:6px"><b style="flex:1;font-size:17px">🏠 خانه</b><button class="btn c5" id="hwedit" style="flex:none;height:34px;padding:0 12px;font-size:12px">✎ شخصی‌سازی</button></div>';
+  ids.forEach(function(id){
+    var d=map[id];if(!d)return;n++;
+    if(d.k==='tile'||d.k==='light'){if(grp&&grp!==d.k)flush();grp=d.k;buf+=d.h()}
+    else{flush();h+='<div class="'+(d.wc?d.wc():'box')+'" style="margin-top:8px">'+(d.ti?'<div class="hint" style="margin:0 0 6px;font-weight:700">'+esc(d.t)+'</div>':'')+d.h()+'</div>'}
+  });
+  flush();
+  if(!n)h+='<div class="box"><div class="hint">صفحه‌ی خانه هنوز خالی است. در هر منو (چراغ‌ها، دزدگیر، سنسورها) دکمه‌ی «🏠 افزودن به خانه» را بزنید، یا همین‌جا «شخصی‌سازی» را بزنید.</div></div>';
+  p.innerHTML=h;
+  [].forEach.call(p.querySelectorAll('[data-hl]'),function(e){var i=+e.dataset.hl;e.onclick=function(){setL(i,!(lights[i]===true))}});
+  [].forEach.call(p.querySelectorAll('[data-ha]'),function(b){b.onclick=function(){setAll(b.dataset.ha==='on')}});
+  var ab=p.querySelector('[data-hal]');if(ab)ab.onclick=function(){$('alB').click()};
+  var pr=p.querySelector('.pwre');if(pr)pr.onclick=function(){pwFetch(true)};
+  $('hwedit').onclick=function(){hwSheet('*')};
+}
+var hwSG='';
+function hwSheet(g){
+  hwSG=g;var o=$('hwov');
+  if(!o){o=document.createElement('div');o.id='hwov';document.body.appendChild(o);o.onclick=function(e){if(e.target===o)hwClose()}}
+  o.hidden=false;hwSheetUI();
+}
+function hwClose(){var o=$('hwov');if(o)o.hidden=true;if(tab==='H')homeUI()}
+function hwToggle(id,on){var a=hwIds().filter(function(x){return x!==id});if(on)a.push(id);sv('homew',a)}
+function hwMove(id,dir,map){
+  var a=hwIds().slice(),k=a.indexOf(id),j=k+dir;
+  while(j>=0&&j<a.length&&!map[a[j]])j+=dir;
+  if(k<0||j<0||j>=a.length)return;
+  var t=a[k];a[k]=a[j];a[j]=t;sv('homew',a);
+}
+function hwSheetUI(){
+  var o=$('hwov');if(!o)return;
+  var ids=hwIds(),defs=hwDefs(),map={},all=hwSG==='*',h='<div class="hwsh">';
+  defs.forEach(function(d){map[d.id]=d});
+  h+='<h3>'+(all?'شخصی‌سازی صفحه‌ی خانه':'افزودن به خانه · '+HWG[hwSG])+'</h3>';
+  if(all){
+    var shown=ids.filter(function(id){return map[id]});
+    h+='<h4>نمایش داده می‌شود (ترتیب)</h4>';
+    if(!shown.length)h+='<div class="hint">هنوز چیزی اضافه نشده است.</div>';
+    shown.forEach(function(id,k){h+='<div class="hwr"><span>'+esc(map[id].t)+'</span><button data-hm="up" data-id="'+id+'"'+(k?'':' disabled')+'>▲</button><button data-hm="dn" data-id="'+id+'"'+(k<shown.length-1?'':' disabled')+'>▼</button><button data-hm="rm" data-id="'+id+'">✕</button></div>'});
+  }
+  (all?['L','A','T']:[hwSG]).forEach(function(g){
+    h+='<h4>'+(all?'افزودن از '+HWG[g]:'تیک بزنید تا در خانه نمایش داده شود')+'</h4>';
+    defs.filter(function(d){return d.g===g}).forEach(function(d){h+='<label class="hwr"><input type="checkbox" data-hc="'+d.id+'"'+(ids.indexOf(d.id)>=0?' checked':'')+'><span>'+esc(d.t)+'</span></label>'});
+  });
+  h+='<button class="btn p c3" id="hwdone" style="width:100%;margin-top:14px">تمام</button></div>';
+  o.innerHTML=h;
+  [].forEach.call(o.querySelectorAll('[data-hc]'),function(c){c.onchange=function(){hwToggle(c.dataset.hc,c.checked);if(all)hwSheetUI()}});
+  [].forEach.call(o.querySelectorAll('[data-hm]'),function(b){b.onclick=function(){
+    var id=b.dataset.id,m=b.dataset.hm;
+    if(m==='rm')hwToggle(id,false);else hwMove(id,m==='up'?-1:1,map);
+    hwSheetUI();
+  }});
+  $('hwdone').onclick=hwClose;
+}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.pinb');if(b)hwSheet(b.dataset.g)});
+render();gbarUI();vtogUI();status();alUI();wxUpdate();setInterval(tankUI,30000);
+if(hwIds().length)setTab('H');   // v37: the home page opens first when something was added to it
+pwRender();pwFetch(false);setInterval(function(){if(!document.hidden)pwFetch(false)},300000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)pwFetch(false)});
+/* v31: direct link (#sms) opens the SMS / call page at once; sw.js keeps the page for use without internet */
+if(location.hash==='#sms')showOff();
+window.addEventListener('hashchange',function(){if(location.hash==='#sms')showOff()});
+try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&want&&!connected){gap=2000;open()}});
+})();
+</script>
+</body>
+</html>
