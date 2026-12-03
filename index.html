@@ -2,6 +2,12 @@
 <!--
   CHANGE LOG  (this file = remote web page of the Bagh garden module)
 
+  v38 - UPDATE NOTICE: (1) the first time the page is opened after an update, a green bar says "برنامه به نسخه‌ی N به‌روز شد" with the news of that
+        version (the list APPN in the script). (2) while the page is open (every 30 minutes and when the app comes back to the screen) it reads its own
+        file again from the server; when the server has a higher version number (APPV in the script) an orange bar says "نسخه‌ی جدید آماده است" with the
+        button "به‌روزرسانی" (reloads the page). Works when the page is opened from https / http, not from a saved file. For every new release: raise
+        APPV and write the news in APPN. Nothing else changed.
+
   v37 - RESTRUCTURE: every menu only has its own things, and a HOME page that the person fills.
    1. SENSORS: the sensors card (squares water / temperature / rain + the weather squares + sunrise line + alerts) moved from the first page
       to the top of the SENSORS tab, above the weather card (forecast). The lights tab only has the lights (all on / off, group, travel mode,
@@ -126,7 +132,7 @@
 <meta name="apple-mobile-web-app-title" content="باغ">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta http-equiv="Cache-Control" content="no-store">
-<title>چراغ‌های باغ - از راه دور (دزدگیر + سنسورها + پیامک v23) · v37</title>
+<title>چراغ‌های باغ - از راه دور (دزدگیر + سنسورها + پیامک v23) · v38</title>
 <style>
 :root{--bg:#0a1311;--tx:#f2f7f3;--mut:#b2c4b9;--ok:#57d38c;--bad:#ff6b6b;--glass:rgba(18,32,27,.50);--gb:rgba(255,255,255,.17)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -186,6 +192,11 @@ input.need{border-color:var(--bad);box-shadow:0 0 0 2px rgba(255,107,107,.35)}
 #offp .sec button.on[data-sc="T"]{background:linear-gradient(135deg,rgba(40,200,210,.45),rgba(20,150,170,1))}
 #offp .sec button.on[data-sc="S"]{background:linear-gradient(135deg,rgba(150,165,185,.5),rgba(100,115,140,1))}
 .hwt{flex-wrap:wrap}.hwt>div{flex:0 0 calc(33.333% - 6px)}
+#updbar{position:fixed;left:10px;right:10px;bottom:calc(78px + env(safe-area-inset-bottom,0px));z-index:65;border-radius:16px;padding:12px 14px;background:rgba(10,24,19,.97);border:1px solid var(--ok);box-shadow:0 6px 24px #000a;font-size:13px}
+#updbar.new{border-color:#ffb347}#updbar .uh{display:flex;align-items:center;gap:8px}#updbar .uh b{flex:1}
+#updbar button{height:34px;padding:0 12px;border-radius:10px;border:1px solid var(--gb);background:rgba(255,255,255,.1);color:var(--tx);font-weight:700}
+#updbar .go{background:linear-gradient(135deg,rgba(255,160,50,.6),rgba(255,120,30,1));border-color:transparent;color:#fff}
+#updbar ul{margin:8px 0 0;padding:0 18px 0 0;line-height:1.9;color:var(--mut)}
 #hwov{position:fixed;top:0;left:0;right:0;bottom:0;z-index:70;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
 .hwsh{width:100%;max-width:560px;max-height:82vh;overflow:auto;border-radius:20px 20px 0 0;background:rgba(12,24,19,.98);border:1px solid var(--gb);padding:16px 14px calc(16px + env(safe-area-inset-bottom))}
 .hwsh h3{margin:0 0 10px;font-size:16px}.hwsh h4{margin:14px 0 6px;font-size:13px;color:var(--mut)}
@@ -320,7 +331,7 @@ body.offm #cfg,body.offm #main,body.offm #mnp,body.offm #lcl,body.offm #alc,body
 </head>
 <body>
 <div id="wxbg" aria-hidden="true"></div><div id="wxfrost" aria-hidden="true"></div><canvas id="wxfx" aria-hidden="true"></canvas><button id="wxb" aria-label="جلوه‌های هوا" hidden>🌦</button><div id="wxs"></div>
-<header><div class="hl"><button class="mnb" id="mnb" aria-label="تنظیمات اتصال" hidden>🔗</button><h1>باغ <small style="font-size:10px;color:var(--ok);font-weight:700">v۳۷</small></h1></div><div class="hr"><div class="st"><span id="sc"><i></i><b>قطع</b></span><span id="sd"><i></i><b>ماژول؟</b></span></div><div id="sgb" hidden></div></div></header>
+<header><div class="hl"><button class="mnb" id="mnb" aria-label="تنظیمات اتصال" hidden>🔗</button><h1>باغ <small style="font-size:10px;color:var(--ok);font-weight:700">v۳۸</small></h1></div><div class="hr"><div class="st"><span id="sc"><i></i><b>قطع</b></span><span id="sd"><i></i><b>ماژول؟</b></span></div><div id="sgb" hidden></div></div></header>
 <div class="mnp box" id="mnp" hidden><div class="tabs" id="tabs"><button data-t="H"><i>🏠</i>خانه</button><button data-t="L" class="on"><i>💡</i>چراغ‌ها</button><button data-t="V"><i>🧳</i>حالت سفر</button><button data-t="R" style="display:none"><i>📊</i>گزارش</button><button data-t="A"><i>🛡</i>دزدگیر</button><button data-t="T"><i>🌡</i>سنسورها</button><button data-t="M"><i>💬</i>پیامک</button><button data-t="S"><i>⚙</i>تنظیمات</button></div></div>
 <div class="box" id="lcl" style="padding:12px"><a class="btn c5" href="http://192.168.4.1" rel="noopener" style="width:100%;height:48px">ورود محلی: باز کردن مستقیم پنل ماژول (192.168.4.1)</a><div class="hint" style="margin:8px 0 0;text-align:center">گوشی باید به وای‌فای «bagh» ماژول وصل باشد. بدون اینترنت هم کار می‌کند.</div><a class="btn c2" href="http://192.168.5.1" rel="noopener" style="width:100%;height:48px;margin-top:12px">ورود محلی: باز کردن مستقیم ماژول منبع آب (192.168.5.1)</a><div class="hint" style="margin:8px 0 0;text-align:center">گوشی باید به وای‌فای «bagh-tank» ماژول منبع آب وصل باشد. اگر به وای‌فای bagh وصل است، آدرس ماژول را در تب سنسورها ببینید.</div></div>
 <div class="box al" id="alc" hidden><div class="row"><div style="flex:1.7"><div class="alt" id="alT">دزدگیر: ؟</div><div class="hint" id="alS" style="margin:4px 0 0"></div><div class="hint" id="alP" style="margin:6px 0 0;font-weight:700"></div></div><button class="btn c3" id="alB" disabled>؟</button></div></div>
@@ -1590,7 +1601,39 @@ function hwSheetUI(){
   $('hwdone').onclick=hwClose;
 }
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.pinb');if(b)hwSheet(b.dataset.g)});
+/* ===== v38: UPDATE NOTICE =====
+   APPV is the number of this version (it is raised in every new file, together with the notes APPN).
+   1) The first time the page is opened after an update, a green bar says "updated to version N" with the news of that version.
+   2) While the page is open (and every 30 minutes / when the app comes back to the screen) it reads its own file again from the server; when the
+      server has a higher APPV, an orange bar says "new version ready" with the button "به‌روزرسانی" (reloads the page). Needs https / http (not a saved file).
+   The last version seen is kept on the phone (localStorage appver). The first ever opening shows nothing. */
+var APPV=38;
+var APPN=['اعلان به‌روزرسانی: وقتی فایل جدید آپلود شود، بار اول که برنامه را باز می‌کنید همین پیام با تازه‌های نسخه نشان داده می‌شود.',
+ 'اگر برنامه باز باشد و نسخه‌ی جدید روی سرور آمده باشد، نوار نارنجی «نسخه‌ی جدید آماده است» با دکمه‌ی «به‌روزرسانی» می‌آید.'];
+var updSeen=0;
+function updBar(h,cls){var e=$('updbar');if(!e){e=document.createElement('div');e.id='updbar';document.body.appendChild(e)}e.className=cls||'';e.innerHTML=h;e.hidden=false;return e}
+function updDone(){
+  var e=updBar('<div class="uh"><b>✅ برنامه به نسخه‌ی '+f(APPV)+' به‌روز شد</b><button id="updx" aria-label="بستن">✕</button></div><ul>'+APPN.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>','');
+  $('updx').onclick=function(){e.hidden=true};
+}
+function updNew(v){
+  var e=updBar('<div class="uh"><b>🔄 نسخه‌ی جدید ('+f(v)+') آماده است</b><button id="updgo" class="go">به‌روزرسانی</button><button id="updx" aria-label="بستن">✕</button></div>','new');
+  $('updgo').onclick=function(){location.reload()};
+  $('updx').onclick=function(){e.hidden=true};
+}
+function updCheck(){
+  if(!/^https?:$/.test(location.protocol)||document.hidden)return;
+  fetch(location.href.split('#')[0].split('?')[0]+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
+    var m=/var APPV=(\d+);/.exec(t);
+    if(m&&+m[1]>APPV&&+m[1]>updSeen){updSeen=+m[1];updNew(updSeen)}
+  }).catch(function(){});
+}
 render();gbarUI();vtogUI();status();alUI();wxUpdate();setInterval(tankUI,30000);
+var appPrev=ld('appver',null);
+if(appPrev!==null&&+appPrev<APPV)updDone();   // first opening after an update
+sv('appver',APPV);
+setTimeout(updCheck,8000);setInterval(updCheck,1800000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(updCheck,2000)});
 if(hwIds().length)setTab('H');   // v37: the home page opens first when something was added to it
 pwRender();pwFetch(false);setInterval(function(){if(!document.hidden)pwFetch(false)},300000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)pwFetch(false)});
