@@ -17,6 +17,9 @@
       internet of the phone); settings = restarts + number, PIN, pause, direct link. REMOVED from this panel: the "خروج / ورود" card and the
       "وضعیت و سنسورها" card (status / sensors SMS buttons and the box for pasting the answer). The module firmware 71 still understands
       "خروج" and "ورود" (not used by this page).
+   5. INSTALL as an app: the page now links manifest.json (+ icon-192.png, icon-512.png, icon-512-maskable.png, put them next to this file).
+      Chrome then offers "Install app" (not only "Create shortcut"); on Android a long press on the installed icon shows the shortcut
+      "ریموت پیامکی / تماس" (opens the #sms page at once). The manifest opens "./" (the folder): name this file index.html on the server.
    Nothing else changed.
 
   v36 - MORE WEATHER DATA (all read by the phone from open-meteo.com, same fixed coordinates; if the service refuses the long request the page
@@ -115,6 +118,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1210">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="باغ">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta http-equiv="Cache-Control" content="no-store">
 <title>چراغ‌های باغ - از راه دور (دزدگیر + سنسورها + پیامک v23) · v37</title>
 <style>
