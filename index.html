@@ -2,6 +2,11 @@
 <!--
   CHANGE LOG  (this file = remote web page of the Bagh garden module)
 
+  v39 - HEADER: (1) the garden-module firmware version (from the retained topic home/alarm/fw) is shown in the header next to the page version
+        (before it was only in the alarm tab, and only while the motion sensor state was known). (2) a small shield badge in the header shows the alarm
+        state at all times: green "فعال" (arming / armed), red (siren sounding or motion seen), grey "غیرفعال". Header may wrap on narrow phones.
+        APPV raised to 39. Nothing else changed.
+
   v38 - UPDATE NOTICE: (1) the first time the page is opened after an update, a green bar says "برنامه به نسخه‌ی N به‌روز شد" with the news of that
         version (the list APPN in the script). (2) while the page is open (every 30 minutes and when the app comes back to the screen) it reads its own
         file again from the server; when the server has a higher version number (APPV in the script) an orange bar says "نسخه‌ی جدید آماده است" with the
@@ -132,7 +137,7 @@
 <meta name="apple-mobile-web-app-title" content="باغ">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta http-equiv="Cache-Control" content="no-store">
-<title>چراغ‌های باغ - از راه دور (دزدگیر + سنسورها + پیامک v23) · v38</title>
+<title>چراغ‌های باغ - از راه دور (دزدگیر + سنسورها + پیامک v23) · v39</title>
 <style>
 :root{--bg:#0a1311;--tx:#f2f7f3;--mut:#b2c4b9;--ok:#57d38c;--bad:#ff6b6b;--glass:rgba(18,32,27,.50);--gb:rgba(255,255,255,.17)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -146,7 +151,7 @@ h1{margin:0;font-size:18px;font-weight:800;text-shadow:0 2px 10px #000a}
 .st{display:flex;gap:4px;font-size:11px;flex:none}
 .st span{display:flex;align-items:center;gap:5px;padding:5px 9px;border-radius:14px}
 .st i{width:8px;height:8px;border-radius:50%;background:var(--mut)}
-.st .ok i{background:var(--ok);box-shadow:0 0 8px var(--ok)}.st .bad i{background:var(--bad)}
+.st .ok i{background:var(--ok);box-shadow:0 0 8px var(--ok)}.st .bad i{background:var(--bad)}.st span[hidden]{display:none}
 .box{border-radius:22px;padding:16px;margin-bottom:14px}
 .box h2{margin:0 0 10px;font-size:15px}
 label{display:block;font-size:12px;color:var(--mut);margin:10px 0 4px}
@@ -324,14 +329,14 @@ body.offm #cfg,body.offm #main,body.offm #mnp,body.offm #lcl,body.offm #alc,body
 .sgm{display:flex;flex-direction:column;align-items:center;gap:2px}.sgm em{font-style:normal;font-size:9px;line-height:1;color:var(--mut);direction:rtl}
 .sgv{display:flex;align-items:flex-end;gap:2px;height:12px}.sgv i{display:block;width:3px;border-radius:1px;background:rgba(255,255,255,.22)}
 .sgv i:nth-child(1){height:3px}.sgv i:nth-child(2){height:6px}.sgv i:nth-child(3){height:9px}.sgv i:nth-child(4){height:12px}
-@media(max-width:400px){.st span{padding:4px 6px}.st{gap:3px}#sgb{gap:5px;padding:3px 5px}header{gap:6px}}
+@media(max-width:400px){.st span{padding:4px 6px}.st{gap:3px}#sgb{gap:5px;padding:3px 5px}header{gap:6px;flex-wrap:wrap}}
 .sgm.l1 i:nth-child(-n+1){background:var(--bad)}.sgm.l2 i:nth-child(-n+2){background:#ffb347}.sgm.l3 i:nth-child(-n+3),.sgm.l4 i:nth-child(-n+4){background:var(--ok)}
 .sgm.x .sgv i{background:rgba(255,255,255,.12)}.sgm.x em{opacity:.5;text-decoration:line-through}
 </style>
 </head>
 <body>
 <div id="wxbg" aria-hidden="true"></div><div id="wxfrost" aria-hidden="true"></div><canvas id="wxfx" aria-hidden="true"></canvas><button id="wxb" aria-label="جلوه‌های هوا" hidden>🌦</button><div id="wxs"></div>
-<header><div class="hl"><button class="mnb" id="mnb" aria-label="تنظیمات اتصال" hidden>🔗</button><h1>باغ <small style="font-size:10px;color:var(--ok);font-weight:700">v۳۸</small></h1></div><div class="hr"><div class="st"><span id="sc"><i></i><b>قطع</b></span><span id="sd"><i></i><b>ماژول؟</b></span></div><div id="sgb" hidden></div></div></header>
+<header><div class="hl"><button class="mnb" id="mnb" aria-label="تنظیمات اتصال" hidden>🔗</button><h1>باغ <small style="font-size:10px;color:var(--ok);font-weight:700;white-space:nowrap">v۳۹<span id="fwv"></span></small></h1></div><div class="hr"><div class="st"><span id="sc"><i></i><b>قطع</b></span><span id="sd"><i></i><b>ماژول؟</b></span><span id="sa" hidden><i></i><b></b></span></div><div id="sgb" hidden></div></div></header>
 <div class="mnp box" id="mnp" hidden><div class="tabs" id="tabs"><button data-t="H"><i>🏠</i>خانه</button><button data-t="L" class="on"><i>💡</i>چراغ‌ها</button><button data-t="V"><i>🧳</i>حالت سفر</button><button data-t="R" style="display:none"><i>📊</i>گزارش</button><button data-t="A"><i>🛡</i>دزدگیر</button><button data-t="T"><i>🌡</i>سنسورها</button><button data-t="M"><i>💬</i>پیامک</button><button data-t="S"><i>⚙</i>تنظیمات</button></div></div>
 <div class="box" id="lcl" style="padding:12px"><a class="btn c5" href="http://192.168.4.1" rel="noopener" style="width:100%;height:48px">ورود محلی: باز کردن مستقیم پنل ماژول (192.168.4.1)</a><div class="hint" style="margin:8px 0 0;text-align:center">گوشی باید به وای‌فای «bagh» ماژول وصل باشد. بدون اینترنت هم کار می‌کند.</div><a class="btn c2" href="http://192.168.5.1" rel="noopener" style="width:100%;height:48px;margin-top:12px">ورود محلی: باز کردن مستقیم ماژول منبع آب (192.168.5.1)</a><div class="hint" style="margin:8px 0 0;text-align:center">گوشی باید به وای‌فای «bagh-tank» ماژول منبع آب وصل باشد. اگر به وای‌فای bagh وصل است، آدرس ماژول را در تب سنسورها ببینید.</div></div>
 <div class="box al" id="alc" hidden><div class="row"><div style="flex:1.7"><div class="alt" id="alT">دزدگیر: ؟</div><div class="hint" id="alS" style="margin:4px 0 0"></div><div class="hint" id="alP" style="margin:6px 0 0;font-weight:700"></div></div><button class="btn c3" id="alB" disabled>؟</button></div></div>
@@ -401,6 +406,7 @@ function status(){
   var c=ws&&ws.readyState===1&&connected;
   var lc=$('lcl');if(lc)lc.hidden=!!c;   // the local-entry button is only needed while not connected
   badge('sc',c?'ok':(want?'':'bad'),c?'متصل':(want?'در حال اتصال':'قطع'));
+  try{alBadge()}catch(x){}
   badge('sd',dev==='online'?'ok':(dev==='offline'?'bad':''),dev==='online'?'ماژول آنلاین':(dev==='offline'?'ماژول آفلاین':'ماژول؟'));
 }
 /* v29: ok(quiet). quiet=true for passive requests (op=get / op=rep): old red message only.
@@ -489,6 +495,7 @@ function closeC(){want=false;clearTimeout(connT);clearTimeout(retryT);clearInter
 /* ---- alarm ---- */
 var GRS=null,AL=null,theft=false,greenT=0,alPend=0,PIR=null,FW='',INF=null;
 function pirUI(){
+  var v=$('fwv');if(v)v.textContent=FW?' · ماژول '+f(FW):'';
   var e=$('alP');if(!e)return;
   if(PIR===null||dev==='offline'){e.textContent='';e.style.color='';return}
   e.textContent=(PIR?'● حرکت‌سنج: روشن (حرکت می‌بیند)':'● حرکت‌سنج: آرام')+(FW?' · نسخه‌ی ماژول '+f(FW):'');
@@ -519,7 +526,17 @@ function alUI(note){
   var tb=document.querySelector('.tabs button[data-t="A"]'),isG=(AL==='ARMING'||AL==='ARMED')&&!theft,isR=!!theft||AL==='ALARM'||AL==='ENTRY',pa=$('pA');
   if(tb){tb.classList.toggle('g',isG);tb.classList.toggle('r',isR)}
   if(pa){pa.classList.toggle('green',isG);pa.classList.toggle('red',isR)}B.textContent=bt;B.className=cls;B.disabled=dis;c.className='box al'+sc;
+  alBadge();
   try{homeUI()}catch(x){}
+}
+/* v39: small shield badge in the header: green = alarm active (arming / armed), red = alarm sounding or a motion was seen, grey = alarm off */
+function alBadge(){
+  var e=$('sa');if(!e)return;
+  if(AL==null||!connected){e.hidden=true;return}
+  var on=(AL==='ARMING'||AL==='ARMED'||AL==='ENTRY'||AL==='ALARM'),bad=!!theft||AL==='ALARM'||AL==='ENTRY';
+  badge('sa',bad?'bad':(on?'ok':''),'🛡 '+(on?'فعال':'غیرفعال'));
+  e.hidden=false;e.style.opacity=(dev==='offline')?'.6':'';
+  e.title=(AL==='ALARM'?'هشدار سرقت! آژیر روشن است':(AL==='ENTRY'?'حرکت تشخیص داده شد':(AL==='ARMING'?'دزدگیر در حال مسلح شدن':(on?'دزدگیر فعال (مسلح) است':'دزدگیر غیرفعال است'))))+(dev==='offline'?' (ماژول آفلاین؛ وضعیت ممکن است قدیمی باشد)':'');
 }
 function incident(){return AL==='ARMED'&&!!INF&&INF.n>0}
 function setAlarm(v){
@@ -1607,9 +1624,9 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
    2) While the page is open (and every 30 minutes / when the app comes back to the screen) it reads its own file again from the server; when the
       server has a higher APPV, an orange bar says "new version ready" with the button "به‌روزرسانی" (reloads the page). Needs https / http (not a saved file).
    The last version seen is kept on the phone (localStorage appver). The first ever opening shows nothing. */
-var APPV=38;
-var APPN=['اعلان به‌روزرسانی: وقتی فایل جدید آپلود شود، بار اول که برنامه را باز می‌کنید همین پیام با تازه‌های نسخه نشان داده می‌شود.',
- 'اگر برنامه باز باشد و نسخه‌ی جدید روی سرور آمده باشد، نوار نارنجی «نسخه‌ی جدید آماده است» با دکمه‌ی «به‌روزرسانی» می‌آید.'];
+var APPV=39;
+var APPN=['نسخه‌ی ماژول باغ حالا بالای صفحه، کنار نسخه‌ی برنامه نشان داده می‌شود.',
+ 'نشانگر دزدگیر بالای صفحه: 🛡 فعال (سبز)، 🛡 غیرفعال (خاکستری)، و قرمز هنگام هشدار یا دیده شدن حرکت.'];
 var updSeen=0;
 function updBar(h,cls){var e=$('updbar');if(!e){e=document.createElement('div');e.id='updbar';document.body.appendChild(e)}e.className=cls||'';e.innerHTML=h;e.hidden=false;return e}
 function updDone(){
