@@ -336,7 +336,7 @@ body.offm #cfg,body.offm #main,body.offm #mnp,body.offm #lcl,body.offm #alc,body
 </head>
 <body>
 <div id="wxbg" aria-hidden="true"></div><div id="wxfrost" aria-hidden="true"></div><canvas id="wxfx" aria-hidden="true"></canvas><button id="wxb" aria-label="جلوه‌های هوا" hidden>🌦</button><div id="wxs"></div>
-<header><div class="hl"><button class="mnb" id="mnb" aria-label="تنظیمات اتصال" hidden>🔗</button><h1>باغ <small style="font-size:10px;color:var(--ok);font-weight:700;white-space:nowrap">v۳۹<span id="fwv"></span></small></h1></div><div class="hr"><div class="st"><span id="sc"><i></i><b>قطع</b></span><span id="sd"><i></i><b>ماژول؟</b></span><span id="sa" hidden><i></i><b></b></span></div><div id="sgb" hidden></div></div></header>
+<header><div class="hl"><button class="mnb" id="mnb" aria-label="تنظیمات اتصال" hidden>🔗</button><h1>باغ <small style="font-size:10px;color:var(--ok);font-weight:700;white-space:nowrap">v۴۰<span id="fwv"></span></small></h1></div><div class="hr"><div class="st"><span id="sc"><i></i><b>قطع</b></span><span id="sd"><i></i><b>ماژول؟</b></span><span id="sa" hidden><i></i><b></b></span></div><div id="sgb" hidden></div></div></header>
 <div class="mnp box" id="mnp" hidden><div class="tabs" id="tabs"><button data-t="H"><i>🏠</i>خانه</button><button data-t="L" class="on"><i>💡</i>چراغ‌ها</button><button data-t="V"><i>🧳</i>حالت سفر</button><button data-t="R" style="display:none"><i>📊</i>گزارش</button><button data-t="A"><i>🛡</i>دزدگیر</button><button data-t="T"><i>🌡</i>سنسورها</button><button data-t="M"><i>💬</i>پیامک</button><button data-t="S"><i>⚙</i>تنظیمات</button></div></div>
 <div class="box" id="lcl" style="padding:12px"><a class="btn c5" href="http://192.168.4.1" rel="noopener" style="width:100%;height:48px">ورود محلی: باز کردن مستقیم پنل ماژول (192.168.4.1)</a><div class="hint" style="margin:8px 0 0;text-align:center">گوشی باید به وای‌فای «bagh» ماژول وصل باشد. بدون اینترنت هم کار می‌کند.</div><a class="btn c2" href="http://192.168.5.1" rel="noopener" style="width:100%;height:48px;margin-top:12px">ورود محلی: باز کردن مستقیم ماژول منبع آب (192.168.5.1)</a><div class="hint" style="margin:8px 0 0;text-align:center">گوشی باید به وای‌فای «bagh-tank» ماژول منبع آب وصل باشد. اگر به وای‌فای bagh وصل است، آدرس ماژول را در تب سنسورها ببینید.</div></div>
 <div class="box al" id="alc" hidden><div class="row"><div style="flex:1.7"><div class="alt" id="alT">دزدگیر: ؟</div><div class="hint" id="alS" style="margin:4px 0 0"></div><div class="hint" id="alP" style="margin:6px 0 0;font-weight:700"></div></div><button class="btn c3" id="alB" disabled>؟</button></div></div>
@@ -1570,13 +1570,14 @@ function hlNotif(){
     render();
   });
 }
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.hlnb');if(b)hlNotif()});
 function hlHtml(){
   var T=D.tk,L=hlLeak(),h='<div class="box" style="margin:0"><b>سلامت ماژول‌ها</b>',ok='Notification' in window;
-  h+=infLine('ماژول باغ',(dev==='offline'?'🔴 آفلاین':'🟢 آنلاین')+(GRS!==null?' · '+f(GRS)+' dBm':'')+(FW?' · نسخه '+esc(String(FW)):''));
+  h+=infLine('ماژول باغ',(dev==='offline'?'🔴 آفلاین':dev==='online'?'🟢 آنلاین':'⚪ نامشخص')+(GRS!==null?' · '+f(GRS)+' dBm':'')+(FW?' · نسخه '+esc(String(FW)):''));
   h+=T?infLine('ماژول منبع آب',(tkOn()?'🟢 آنلاین':'🔴 جواب نمی‌دهد')+(T.rs?' · '+f(T.rs)+' dBm':'')+' · آخرین داده '+tkAgo(tkAge())+' پیش'):infLine('ماژول منبع آب','هنوز داده‌ای نرسیده');
   h+=infLine('ماژول پیامک',SIMS?(SIMS.on===1?'🟢 آنتن '+f(SIMS.csq|0)+' از ۳۱':'🔴 خاموش یا قطع'):'نامشخص');
   h+='<div class="hint" style="margin:8px 0 0;color:'+(L&&L.steady?'var(--bad)':'var(--ok)')+'">'+(L?(L.steady?'⚠ افت پیوسته‌ی آب: '+f(L.drop)+'٪ در '+f(L.h)+' ساعت اخیر. نشتی یا مصرف بی‌وقفه را بررسی کنید.':'✓ افت غیرعادی دیده نشد (تغییر '+f(Math.abs(L.drop))+'٪ در '+f(L.h)+' ساعت)'):'داده‌ی کافی برای تشخیص افت آب نیست.')+'</div>';
-  h+='<button class="btn" style="margin-top:8px" onclick="hlNotif()">'+(ok?(ld('hlN',0)?'🔕 خاموش کردن اعلان گوشی':'🔔 روشن کردن اعلان گوشی (سرقت و افت آب)'):'این مرورگر از اعلان پشتیبانی نمی‌کند')+'</button></div>';
+  h+='<button class="btn hlnb" style="margin-top:8px">'+(ok?(ld('hlN',0)?'🔕 خاموش کردن اعلان گوشی':'🔔 روشن کردن اعلان گوشی (سرقت و افت آب)'):'این مرورگر از اعلان پشتیبانی نمی‌کند')+'</button></div>';
   return h;
 }
 function hwDefs(){   // everything that can be put on the home page: {id, g = menu, t = title, k = kind (tile / light / wide), h = html}
