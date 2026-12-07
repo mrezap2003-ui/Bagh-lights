@@ -345,8 +345,6 @@ body.offm #cfg,body.offm #main,body.offm #mnp,body.offm #lcl,body.offm #alc,body
   <button class="btn c5" id="offgo" style="width:100%;height:48px;margin-bottom:14px">📩 اینترنت ندارم؛ ریموت پیامکی / تماس</button>
   <h2>اتصال به سرور</h2>
   <label>نام خود را وارد کنید</label><input id="me" maxlength="8" placeholder="نام شما" autocomplete="off" style="direction:rtl;text-align:right">
-  <label>آدرس سرور</label><input id="host" value="g1d68888.ala.asia-southeast1.emqxsl.com" autocapitalize="off" spellcheck="false">
-  <label>پورت WebSocket (TLS)</label><input id="port" value="8084" inputmode="numeric">
   <label>نام کاربری</label><input id="user" autocapitalize="off" autocomplete="username" spellcheck="false">
   <label>رمز عبور</label><input id="pass" type="password" autocomplete="current-password">
   <div class="row" style="margin-top:14px"><button class="btn p c3" id="go">اتصال</button><button class="btn c4" id="stop">قطع اتصال</button></div>
@@ -471,16 +469,18 @@ function onData(e){
     buf=buf.slice(i+len);handle(type,flags,body);
   }
 }
+/* v41: server address and port are fixed here (no fields on the connection screen) */
+var SRV_HOST='g1d68888.ala.asia-southeast1.emqxsl.com',SRV_PORT='8084';
 function open(){
   clearTimeout(retryT);
-  var host=$('host').value.trim(),port=$('port').value.trim()||'8084',user=$('user').value.trim(),pw=$('pass').value;
+  var host=SRV_HOST,port=SRV_PORT,user=$('user').value.trim(),pw=$('pass').value;
   $('me').classList.remove('need');
   if(!me()){msg('نام خود را وارد کنید',true);$('me').classList.add('need');$('me').focus();want=false;return}
-  if(!host||!user||!pw){msg('آدرس، نام کاربری و رمز را وارد کنید',true);want=false;return}
+  if(!host||!user||!pw){msg('نام کاربری و رمز را وارد کنید',true);want=false;return}
   sv('bagh_cfg',{host:host,port:port,user:user,pass:pw,me:me()});
-  want=true;connected=false;opened=false;buf=new Uint8Array(0);status();msg('در حال اتصال به '+host+' …',false);
-  clearTimeout(connT);connT=setTimeout(function(){if(want&&!connected)msg('بعد از ۱۰ ثانیه سرور جواب نداد. VPN را روشن کنید و آدرس و پورت را بررسی کنید.',true)},10000);
-  try{ws=new WebSocket('wss://'+host+':'+port+'/mqtt','mqtt')}catch(e){msg('آدرس معتبر نیست',true);return}
+  want=true;connected=false;opened=false;buf=new Uint8Array(0);status();msg('در حال اتصال …',false);
+  clearTimeout(connT);connT=setTimeout(function(){if(want&&!connected)msg('اتصال برقرار نشد. اینترنت یا VPN را بررسی کنید.',true)},10000);
+  try{ws=new WebSocket('wss://'+host+':'+port+'/mqtt','mqtt')}catch(e){msg('اتصال برقرار نشد',true);return}
   ws.binaryType='arraybuffer';
   ws.onopen=function(){opened=true;var id='web-'+Math.random().toString(16).slice(2,10);send(pkt(0x10,str('MQTT').concat([4,0xC2],u16(30),str(id),str(user),str(pw))))};
   ws.onmessage=onData;ws.onerror=function(){};
@@ -1311,7 +1311,7 @@ $('mnb').onclick=function(){$('cfg').hidden=!$('cfg').hidden;window.scrollTo(0,0
 setInterval(function(){if(connected&&tab==='L'&&D.main)tickSubs()},1000);
 setInterval(function(){if(connected&&!document.hidden&&dev==='online')pub('home/cfg/cmd','op=main')},30000);
 var c=ld('bagh_cfg',null);
-if(c){$('host').value=c.host;$('port').value=c.port;$('user').value=c.user;$('pass').value=c.pass;$('me').value=c.me||'';if(c.me)open()}
+if(c){$('user').value=c.user;$('pass').value=c.pass;$('me').value=c.me||'';if(c.me)open()}
 
 /* ===== v19: weather look =====
    skin by temperature: <0 freeze, 0-10 cold, 10-18 cool, 18-26 mild, 26-33 warm, >33 hot
@@ -1659,8 +1659,8 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
    2) While the page is open (and every 30 minutes / when the app comes back to the screen) it reads its own file again from the server; when the
       server has a higher APPV, an orange bar says "new version ready" with the button "به‌روزرسانی" (reloads the page). Needs https / http (not a saved file).
    The last version seen is kept on the phone (localStorage appver). The first ever opening shows nothing. */
-var APPV=40;
-var APPN=['کارت «سلامت ماژول‌ها و افت آب»: وضعیت و وای‌فای ماژول باغ، منبع آب و پیامک، و هشدار افت پیوسته‌ی سطح آب.','اعلان روی گوشی برای هشدار سرقت و افت آب (از همان کارت روشن می‌شود).'];
+var APPV=41;
+var APPN=['آدرس و پورت سرور داخل خود فایل ثابت شد؛ در صفحه‌ی اتصال فقط نام، نام کاربری و رمز لازم است.','کارت «سلامت ماژول‌ها و افت آب»: وضعیت و وای‌فای ماژول باغ، منبع آب و پیامک، و هشدار افت پیوسته‌ی سطح آب.','اعلان روی گوشی برای هشدار سرقت و افت آب (از همان کارت روشن می‌شود).'];
 var updSeen=0;
 function updBar(h,cls){var e=$('updbar');if(!e){e=document.createElement('div');e.id='updbar';document.body.appendChild(e)}e.className=cls||'';e.innerHTML=h;e.hidden=false;return e}
 function updDone(){
