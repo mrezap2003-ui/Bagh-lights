@@ -2,6 +2,21 @@
 <!--
   CHANGE LOG  (this file = remote web page of the Bagh garden module)
 
+  v43 - THE WEATHER SCENE MUST NOT HIDE THE APP: (1) the colour skin / frost cracks (the web-like lines) follow the temperature of the tank sensor only, as before v42
+        (v42 also used the online temperature, so the cracks appeared on the whole screen in cold weather). (2) The layers that are drawn over the page (rain, snow,
+        lightning bolt, flash) are much weaker: the flash is at most 16 % white, the bolt is thinner and half transparent, the rain / snow canvas is 65 % opaque.
+        (3) The sky layers behind the page (clouds, night, storm, fog) are lighter. Nothing else changed.
+  v42 - WEATHER SCENE (like the weather apps): the background now follows the real weather. Sources: the rain sensor of the tank module (wetness >= 30 %) AND
+        the online weather of the phone (open-meteo current weather_code, is_day, precipitation; the temperature of open-meteo is also used for the colour skin when
+        there is no tank sensor). Scene layers: sky colour (day / night with stars and moon) -> drifting clouds (1 light, 2 heavy, 3 dark) -> falling particles
+        (drizzle / rain / heavy rain with wind slant taken from the wind speed, snow flakes) -> THUNDERSTORM (codes 95 / 96 / 99): dark sky, heavy slanted rain,
+        branching lightning bolts drawn on the canvas and a short white flash of the whole screen (never more than about 3 flashes a second; no flashes and no
+        animation when the phone asks for reduced motion) -> fog veil (codes 45 / 48). The label at the bottom (next to the button) names the condition.
+        PREVIEW / SIMULATION: press and HOLD the round button (cloud icon) for 0.6 s: every hold shows the next condition (clear day, clear night, partly
+        cloudy, cloudy, fog, drizzle, rain, rain at night, thunderstorm, thunderstorm at night, snow, snow at night, then back to the real weather; it also stops
+        by itself after 3 minutes). Or open the page with ?wxc=storm  /  ?wxc=rain:n (n = night)  /  ?wxc=95  (names: clear partly cloudy fog drizzle rain storm snow).
+        The old ?wx=TEMP:RAIN% preview still works. A short tap on the button still switches all the effects on / off. The weather cache version is 3 (the page
+        reads the new fields at the first refresh). APPV raised to 42. Nothing else changed.
   v41 - CONNECTION SCREEN: the server address and the port are fixed inside the file (SRV_HOST / SRV_PORT, just before function open()). The fields
         "آدرس سرور" and "پورت" are removed; the screen only asks for name, user name and password. The connecting message no longer shows the
         address and the 10-second message no longer talks about address and port. APPV raised to 41 (header and title show v41).
@@ -141,7 +156,7 @@
 <meta name="apple-mobile-web-app-title" content="باغ">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta http-equiv="Cache-Control" content="no-store">
-<title>چراغ‌های باغ - از راه دور (دزدگیر + سنسورها + پیامک v23) · v41</title>
+<title>چراغ‌های باغ - از راه دور (دزدگیر + سنسورها + پیامک v23) · v43</title>
 <style>
 :root{--bg:#0a1311;--tx:#f2f7f3;--mut:#b2c4b9;--ok:#57d38c;--bad:#ff6b6b;--glass:rgba(18,32,27,.50);--gb:rgba(255,255,255,.17)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -275,10 +290,10 @@ a.btn{display:flex;align-items:center;justify-content:center;text-decoration:non
 #wxbg,#wxfrost,#wxfx{position:fixed;inset:0;pointer-events:none}
 #wxbg{z-index:-1;opacity:0;transition:opacity 1.4s}
 #wxbg::before,#wxbg::after{content:"";position:absolute;inset:0;opacity:0;transition:opacity 1.4s}
-#wxfx{z-index:3;width:100%;height:100%}
+#wxfx{z-index:3;width:100%;height:100%;opacity:.65}
 #wxfrost{z-index:3;opacity:0;transition:opacity 1.6s;overflow:hidden}
 html.wx-on #wxbg{opacity:1}
-html.th-bad #wxbg,html.th-bad #wxfrost,html.th-bad #wxfx,html.th-ok #wxbg,html.th-ok #wxfrost,html.th-ok #wxfx{display:none}
+html.th-bad #wxbg,html.th-bad #wxfrost,html.th-bad #wxfx,html.th-ok #wxbg,html.th-ok #wxfrost,html.th-ok #wxfx,html.th-bad #wxcl,html.th-bad #wxst,html.th-bad #wxfl,html.th-ok #wxcl,html.th-ok #wxst,html.th-ok #wxfl{display:none}
 /* skins */
 html.wx-freeze #wxbg{background:radial-gradient(120% 70% at 50% 0,rgba(200,240,255,.40),transparent 62%),linear-gradient(180deg,rgba(120,185,235,.38),rgba(15,45,95,.6))}
 html.wx-cold #wxbg{background:radial-gradient(110% 60% at 50% 0,rgba(180,220,250,.30),transparent 60%),linear-gradient(180deg,rgba(115,160,210,.30),rgba(22,52,92,.52))}
@@ -300,6 +315,40 @@ html.wx-hot #wxbg::after{opacity:1;background:repeating-linear-gradient(180deg,r
 /* rain: darker, greyer sky */
 html.wx-rain #wxbg::after{opacity:1;background:linear-gradient(180deg,rgba(28,42,62,.50),rgba(8,16,28,.62))}
 html.wx-rain.wx-hot #wxbg::before,html.wx-rain.wx-warm #wxbg::before{opacity:.35}
+
+/* v42: weather scene - clouds, stars, fog, snow, storm, lightning flash (see the change log) */
+#wxcl,#wxst,#wxfl{position:fixed;inset:0;pointer-events:none}
+#wxcl{z-index:-1;opacity:0;overflow:hidden;direction:ltr;transition:opacity 1.6s;--cl:rgba(238,244,252,.55)}
+#wxcl::before,#wxcl::after{content:"";position:absolute;left:0;width:200%;background-repeat:repeat-x;background-size:50% 100%}
+#wxcl::before{top:-4%;height:42%;background-image:radial-gradient(26% 40% at 10% 55%,var(--cl),transparent 72%),radial-gradient(22% 34% at 34% 38%,var(--cl),transparent 72%),radial-gradient(30% 42% at 60% 60%,var(--cl),transparent 72%),radial-gradient(20% 32% at 86% 42%,var(--cl),transparent 72%);animation:wxcl 90s linear infinite}
+#wxcl::after{top:20%;height:34%;opacity:.7;background-image:radial-gradient(24% 40% at 22% 50%,var(--cl),transparent 72%),radial-gradient(28% 44% at 52% 40%,var(--cl),transparent 72%),radial-gradient(22% 36% at 80% 58%,var(--cl),transparent 72%);animation:wxcl 140s linear infinite reverse}
+@keyframes wxcl{to{transform:translateX(-50%)}}
+html.wx-c1 #wxcl{opacity:.35}
+html.wx-c2 #wxcl{opacity:.5}
+html.wx-c3 #wxcl{opacity:.65;--cl:rgba(120,135,158,.62)}
+html.wx-night #wxcl{--cl:rgba(120,135,170,.34)}
+html.wx-night.wx-c3 #wxcl{--cl:rgba(70,82,108,.62)}
+html.wx-storm #wxcl{--cl:rgba(38,46,66,.88)}
+html.wx-night.wx-storm #wxcl{--cl:rgba(26,32,50,.9)}
+html.wx-fog #wxcl{opacity:.55;--cl:rgba(218,226,230,.46)}
+html.wx-fog.wx-night #wxcl{--cl:rgba(150,160,178,.34)}
+html.wx-fog #wxcl::before{top:32%;height:60%}
+html.wx-fog #wxcl::after{top:8%;height:74%;opacity:1}
+html.wx-snow #wxbg::after{opacity:1;background:linear-gradient(180deg,rgba(178,198,224,.20),rgba(60,78,106,.34))}
+html.wx-fog #wxbg::after{opacity:1;background:linear-gradient(180deg,rgba(190,200,206,.20),rgba(70,82,90,.32))}
+html.wx-night #wxbg::after{opacity:1;background:linear-gradient(180deg,rgba(6,12,40,.40),rgba(3,6,20,.52))}
+html.wx-night.wx-warm #wxbg::before,html.wx-night.wx-hot #wxbg::before,html.wx-night.wx-mild #wxbg::before{opacity:0;animation:none}
+html.wx-storm #wxbg::after{opacity:1;background:linear-gradient(180deg,rgba(24,30,58,.48),rgba(6,10,22,.58))}
+html.wx-c2 #wxbg::before{opacity:.45}
+html.wx-c3 #wxbg::before,html.wx-fog #wxbg::before{opacity:.28}
+#wxst{z-index:-1;opacity:0;transition:opacity 1.6s;background-image:radial-gradient(circle at 84% 11%,rgba(255,248,214,.95) 0 11px,rgba(255,248,214,.22) 13px,transparent 58px),radial-gradient(1.3px 1.3px at 12% 14%,#fff,transparent),radial-gradient(1.1px 1.1px at 27% 8%,#fff,transparent),radial-gradient(1.4px 1.4px at 41% 19%,#fff,transparent),radial-gradient(1px 1px at 55% 6%,#fff,transparent),radial-gradient(1.3px 1.3px at 68% 22%,#fff,transparent),radial-gradient(1px 1px at 22% 31%,#fff,transparent),radial-gradient(1.2px 1.2px at 7% 40%,#fff,transparent),radial-gradient(1.1px 1.1px at 47% 36%,#fff,transparent),radial-gradient(1px 1px at 93% 33%,#fff,transparent),radial-gradient(1.3px 1.3px at 74% 44%,#fff,transparent),radial-gradient(1px 1px at 33% 50%,#fff,transparent),radial-gradient(1.2px 1.2px at 60% 56%,#fff,transparent)}
+html.wx-stars #wxst{opacity:1;animation:wxtw 6s ease-in-out infinite alternate}
+@keyframes wxtw{from{opacity:.65}to{opacity:1}}
+#wxfl{z-index:4;opacity:0;background:radial-gradient(130% 90% at 50% 0,rgba(240,245,255,.95),rgba(176,196,255,.5) 55%,rgba(120,140,220,.25))}
+html.wx-frost.wx-snow #wxfrost{opacity:.55}
+html.wx-frost.wx-snow #wxfrost svg,html.wx-frost.wx-storm #wxfrost svg{opacity:0}
+@media(prefers-reduced-motion:reduce){#wxcl::before,#wxcl::after,html.wx-stars #wxst{animation:none!important}}
+#wxb{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 /* frozen screen */
 #wxfrost{background:radial-gradient(ellipse at 50% 50%,transparent 36%,rgba(205,235,255,.50) 100%)}
 #wxfrost::before{content:"";position:absolute;inset:0;mix-blend-mode:screen;opacity:.6;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .86  0 0 0 0 .95  0 0 0 0 1  0 0 0 1.5 -.55'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)'/%3E%3C/svg%3E");-webkit-mask-image:radial-gradient(ellipse at 50% 50%,transparent 28%,#000 100%);mask-image:radial-gradient(ellipse at 50% 50%,transparent 28%,#000 100%)}
@@ -339,8 +388,8 @@ body.offm #cfg,body.offm #main,body.offm #mnp,body.offm #lcl,body.offm #alc,body
 </style>
 </head>
 <body>
-<div id="wxbg" aria-hidden="true"></div><div id="wxfrost" aria-hidden="true"></div><canvas id="wxfx" aria-hidden="true"></canvas><button id="wxb" aria-label="جلوه‌های هوا" hidden>🌦</button><div id="wxs"></div>
-<header><div class="hl"><button class="mnb" id="mnb" aria-label="تنظیمات اتصال" hidden>🔗</button><h1>باغ <small style="font-size:10px;color:var(--ok);font-weight:700;white-space:nowrap">v۴۱<span id="fwv"></span></small></h1></div><div class="hr"><div class="st"><span id="sc"><i></i><b>قطع</b></span><span id="sd"><i></i><b>ماژول؟</b></span><span id="sa" hidden><i></i><b></b></span></div><div id="sgb" hidden></div></div></header>
+<div id="wxbg" aria-hidden="true"></div><div id="wxfrost" aria-hidden="true"></div><div id="wxcl" aria-hidden="true"></div><div id="wxst" aria-hidden="true"></div><canvas id="wxfx" aria-hidden="true"></canvas><div id="wxfl" aria-hidden="true"></div><button id="wxb" aria-label="جلوه‌های هوا" hidden>🌦</button><div id="wxs"></div>
+<header><div class="hl"><button class="mnb" id="mnb" aria-label="تنظیمات اتصال" hidden>🔗</button><h1>باغ <small style="font-size:10px;color:var(--ok);font-weight:700;white-space:nowrap">v۴۳<span id="fwv"></span></small></h1></div><div class="hr"><div class="st"><span id="sc"><i></i><b>قطع</b></span><span id="sd"><i></i><b>ماژول؟</b></span><span id="sa" hidden><i></i><b></b></span></div><div id="sgb" hidden></div></div></header>
 <div class="mnp box" id="mnp" hidden><div class="tabs" id="tabs"><button data-t="H"><i>🏠</i>خانه</button><button data-t="L" class="on"><i>💡</i>چراغ‌ها</button><button data-t="V"><i>🧳</i>حالت سفر</button><button data-t="R" style="display:none"><i>📊</i>گزارش</button><button data-t="A"><i>🛡</i>دزدگیر</button><button data-t="T"><i>🌡</i>سنسورها</button><button data-t="M"><i>💬</i>پیامک</button><button data-t="S"><i>⚙</i>تنظیمات</button></div></div>
 <div class="box" id="lcl" style="padding:12px"><a class="btn c5" href="http://192.168.4.1" rel="noopener" style="width:100%;height:48px">ورود محلی: باز کردن مستقیم پنل ماژول (192.168.4.1)</a><div class="hint" style="margin:8px 0 0;text-align:center">گوشی باید به وای‌فای «bagh» ماژول وصل باشد. بدون اینترنت هم کار می‌کند.</div><a class="btn c2" href="http://192.168.5.1" rel="noopener" style="width:100%;height:48px;margin-top:12px">ورود محلی: باز کردن مستقیم ماژول منبع آب (192.168.5.1)</a><div class="hint" style="margin:8px 0 0;text-align:center">گوشی باید به وای‌فای «bagh-tank» ماژول منبع آب وصل باشد. اگر به وای‌فای bagh وصل است، آدرس ماژول را در تب سنسورها ببینید.</div></div>
 <div class="box al" id="alc" hidden><div class="row"><div style="flex:1.7"><div class="alt" id="alT">دزدگیر: ؟</div><div class="hint" id="alS" style="margin:4px 0 0"></div><div class="hint" id="alP" style="margin:6px 0 0;font-weight:700"></div></div><button class="btn c3" id="alB" disabled>؟</button></div></div>
@@ -1363,31 +1412,37 @@ function wxCracks(){
   svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('preserveAspectRatio','none');svg.innerHTML=g;
   fr.appendChild(svg);
 }
+/* ===== v42: weather scene engine (rain / drizzle / storm + lightning / snow on the canvas, clouds / stars / fog in CSS) ===== */
+var WXSIM=null,WXSIMI=-1,WXSIMT=0;
+WXR.mode='';WXR.fl=[];WXR.storm=false;WXR.sl=.16;WXR.bolt=null;WXR.flash=0;WXR.nextB=0;WXR.again=0;WXR.bAge=0;WXR.fe=null;
+var WXC_NAME={clear:'آسمان صاف',partly:'کمی ابری',cloudy:'ابری',fog:'مه‌آلود',drizzle:'نم‌نم باران',rain:'بارانی',storm:'رعد و برق و باران',snow:'برفی'};
+var WXM={0:['clear',0],1:['clear',0],2:['partly',0],3:['cloudy',0],45:['fog',0],48:['fog',0],51:['drizzle',20],53:['drizzle',32],55:['drizzle',45],56:['drizzle',32],57:['drizzle',45],
+  61:['rain',38],63:['rain',62],65:['rain',92],66:['rain',45],67:['rain',78],71:['snow',30],73:['snow',55],75:['snow',90],77:['snow',30],
+  80:['rain',42],81:['rain',68],82:['rain',96],85:['snow',45],86:['snow',85],95:['storm',75],96:['storm',88],99:['storm',100]};
+function wxCodeCond(code){var v=WXM[code];return v?{k:v[0],lvl:v[1]}:null}
 function wxRainSize(){
   var cv=WXR.cv;if(!cv)return;
   var dpr=Math.min(window.devicePixelRatio||1,1.5),W=window.innerWidth,H=window.innerHeight;
   cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);WXR.w=W;WXR.h=H;WXR.cx.setTransform(dpr,0,0,dpr,0,0);
 }
 function wxDrop(init){
-  var l=WXR.lvl,sp=620+Math.random()*520+l*3;
-  return {x:Math.random()*(WXR.w+120)-20,y:init?Math.random()*WXR.h:-30-Math.random()*200,len:10+Math.random()*16+l*.1,v:sp,a:.25+Math.random()*.45};
+  var l=WXR.lvl,sp=(620+Math.random()*520+l*3)*(WXR.storm?1.2:1);
+  return {x:Math.random()*(WXR.w+160)-20,y:init?Math.random()*WXR.h:-30-Math.random()*200,len:(10+Math.random()*16+l*.1)*(l<30?.75:1),v:sp,a:.25+Math.random()*.45};
 }
-function wxRainTick(ts){
-  if(!WXR.on)return;
-  WXR.raf=requestAnimationFrame(wxRainTick);
-  var dt=Math.min(.05,(ts-WXR.last)/1000||.016);WXR.last=ts;
-  var c=WXR.cx,W=WXR.w,H=WXR.h,i,d;
-  c.clearRect(0,0,W,H);
-  var want=Math.round(55+WXR.lvl*1.4);
+function wxFlake(init){
+  var r=1+Math.random()*2.3;
+  return {x:Math.random()*WXR.w,y:init?Math.random()*WXR.h:-8-Math.random()*60,r:r,v:22+r*12+Math.random()*22,ph:Math.random()*6.28,w:.5+Math.random()*1.1,sw:10+Math.random()*16,a:.45+Math.random()*.5};
+}
+function wxRainDraw(c,dt){
+  var H=WXR.h,i,d,sl=WXR.sl,want=Math.round((55+WXR.lvl*1.4)*(WXR.storm?1.5:1));
   while(WXR.drops.length<want)WXR.drops.push(wxDrop(true));
   if(WXR.drops.length>want)WXR.drops.length=want;
-  c.lineWidth=1.2;c.lineCap='round';
+  c.lineWidth=WXR.lvl<30?.9:(WXR.storm?1.5:1.2);c.lineCap='round';
   for(i=0;i<WXR.drops.length;i++){
     d=WXR.drops[i];
-    var dx=-d.v*dt*.16,dy=d.v*dt;
     c.strokeStyle='rgba(200,225,250,'+Math.min(1,d.a*1.35)+')';
-    c.beginPath();c.moveTo(d.x,d.y);c.lineTo(d.x+d.len*-.16,d.y+d.len);c.stroke();
-    d.x+=dx;d.y+=dy;
+    c.beginPath();c.moveTo(d.x,d.y);c.lineTo(d.x-d.len*sl,d.y+d.len);c.stroke();
+    d.x-=d.v*dt*sl;d.y+=d.v*dt;
     if(d.y>H){
       if(Math.random()<.35&&WXR.spl.length<40)WXR.spl.push({x:d.x,y:H-2-Math.random()*10,r:1,a:.55});
       WXR.drops[i]=wxDrop(false);
@@ -1400,51 +1455,180 @@ function wxRainTick(ts){
     c.strokeStyle='rgba(200,225,248,'+s.a+')';c.beginPath();c.ellipse(s.x,s.y,s.r,s.r*.35,0,0,6.283);c.stroke();
   }
 }
-function wxRain(on,lvl){
-  var still=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
-  if(on&&!still){
-    WXR.lvl=lvl;
-    if(!WXR.on){
-      WXR.cv=$('wxfx');if(!WXR.cv)return;WXR.cx=WXR.cv.getContext('2d');wxRainSize();
-      WXR.on=true;WXR.last=performance.now();WXR.raf=requestAnimationFrame(wxRainTick);
+function wxSnowDraw(c,dt,t){
+  var H=WXR.h,i,f,want=Math.round(35+WXR.lvl*.9);
+  while(WXR.fl.length<want)WXR.fl.push(wxFlake(true));
+  if(WXR.fl.length>want)WXR.fl.length=want;
+  for(i=0;i<WXR.fl.length;i++){
+    f=WXR.fl[i];
+    c.fillStyle='rgba(255,255,255,'+f.a+')';c.beginPath();c.arc(f.x,f.y,f.r,0,6.283);c.fill();
+    f.y+=f.v*dt;f.x+=Math.sin(f.ph+t*f.w)*f.sw*dt-WXR.sl*40*dt;
+    if(f.y>H+6||f.x<-10)WXR.fl[i]=wxFlake(false);
+  }
+}
+function wxBolt(W,H){   // a lightning bolt: midpoint displacement + a few thinner branches
+  var polys=[],x0=W*(.15+Math.random()*.7),x1=x0+(Math.random()-.5)*W*.35,y1=H*(.42+Math.random()*.36);
+  function line(ax,ay,bx,by,off,dep){
+    var p=[[ax,ay],[bx,by]],d,i,n,u,v;
+    for(d=0;d<dep;d++){
+      n=[];
+      for(i=0;i<p.length-1;i++){u=p[i];v=p[i+1];n.push(u);n.push([(u[0]+v[0])/2+(Math.random()-.5)*off,(u[1]+v[1])/2])}
+      n.push(p[p.length-1]);p=n;off*=.55;
     }
-  }else if(WXR.on){
-    WXR.on=false;cancelAnimationFrame(WXR.raf);WXR.drops=[];WXR.spl=[];
+    return p;
+  }
+  var main=line(x0,-10,x1,y1,Math.min(W,H)*.28,6),k,s,dir,len;
+  polys.push({p:main,w:1});
+  for(k=5;k<main.length-6;k++){
+    if(Math.random()<.07){
+      s=main[k];dir=Math.random()<.5?-1:1;len=(y1-s[1])*(.25+Math.random()*.35);
+      polys.push({p:line(s[0],s[1],s[0]+dir*len*(.5+Math.random()*.6),s[1]+len,len*.35,4),w:.55});
+    }
+  }
+  return polys;
+}
+function wxBoltDraw(c,a){
+  var b=WXR.bolt,i,j,q,pass;
+  c.lineJoin='round';c.lineCap='round';
+  for(pass=0;pass<3;pass++){
+    c.strokeStyle=pass===0?'rgba(150,175,255,'+(a*.16)+')':(pass===1?'rgba(205,220,255,'+(a*.4)+')':'rgba(255,255,255,'+(a*.65)+')');
+    for(i=0;i<b.length;i++){
+      c.lineWidth=(pass===0?5:(pass===1?2.2:1.1))*b[i].w;
+      q=b[i].p;c.beginPath();c.moveTo(q[0][0],q[0][1]);
+      for(j=1;j<q.length;j++)c.lineTo(q[j][0],q[j][1]);
+      c.stroke();
+    }
+  }
+}
+function wxStormDraw(c,W,H,dt,ts){
+  var fe=WXR.fe;
+  if(!WXR.nextB)WXR.nextB=ts+700+Math.random()*900;      // first strike within about a second and a half
+  if(ts>=WXR.nextB){
+    WXR.bolt=wxBolt(W,H);WXR.bAge=0;WXR.flash=1;
+    WXR.again=Math.random()<.6?ts+110+Math.random()*90:0;   // a quick second flicker
+    WXR.nextB=ts+(WXR.lvl>=85?3000:4500)+Math.random()*6500;
+  }
+  if(WXR.again&&ts>=WXR.again){WXR.flash=.8;WXR.bAge=.08;WXR.again=0}
+  if(WXR.bolt){WXR.bAge+=dt;var a=1-WXR.bAge/.6;if(a<=0)WXR.bolt=null;else wxBoltDraw(c,Math.min(1,a*1.25))}
+  WXR.flash*=Math.exp(-dt*6);
+  if(fe)fe.style.opacity=WXR.flash<.02?'0':String(Math.min(.16,WXR.flash*.16));
+}
+function wxTick(ts){
+  if(!WXR.on)return;
+  WXR.raf=requestAnimationFrame(wxTick);
+  var dt=Math.min(.05,(ts-WXR.last)/1000||.016);WXR.last=ts;
+  var c=WXR.cx;c.clearRect(0,0,WXR.w,WXR.h);
+  if(WXR.mode==='snow')wxSnowDraw(c,dt,ts/1000);else wxRainDraw(c,dt);
+  if(WXR.storm)wxStormDraw(c,WXR.w,WXR.h,dt,ts);
+}
+function wxFlashOff(){WXR.bolt=null;WXR.flash=0;WXR.nextB=0;WXR.again=0;var fe=WXR.fe||$('wxfl');if(fe)fe.style.opacity='0'}
+function wxRain(mode,lvl,storm,sl){
+  var still=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if(mode&&!still){
+    WXR.lvl=lvl;WXR.sl=sl;
+    if(WXR.mode!==mode){WXR.drops=[];WXR.fl=[];WXR.spl=[]}
+    WXR.mode=mode;
+    if(!storm&&WXR.storm)wxFlashOff();
+    WXR.storm=!!storm;
+    if(!WXR.on){
+      WXR.cv=$('wxfx');if(!WXR.cv)return;WXR.cx=WXR.cv.getContext('2d');WXR.fe=$('wxfl');wxRainSize();
+      WXR.on=true;WXR.last=performance.now();WXR.raf=requestAnimationFrame(wxTick);
+    }
+  }else if(WXR.on||WXR.storm){
+    WXR.on=false;cancelAnimationFrame(WXR.raf);WXR.drops=[];WXR.spl=[];WXR.fl=[];WXR.mode='';WXR.storm=false;wxFlashOff();
     if(WXR.cx)WXR.cx.clearRect(0,0,WXR.w,WXR.h);
   }
 }
-function wxState(){
+function wxWeatherNow(){var W=ld('pwdata',null);if(!W||!W.cur||!W.at||Date.now()-W.at>10800000)return null;return W.cur}
+function wxState(){   // temperature (tank sensor, else the online weather) and the rain sensor wetness
   if(WXF)return {t:WXF.t,w:WXF.w};
-  var T=D&&D.tk;if(!T||!tkOn())return null;
-  return {t:T.t>-900?T.t/10:null,w:T.w>=0?T.w:null};
+  var T=D&&D.tk,s=null;
+  if(T&&tkOn())s={t:T.t>-900?T.t/10:null,w:T.w>=0?T.w:null};
+  return s;
+}
+function wxCond(){   // the sky: kind (none clear partly cloudy fog drizzle rain storm snow), intensity 0-100, day or night
+  if(WXSIM)return WXSIM;
+  var o={k:'none',lvl:0,day:null,src:''},c=wxWeatherNow(),v,s=wxState();
+  if(c){
+    v=wxCodeCond(c.code);
+    if(v){o.k=v.k;o.lvl=v.lvl;o.src='net'}
+    if(typeof c.pr==='number'&&c.pr>0){
+      if(o.k==='drizzle'||o.k==='rain'||o.k==='storm')o.lvl=Math.max(o.lvl,Math.min(100,c.pr*20));
+      else if(c.pr>=.3&&o.k!=='snow'){o.k='rain';o.lvl=Math.min(100,c.pr*20);o.src='net'}
+    }
+    if(c.day===0)o.day=false;else if(c.day===1)o.day=true;
+  }
+  if(s&&s.w!=null&&s.w>=30){   // the rain sensor of the tank module says it rains
+    if(o.k!=='rain'&&o.k!=='storm'){o.k='rain';o.src='sensor'}
+    o.lvl=Math.max(o.lvl,s.w);
+  }
+  if(o.day==null){var h=new Date().getHours();o.day=h>=6&&h<18}
+  return o;
+}
+function wxSlant(cd){
+  var c=cd.src==='sim'?null:wxWeatherNow(),sl=.16;
+  if(c&&typeof c.wd==='number')sl=Math.max(.06,Math.min(.45,.06+c.wd/90));
+  if(cd.k==='storm')sl=Math.max(sl,.24);
+  return sl;
 }
 var WXN={freeze:'یخ‌بندان',cold:'سرد و یخ‌زده',cool:'خنک',mild:'معتدل',warm:'گرم',hot:'بسیار گرم'};
+var WXCLS=['wx-on','wx-freeze','wx-cold','wx-cool','wx-mild','wx-warm','wx-hot','wx-rain','wx-frost','wx-clear','wx-partly','wx-cloudy','wx-fog','wx-drizzle','wx-storm','wx-snow','wx-cl','wx-c1','wx-c2','wx-c3','wx-night','wx-stars'];
 function wxUpdate(){
   var r=document.documentElement,b=$('wxb'),sl=$('wxs');
   if(!r||!b)return;
-  var s=wxState();
-  b.hidden=!(s||(D&&D.tk));b.classList.toggle('off',WXOFF);b.textContent=WXOFF?'🚫':'🌦';
-  var cls=['wx-on','wx-freeze','wx-cold','wx-cool','wx-mild','wx-warm','wx-hot','wx-rain','wx-frost'],i;
-  var add=[],rain=false,lvl=0,txt='';
-  if(s&&!WXOFF){
-    var t=s.t;
-    if(t!=null){
-      var k=t<0?'freeze':(t<10?'cold':(t<18?'cool':(t<26?'mild':(t<33?'warm':'hot'))));
-      add.push('wx-on','wx-'+k);txt=WXN[k];
+  var s=wxState(),cd=wxCond(),add=[],txt=[],i;
+  b.hidden=!(s||cd.k!=='none'||(D&&D.tk));b.classList.toggle('off',WXOFF);
+  b.textContent=WXOFF?'🚫':(cd.k==='storm'?'⛈':(cd.k==='snow'?'❄️':'🌦'));
+  var mode='',storm=false,lvl=0;
+  if(!WXOFF){
+    if(s&&s.t!=null){
+      var t=s.t,k=t<0?'freeze':(t<10?'cold':(t<18?'cool':(t<26?'mild':(t<33?'warm':'hot'))));
+      add.push('wx-on','wx-'+k);txt.push(WXN[k]);
       if(t<10){add.push('wx-frost');wxCracks()}
     }
-    if(s.w!=null&&s.w>=30){rain=true;lvl=s.w;add.push('wx-on','wx-rain');txt=(txt?txt+' · ':'')+'بارانی'}
+    if(cd.k!=='none'){
+      add.push('wx-on','wx-'+cd.k);
+      if(cd.k==='drizzle'||cd.k==='rain'||cd.k==='storm'){add.push('wx-rain');mode='rain';lvl=cd.lvl}
+      if(cd.k==='snow'){mode='snow';lvl=cd.lvl}
+      storm=cd.k==='storm';
+      var cc={partly:1,cloudy:2,drizzle:2,rain:3,storm:3,snow:2}[cd.k];
+      if(cc)add.push('wx-cl','wx-c'+cc);
+      if(!cd.day){add.push('wx-night');if(cd.k==='clear'||cd.k==='partly')add.push('wx-stars')}
+      txt.push((!cd.day&&cd.k==='clear'?'شب صاف':WXC_NAME[cd.k])+(cd.src==='sim'?' (نمایشی)':''));
+    }
   }
-  for(i=0;i<cls.length;i++)r.classList.remove(cls[i]);
+  for(i=0;i<WXCLS.length;i++)r.classList.remove(WXCLS[i]);
   for(i=0;i<add.length;i++)r.classList.add(add[i]);
-  wxRain(rain,lvl);
-  if(sl)sl.textContent=(s&&!WXOFF)?txt:'';
+  wxRain(mode,lvl,storm,wxSlant(cd));
+  if(sl)sl.textContent=txt.join(' · ');
+}
+/* simulation: hold the button 0.6 s = next condition; ?wxc=storm / rain:n / 95 starts a fixed one */
+var WXSL=[{k:'clear',d:1},{k:'clear',d:0},{k:'partly',d:1},{k:'partly',d:0},{k:'cloudy',d:1},{k:'fog',d:1},{k:'drizzle',d:1,l:25},{k:'rain',d:1,l:60},{k:'rain',d:0,l:75},{k:'storm',d:1,l:85},{k:'storm',d:0,l:95},{k:'snow',d:1,l:55},{k:'snow',d:0,l:55}];
+function wxSimNext(){
+  WXSIMI++;clearTimeout(WXSIMT);
+  if(WXSIMI>=WXSL.length){WXSIMI=-1;WXSIM=null}
+  else{
+    var x=WXSL[WXSIMI];WXSIM={k:x.k,lvl:x.l||0,day:!!x.d,src:'sim'};
+    if(WXOFF){WXOFF=false;try{localStorage.setItem('wxoff','0')}catch(e){}}
+    WXSIMT=setTimeout(function(){WXSIMI=-1;WXSIM=null;wxUpdate()},180000);
+  }
+  wxUpdate();
 }
 (function(){
-  var b=$('wxb');
-  if(b)b.onclick=function(){WXOFF=!WXOFF;try{localStorage.setItem('wxoff',WXOFF?'1':'0')}catch(e){}wxUpdate()};
+  var m=/[?&]wxc=([a-z0-9]+)(:n)?/.exec(location.search);
+  if(m){
+    var k=m[1],v=/^\d+$/.test(k)?wxCodeCond(parseInt(k,10)):(WXC_NAME[k]?{k:k,lvl:({drizzle:25,rain:60,storm:85,snow:55})[k]||0}:null);
+    if(v)WXSIM={k:v.k,lvl:v.lvl,day:!m[2],src:'sim'};
+  }
+  var b=$('wxb'),lp=0,tm=0;
+  if(b){
+    b.oncontextmenu=function(e){e.preventDefault()};
+    b.onpointerdown=function(){lp=0;clearTimeout(tm);tm=setTimeout(function(){lp=1;wxSimNext();if(navigator.vibrate){try{navigator.vibrate(20)}catch(e){}}},600)};
+    b.onpointerup=b.onpointerleave=b.onpointercancel=function(){clearTimeout(tm)};
+    b.onclick=function(){if(lp){lp=0;return}WXOFF=!WXOFF;try{localStorage.setItem('wxoff',WXOFF?'1':'0')}catch(e){}wxUpdate()};
+  }
   var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){if(WXR.on)wxRainSize();if(document.documentElement.classList.contains('wx-frost')){WXCR.w=0;wxCracks()}},250)});
-  document.addEventListener('visibilitychange',function(){if(document.hidden){if(WXR.on){cancelAnimationFrame(WXR.raf);WXR.on=false;WXR.drops=[];WXR.spl=[]}}else wxUpdate()});
+  document.addEventListener('visibilitychange',function(){if(document.hidden){if(WXR.on){cancelAnimationFrame(WXR.raf);WXR.on=false;WXR.drops=[];WXR.spl=[];WXR.fl=[];wxFlashOff()}}else wxUpdate()});
   setInterval(wxUpdate,20000);
 })();
 /* ===== WEATHER READ BY THE PHONE (card "آب‌وهوای باغ": lights tab under the sensors card, and at the top of the sensors tab) =====
@@ -1508,13 +1692,13 @@ function pwRender(msg,err){   // fills every card with class "pwcard" (forecast)
 function pwFetch(force){
   if(pwBusy)return;
   var W=ld('pwdata',null);if(W&&W.k!==PWK)W=null;
-  if(!force&&W&&W.x&&Date.now()-W.at<1800000)return;   // fresh enough (30 min); data of an older version (no W.x) is renewed at once
+  if(!force&&W&&W.x>=3&&Date.now()-W.at<1800000)return;   // fresh enough (30 min); data of an older version (no W.x) is renewed at once
   pwBusy=true;if(!W||force)pwRender();
   var base='https://api.open-meteo.com/v1/forecast?latitude='+PWLAT+'&longitude='+PWLON+'&forecast_days=3&timezone=auto';
-  var full=base+'&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,wind_gusts_10m'
+  var full=base+'&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,wind_gusts_10m,is_day,precipitation,cloud_cover'
     +'&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,sunrise,sunset,uv_index_max,et0_fao_evapotranspiration,wind_gusts_10m_max'
     +'&hourly=precipitation_probability,precipitation,soil_temperature_6cm,soil_moisture_3_to_9cm';
-  var basic=base+'&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m'
+  var basic=base+'&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,is_day,precipitation,cloud_cover'
     +'&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max';   // fallback if the full request is refused
   function get(u){
     var ctl=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},12000);
@@ -1527,9 +1711,9 @@ function pwFetch(force){
     var ht=hh.time||[],st=0,ct=String(c.time||'').slice(0,13);
     while(st<ht.length&&ht[st]<ct)st++;
     for(i=st;i<Math.min(ht.length,st+8);i++)hr.push({h:String(ht[i]).slice(11,13),pp:pick(hh.precipitation_probability,i),mm:pick(hh.precipitation,i)});
-    sv('pwdata',{k:PWK,x:2,at:Date.now(),cur:{t:c.temperature_2m,ft:c.apparent_temperature,h:c.relative_humidity_2m,wd:c.wind_speed_10m,gu:pick([c.wind_gusts_10m],0),code:c.weather_code},
+    sv('pwdata',{k:PWK,x:3,at:Date.now(),cur:{t:c.temperature_2m,ft:c.apparent_temperature,h:c.relative_humidity_2m,wd:c.wind_speed_10m,gu:pick([c.wind_gusts_10m],0),code:c.weather_code,day:pick([c.is_day],0),pr:pick([c.precipitation],0),cl:pick([c.cloud_cover],0)},
       day:day,hr:hr,soil:{t:pick(hh.soil_temperature_6cm,st),m:pick(hh.soil_moisture_3_to_9cm,st)}});
-    pwBusy=false;pwRender();
+    pwBusy=false;pwRender();wxUpdate();
   }).catch(function(){
     pwBusy=false;
     pwRender('اینترنت گوشی در دسترس نیست'+(ld('pwdata',null)?'؛ آخرین اطلاعات ذخیره‌شده نشان داده شده است':''),true);
@@ -1663,8 +1847,8 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
    2) While the page is open (and every 30 minutes / when the app comes back to the screen) it reads its own file again from the server; when the
       server has a higher APPV, an orange bar says "new version ready" with the button "به‌روزرسانی" (reloads the page). Needs https / http (not a saved file).
    The last version seen is kept on the phone (localStorage appver). The first ever opening shows nothing. */
-var APPV=41;
-var APPN=['آدرس و پورت سرور داخل خود فایل ثابت شد؛ در صفحه‌ی اتصال فقط نام، نام کاربری و رمز لازم است.','کارت «سلامت ماژول‌ها و افت آب»: وضعیت و وای‌فای ماژول باغ، منبع آب و پیامک، و هشدار افت پیوسته‌ی سطح آب.','اعلان روی گوشی برای هشدار سرقت و افت آب (از همان کارت روشن می‌شود).'];
+var APPV=43;
+var APPN=['جلوه‌های آب‌وهوا کم‌رنگ‌تر شدند تا برنامه کاملاً خوانا بماند؛ ترک‌های یخ‌زده فقط از دمای سنسور مخزن فعال می‌شوند.','جلوه‌های آب‌وهوا مثل برنامه‌های هواشناسی: باران، رعد و برق، برف، مه، ابر و شب ستاره‌دار بر اساس هوای آنلاین و سنسور باران. دکمه‌ی ابر را کمی نگه دارید تا هر حالت را نمایشی ببینید.','آدرس و پورت سرور داخل خود فایل ثابت شد؛ در صفحه‌ی اتصال فقط نام، نام کاربری و رمز لازم است.','کارت «سلامت ماژول‌ها و افت آب»: وضعیت و وای‌فای ماژول باغ، منبع آب و پیامک، و هشدار افت پیوسته‌ی سطح آب.','اعلان روی گوشی برای هشدار سرقت و افت آب (از همان کارت روشن می‌شود).'];
 var updSeen=0;
 function updBar(h,cls){var e=$('updbar');if(!e){e=document.createElement('div');e.id='updbar';document.body.appendChild(e)}e.className=cls||'';e.innerHTML=h;e.hidden=false;return e}
 function updDone(){
