@@ -15,7 +15,7 @@
 
   Only the page itself (same address) is stored. Live data (MQTT / the module) is never stored, because it is not loaded by fetch().
 */
-var CACHE = 'bagh-remote-v31';
+var CACHE = 'bagh-remote-v43';
 
 self.addEventListener('install', function (e) {
   self.skipWaiting();
@@ -42,6 +42,21 @@ self.addEventListener('fetch', function (e) {
   // only the page itself (a page load or an .html file)
   var isPage = req.mode === 'navigate' || /\.html?$/i.test(url.pathname) || url.pathname.slice(-1) === '/';
   if (!isPage) return;
+  // (v43 fix) the page's own update check asks for  page?_=time : it must see the NEW file on the server, so it goes to the network first
+  if (url.searchParams.has('_')) {
+    e.respondWith(
+      fetch(new Request(req.url, { cache: 'no-store' })).then(function (res) {
+        if (res && res.ok) {
+          var clean = new URL(req.url); clean.search = '';
+          caches.open(CACHE).then(function (c) { c.put(new Request(clean.href), res.clone()); });
+        }
+        return res;
+      }).catch(function () {
+        return caches.open(CACHE).then(function (c) { return c.match(req, { ignoreSearch: true }); });
+      })
+    );
+    return;
+  }
   // the stored copy is shown at once and refreshed in the background; with no copy yet the network is used
   e.respondWith(
     caches.open(CACHE).then(function (c) {
