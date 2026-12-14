@@ -2,6 +2,26 @@
 <!--
   CHANGE LOG  (this file = remote web page of the Bagh garden module)
 
+  v46 - OFFLINE NOTICE: when the remote is connected to the server but the garden module is NOT on the internet (the module status is "offline"), a bar appears at the
+        top of the page: "ماژول باغ به اینترنت وصل نیست؛ وارد صفحه‌ی پیامک یا تماس شوید" with the button "ریموت پیامکی / تماس" (opens the SMS / call page, same as the
+        button of the connection screen) and ✕ to close it. (1) It appears at once when the page is opened (the status is the retained message home/device/status) and every
+        time the module goes offline. (2) ✕ hides it until the module has been online again. (3) It is hidden while the SMS / call page is open, and when the module is online
+        or its state is unknown. (4) The old question that appears when an action button is pressed while the module is offline is unchanged. New code: function offBarUI()
+        (called from status()), element #offbar, CSS #offbar. APPV raised to 46. Nothing else changed.
+
+  v45 - THE WEATHER BUTTON (round button at the bottom left) NOW SHOWS THE REAL WEATHER: its icon was always a cloud with sun (🌦) except for storm and snow.
+        Now it follows the weather the phone reads from the internet (open-meteo; the rain sensor of the tank also counts) through the new function wxIcon(cd):
+        clear day ☀️ / clear night 🌙, partly cloudy day ⛅ / night ☁️, cloudy ☁️, fog 🌫, drizzle 🌦 (day) / 🌧 (night), rain 🌧, storm ⛈, snow ❄️, no data yet 🌡.
+        Off (the person switched the effects off) stays 🚫. The button also has a text label for screen readers (aria-label / title) with the weather in words.
+        Only the icon changed: the background effects, the colours and the rest are the same. APPV raised to 45. Nothing else changed.
+
+  v44 - SELF-REPAIR OF THE REMOTE (needs the garden firmware 82, bagh_lights_alarm_82.ino): new box "خودترمیمی ریموت" in the SETTINGS tab (under "ارسال پیام بله").
+        (1) A button switches the service on / off ("🟢 روشن" / "🔴 خاموش"). (2) Two lists set the times: "reset only the remote (MQTT) after ..." (1, 2, 3, 5, 10 min,
+        default 1) and "then restart the module after ... more" (1, 2, 3, 5, 10 min, default 1). The commands are sent as  op=mqwd&on=&soft=&hard=  and the module answers
+        inside home/cfg/main as "mw":[on, soft, hard, number of MQTT-only resets since its start]; the box shows these. (3) With an older firmware (no "mw" in the answer)
+        the box says that the module must be updated to 82 and the controls are disabled. The service itself runs INSIDE the module (a page cannot repair the
+        remote while it is offline). Changes can only be made while the module is online (the same rule as every other command). APPV raised to 44. Nothing else changed.
+
   v43 - THE WEATHER SCENE MUST NOT HIDE THE APP: (1) the colour skin / frost cracks (the web-like lines) follow the temperature of the tank sensor only, as before v42
         (v42 also used the online temperature, so the cracks appeared on the whole screen in cold weather). (2) The layers that are drawn over the page (rain, snow,
         lightning bolt, flash) are much weaker: the flash is at most 16 % white, the bolt is thinner and half transparent, the rain / snow canvas is 65 % opaque.
@@ -156,7 +176,7 @@
 <meta name="apple-mobile-web-app-title" content="باغ">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta http-equiv="Cache-Control" content="no-store">
-<title>چراغ‌های باغ - از راه دور (دزدگیر + سنسورها + پیامک v23) · v43</title>
+<title>چراغ‌های باغ - از راه دور (دزدگیر + سنسورها + پیامک v23) · v46</title>
 <style>
 :root{--bg:#0a1311;--tx:#f2f7f3;--mut:#b2c4b9;--ok:#57d38c;--bad:#ff6b6b;--glass:rgba(18,32,27,.50);--gb:rgba(255,255,255,.17)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -375,6 +395,11 @@ html.wx-frost.wx-rain #wxfrost svg{opacity:0}
 .offl{cursor:default}.omb{display:flex;gap:6px;margin-top:8px}
 .mb{flex:1;height:34px;border-radius:11px;border:1px solid rgba(var(--c),.8);background:linear-gradient(135deg,rgba(var(--c),.35),rgba(var(--c),.95));color:#fff;font-weight:700;font-size:12px;cursor:pointer;padding:0;text-shadow:0 1px 2px #0009}
 .mb.off{background:rgba(255,255,255,.08);border-color:var(--gb);color:var(--tx);text-shadow:none}.mb:active{transform:scale(.96)}
+#offbar{position:fixed;left:10px;right:10px;top:calc(8px + env(safe-area-inset-top,0px));z-index:64;border-radius:16px;padding:10px 12px;background:rgba(40,12,14,.96);border:1px solid var(--bad);box-shadow:0 6px 24px #000a;font-size:13px;max-width:540px;margin:0 auto}
+#offbar .uh{display:flex;align-items:center;gap:8px}#offbar .uh b{flex:1;line-height:1.7}
+#offbar button{height:34px;padding:0 12px;border-radius:10px;border:1px solid var(--gb);background:rgba(255,255,255,.1);color:var(--tx);font-weight:700;flex:none}
+#offbar .go{background:linear-gradient(135deg,rgba(90,150,255,.6),rgba(50,110,255,1));border-color:transparent;color:#fff}
+body.offm #offbar{display:none!important}
 #offtoast{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:60;display:none;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:14px;border:1px solid var(--ok);background:rgba(10,24,19,.96);color:var(--tx);font-size:13px;box-shadow:0 6px 24px #000a}#offtoast button{flex:none;height:34px;padding:0 12px;border-radius:10px;border:1px solid var(--gb);background:rgba(255,255,255,.1);color:var(--tx);font-weight:700}
 #offp textarea{width:100%;border-radius:12px;border:1px solid var(--gb);background:rgba(6,14,11,.55);padding:8px 10px;color:var(--tx);font:inherit;resize:vertical}#offp{padding-bottom:30px}#offp .box{margin-bottom:14px}#offp summary{list-style:none}
 body.offm #offp{display:block}
@@ -389,7 +414,7 @@ body.offm #cfg,body.offm #main,body.offm #mnp,body.offm #lcl,body.offm #alc,body
 </head>
 <body>
 <div id="wxbg" aria-hidden="true"></div><div id="wxfrost" aria-hidden="true"></div><div id="wxcl" aria-hidden="true"></div><div id="wxst" aria-hidden="true"></div><canvas id="wxfx" aria-hidden="true"></canvas><div id="wxfl" aria-hidden="true"></div><button id="wxb" aria-label="جلوه‌های هوا" hidden>🌦</button><div id="wxs"></div>
-<header><div class="hl"><button class="mnb" id="mnb" aria-label="تنظیمات اتصال" hidden>🔗</button><h1>باغ <small style="font-size:10px;color:var(--ok);font-weight:700;white-space:nowrap">v۴۳<span id="fwv"></span></small></h1></div><div class="hr"><div class="st"><span id="sc"><i></i><b>قطع</b></span><span id="sd"><i></i><b>ماژول؟</b></span><span id="sa" hidden><i></i><b></b></span></div><div id="sgb" hidden></div></div></header>
+<header><div class="hl"><button class="mnb" id="mnb" aria-label="تنظیمات اتصال" hidden>🔗</button><h1>باغ <small style="font-size:10px;color:var(--ok);font-weight:700;white-space:nowrap">v۴۶<span id="fwv"></span></small></h1></div><div class="hr"><div class="st"><span id="sc"><i></i><b>قطع</b></span><span id="sd"><i></i><b>ماژول؟</b></span><span id="sa" hidden><i></i><b></b></span></div><div id="sgb" hidden></div></div></header>
 <div class="mnp box" id="mnp" hidden><div class="tabs" id="tabs"><button data-t="H"><i>🏠</i>خانه</button><button data-t="L" class="on"><i>💡</i>چراغ‌ها</button><button data-t="V"><i>🧳</i>حالت سفر</button><button data-t="R" style="display:none"><i>📊</i>گزارش</button><button data-t="A"><i>🛡</i>دزدگیر</button><button data-t="T"><i>🌡</i>سنسورها</button><button data-t="M"><i>💬</i>پیامک</button><button data-t="S"><i>⚙</i>تنظیمات</button></div></div>
 <div class="box" id="lcl" style="padding:12px"><a class="btn c5" href="http://192.168.4.1" rel="noopener" style="width:100%;height:48px">ورود محلی: باز کردن مستقیم پنل ماژول (192.168.4.1)</a><div class="hint" style="margin:8px 0 0;text-align:center">گوشی باید به وای‌فای «bagh» ماژول وصل باشد. بدون اینترنت هم کار می‌کند.</div><a class="btn c2" href="http://192.168.5.1" rel="noopener" style="width:100%;height:48px;margin-top:12px">ورود محلی: باز کردن مستقیم ماژول منبع آب (192.168.5.1)</a><div class="hint" style="margin:8px 0 0;text-align:center">گوشی باید به وای‌فای «bagh-tank» ماژول منبع آب وصل باشد. اگر به وای‌فای bagh وصل است، آدرس ماژول را در تب سنسورها ببینید.</div></div>
 <div class="box al" id="alc" hidden><div class="row"><div style="flex:1.7"><div class="alt" id="alT">دزدگیر: ؟</div><div class="hint" id="alS" style="margin:4px 0 0"></div><div class="hint" id="alP" style="margin:6px 0 0;font-weight:700"></div></div><button class="btn c3" id="alB" disabled>؟</button></div></div>
@@ -459,6 +484,23 @@ function status(){
   badge('sc',c?'ok':(want?'':'bad'),c?'متصل':(want?'در حال اتصال':'قطع'));
   try{alBadge()}catch(x){}
   badge('sd',dev==='online'?'ok':(dev==='offline'?'bad':''),dev==='online'?'ماژول آنلاین':(dev==='offline'?'ماژول آفلاین':'ماژول؟'));
+  try{offBarUI()}catch(e){}   // v46
+}
+/* v46: notice bar when the garden module is offline (not on the internet): offers the SMS / call page */
+var offBarX=false;   // the person closed the bar; it comes back after the module has been online again
+function offBarUI(){
+  var c=ws&&ws.readyState===1&&connected,e=$('offbar');
+  if(dev==='online')offBarX=false;
+  var show=c&&dev==='offline'&&!offBarX;
+  if(!show){if(e)e.hidden=true;return}
+  if(!e){
+    e=document.createElement('div');e.id='offbar';
+    e.innerHTML='<div class="uh"><b>ماژول باغ به اینترنت وصل نیست. برای کنترل بدون اینترنت، وارد صفحه‌ی پیامک یا تماس شوید.</b><button class="go" id="offbgo">ریموت پیامکی / تماس</button><button id="offbx" aria-label="بستن">✕</button></div>';
+    document.body.appendChild(e);
+    $('offbgo').onclick=function(){showOff()};
+    $('offbx').onclick=function(){offBarX=true;e.hidden=true};
+  }
+  e.hidden=false;
 }
 /* v29: ok(quiet). quiet=true for passive requests (op=get / op=rep): old red message only.
    Real user actions while the garden module is offline open the question #offq (SMS / call remote). */
@@ -502,7 +544,7 @@ function handle(type,flags,body){
       var k=topic.slice(9);
       if(k==='names'){D.n=j.n;sv('lnames',j.n);D.ic=j.ic;D.mx=j.mx;D.rn=j.rn||[];render();if(openI>=0)openSheet(openI,true)}
       else if(k==='sch'){D.sch=j.sch;if(openI>=0)openSheet(openI,true)}
-      else if(k==='main'){D.main=j;D.mainAt=Date.now();render();vtogUI();bsUI();if(tab==='V')renderV()}
+      else if(k==='main'){D.main=j;D.mainAt=Date.now();render();vtogUI();bsUI();mwUI();if(tab==='V')renderV()}
       else if(k==='stats'){D.stats=j.m;if(tab==='R')renderR()}
       else if(k==='log'){D.log=j.l;D.logAt=Date.now();if(tab==='R')renderR();if(tab==='A')renderA()}
       else if(k==='alarm'){D.al=j;if(tab==='A')renderA();if(tab==='V')renderV()}
@@ -869,6 +911,19 @@ function renderA(){
 
 /* ---- settings tab: general settings, guests, restart ---- */
 function pmin(v){var a=(v||'').split(':');return a.length<2?-1:(+a[0])*60+(+a[1])}
+/* v44: self-repair of the remote (firmware 82). D.main.mw = [on, soft minutes, hard minutes, number of MQTT-only resets since the start] */
+var MWL=[1,2,3,5,10];
+function mwUI(){
+  var t=$('mwt'),b=$('mwb'),a=$('mws'),c=$('mwh'),n=$('mwn');if(!t||!b)return;
+  var m=D.main,w=m&&m.mw;
+  if(!m){t.textContent='در حال دریافت…';b.disabled=true;a.disabled=c.disabled=true;return}
+  if(!w){t.textContent='⚪ نیاز به برنامه‌ی ماژول نسخه‌ی ۸۲';b.disabled=true;a.disabled=c.disabled=true;b.textContent='—';return}
+  b.disabled=a.disabled=c.disabled=false;
+  t.textContent=w[0]?'🟢 روشن':'🔴 خاموش';b.textContent=w[0]?'خاموش کن':'روشن کن';
+  if(document.activeElement!==a)a.value=w[1];if(document.activeElement!==c)c.value=w[2];
+  a.disabled=c.disabled=!w[0];
+  if(n)n.textContent=w[3]>0?'ریست اتصال ریموت از آخرین راه‌اندازی ماژول: '+f(w[3])+' بار':'';
+}
 function bsUI(){var t=$('bst'),b=$('bsb');if(!t||!b)return;var m=D.main;if(!m||m.bs===undefined){t.textContent='در حال دریافت…';b.textContent='…';return}t.textContent=m.bs?'🟢 روشن':'🔴 خاموش';b.textContent=m.bs?'خاموش کن':'روشن کن'}
 function renderS(){
   var p=$('pS'),gs=D.gs,h='<div class="box"><h2>مهمان‌ها</h2>',RM=(1<<RES[0])|(1<<RES[1]);
@@ -884,9 +939,18 @@ function renderS(){
      +'<button class="btn p c3 gsv2" style="width:100%;margin-top:10px">ذخیره‌ی این مهمان</button></div>';
   });
   h+='<div class="box"><h2>ارسال پیام بله</h2><div class="row"><span id="bst" style="flex:1">…</span><button class="btn p c5" id="bsb" style="flex:none">…</button></div><div class="hint">وقتی خاموش است ماژول هیچ پیامی به بله نمی‌فرستد و دستورهای بله را هم نمی‌خواند؛ حافظه‌ی آزاد بیشتری برای اتصال ریموت می‌ماند. پیامک (SIM) بدون تغییر کار می‌کند.</div></div>';
+  h+='<div class="box"><h2>خودترمیمی ریموت</h2><div class="row"><span id="mwt" style="flex:1">…</span><button class="btn p c5" id="mwb" style="flex:none">…</button></div>'
+   +'<label>اگر ریموت وصل نشد، بعد از … فقط اتصال ریموت (MQTT) ریست شود</label><select id="mws">'+MWL.map(function(v){return '<option value="'+v+'">'+fm(v)+'</option>'}).join('')+'</select>'
+   +'<label>اگر باز هم وصل نشد، … بعد خود ماژول باغ راه‌اندازی مجدد شود</label><select id="mwh">'+MWL.map(function(v){return '<option value="'+v+'">'+fm(v)+'</option>'}).join('')+'</select>'
+   +'<div class="hint" id="mwn" style="margin-top:8px"></div>'
+   +'<div class="hint">این کار داخل خود ماژول انجام می‌شود، پس وقتی ریموت آفلاین است هم کار می‌کند؛ ولی تغییر تنظیمات فقط وقتی ماژول آنلاین است ممکن است. اگر ریست ماژول بی‌اثر بود (مثلاً سرور EMQX قطع است)، ریست بعدی دیرتر انجام می‌شود (۳ برابر، ۱۰ برابر، ۳۰ برابر) تا ماژول مدام راه‌اندازی مجدد نشود. هنگام آژیر هرگز ریست نمی‌شود. اگر خاموش باشد، رفتار قبلی برمی‌گردد (ریست اتصال بعد از ۲ دقیقه و ریست ماژول بعد از ۵ دقیقه).</div></div>';
   h+='<div class="hint">افزودن و حذف مهمان، تغییر رمز و تنظیمات عمومی ماژول فقط از پنل خود ماژول انجام می‌شود.</div></div>';
   p.innerHTML=h;
-  bsUI();
+  bsUI();mwUI();
+  function mwSend(q,ok){if(!D.main||!D.main.mw){msg('این قابلیت به برنامه‌ی ماژول نسخه‌ی ۸۲ نیاز دارد',true);return}if(cmd('op=mqwd&'+q))msg(ok,false)}
+  var mb=$('mwb');if(mb)mb.onclick=function(){var w=D.main&&D.main.mw;if(!w)return;mwSend('on='+(w[0]?0:1),w[0]?'خودترمیمی ریموت خاموش شد':'خودترمیمی ریموت روشن شد')};
+  var ms=$('mws');if(ms)ms.onchange=function(){mwSend('soft='+ms.value,'زمان ریست اتصال ریموت ذخیره شد')};
+  var mh=$('mwh');if(mh)mh.onchange=function(){mwSend('hard='+mh.value,'زمان ریست ماژول ذخیره شد')};
   var bb=$('bsb');if(bb)bb.onclick=function(){if(!D.main||D.main.bs===undefined){msg('وضعیت هنوز نرسیده؛ چند ثانیه صبر کنید',true);return}if(cmd('op=bale&on='+(D.main.bs?0:1)))msg(D.main.bs?'در حال خاموش کردن بله…':'در حال روشن کردن بله…',false)};
   [].forEach.call(p.querySelectorAll('.gcard'),function(c){
     var g=+c.dataset.g,orig=(gs||[]).filter(function(x){return x[0]===g})[0]||[];
@@ -1573,12 +1637,29 @@ function wxSlant(cd){
 }
 var WXN={freeze:'یخ‌بندان',cold:'سرد و یخ‌زده',cool:'خنک',mild:'معتدل',warm:'گرم',hot:'بسیار گرم'};
 var WXCLS=['wx-on','wx-freeze','wx-cold','wx-cool','wx-mild','wx-warm','wx-hot','wx-rain','wx-frost','wx-clear','wx-partly','wx-cloudy','wx-fog','wx-drizzle','wx-storm','wx-snow','wx-cl','wx-c1','wx-c2','wx-c3','wx-night','wx-stars'];
+/* v45: icon of the weather button: kind (none clear partly cloudy fog drizzle rain storm snow) + day / night */
+var WXKN={clear:'صاف',partly:'نیمه‌ابری',cloudy:'ابری',fog:'مه',drizzle:'نم‌نم باران',rain:'باران',storm:'رعدوبرق',snow:'برف'};
+function wxIcon(cd){
+  var d=cd.day!==false;
+  switch(cd.k){
+    case 'clear':return d?'☀️':'🌙';
+    case 'partly':return d?'⛅':'☁️';
+    case 'cloudy':return '☁️';
+    case 'fog':return '🌫';
+    case 'drizzle':return d?'🌦':'🌧';
+    case 'rain':return '🌧';
+    case 'storm':return '⛈';
+    case 'snow':return '❄️';
+  }
+  return '🌡';
+}
 function wxUpdate(){
   var r=document.documentElement,b=$('wxb'),sl=$('wxs');
   if(!r||!b)return;
   var s=wxState(),cd=wxCond(),add=[],txt=[],i;
   b.hidden=!(s||cd.k!=='none'||(D&&D.tk));b.classList.toggle('off',WXOFF);
-  b.textContent=WXOFF?'🚫':(cd.k==='storm'?'⛈':(cd.k==='snow'?'❄️':'🌦'));
+  b.textContent=WXOFF?'🚫':wxIcon(cd);   // v45: the icon follows the weather (it was a cloud with sun for everything except storm and snow)
+  b.title=b.ariaLabel=WXOFF?'جلوه‌های هوا خاموش است':'وضعیت هوا: '+(WXKN[cd.k]||'نامشخص')+(cd.day?'':' (شب)');
   var mode='',storm=false,lvl=0;
   if(!WXOFF){
     if(s&&s.t!=null){
@@ -1847,8 +1928,8 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
    2) While the page is open (and every 30 minutes / when the app comes back to the screen) it reads its own file again from the server; when the
       server has a higher APPV, an orange bar says "new version ready" with the button "به‌روزرسانی" (reloads the page). Needs https / http (not a saved file).
    The last version seen is kept on the phone (localStorage appver). The first ever opening shows nothing. */
-var APPV=43;
-var APPN=['جلوه‌های آب‌وهوا کم‌رنگ‌تر شدند تا برنامه کاملاً خوانا بماند؛ ترک‌های یخ‌زده فقط از دمای سنسور مخزن فعال می‌شوند.','جلوه‌های آب‌وهوا مثل برنامه‌های هواشناسی: باران، رعد و برق، برف، مه، ابر و شب ستاره‌دار بر اساس هوای آنلاین و سنسور باران. دکمه‌ی ابر را کمی نگه دارید تا هر حالت را نمایشی ببینید.','آدرس و پورت سرور داخل خود فایل ثابت شد؛ در صفحه‌ی اتصال فقط نام، نام کاربری و رمز لازم است.','کارت «سلامت ماژول‌ها و افت آب»: وضعیت و وای‌فای ماژول باغ، منبع آب و پیامک، و هشدار افت پیوسته‌ی سطح آب.','اعلان روی گوشی برای هشدار سرقت و افت آب (از همان کارت روشن می‌شود).'];
+var APPV=46;
+var APPN=['وقتی ماژول باغ به اینترنت وصل نباشد، بالای صفحه نوار «وارد صفحه‌ی پیامک یا تماس شوید» با دکمه‌ی ورود نشان داده می‌شود.','آیکن دکمه‌ی گرد آب‌وهوا (پایین صفحه) حالا وضعیت واقعی هوا را نشان می‌دهد: آفتابی، شب، نیمه‌ابری، ابری، مه، نم‌نم، باران، رعدوبرق، برف.','تنظیمات ← «خودترمیمی ریموت»: وقتی ریموت آفلاین بماند، ماژول بعد از ۱ دقیقه فقط اتصال ریموت (MQTT) را ریست می‌کند و اگر باز هم وصل نشد، خودش راه‌اندازی مجدد می‌شود. روشن/خاموش و زمان‌ها قابل تنظیم است (نیاز به برنامه‌ی ماژول نسخه‌ی ۸۲).','جلوه‌های آب‌وهوا کم‌رنگ‌تر شدند تا برنامه کاملاً خوانا بماند؛ ترک‌های یخ‌زده فقط از دمای سنسور مخزن فعال می‌شوند.','جلوه‌های آب‌وهوا مثل برنامه‌های هواشناسی: باران، رعد و برق، برف، مه، ابر و شب ستاره‌دار بر اساس هوای آنلاین و سنسور باران. دکمه‌ی ابر را کمی نگه دارید تا هر حالت را نمایشی ببینید.','آدرس و پورت سرور داخل خود فایل ثابت شد؛ در صفحه‌ی اتصال فقط نام، نام کاربری و رمز لازم است.','کارت «سلامت ماژول‌ها و افت آب»: وضعیت و وای‌فای ماژول باغ، منبع آب و پیامک، و هشدار افت پیوسته‌ی سطح آب.','اعلان روی گوشی برای هشدار سرقت و افت آب (از همان کارت روشن می‌شود).'];
 var updSeen=0;
 function updBar(h,cls){var e=$('updbar');if(!e){e=document.createElement('div');e.id='updbar';document.body.appendChild(e)}e.className=cls||'';e.innerHTML=h;e.hidden=false;return e}
 function updDone(){
