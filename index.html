@@ -2,6 +2,13 @@
 <!--
   CHANGE LOG  (this file = remote web page of the Bagh garden module)
 
+  v47 - SMS / CALL PAGE, SENSORS SECTION: (1) at the TOP there is now a box "سنسورهای باغ (ماژول منبع آب)" with three squares: water of the tank, temperature, rain
+        (read by the garden's own sensors, NOT the online weather). The values are the last ones the page received from the module (kept on the phone, localStorage
+        tklast; they are grey and marked with their age when older than 1 hour). The online weather (squares + forecast) comes below it. (2) A tap on any square (or the
+        big button under them) prepares the inquiry: in SMS mode the text "سنسور" (answer: water, temperature, rain in one SMS); in CALL mode the keypad code
+        PIN + 7 + # (needs the garden firmware 83; the answer comes by SMS after the call). (3) The code 7# is also listed in the call codes of the SMS tab.
+        New code: offTk(), tkLastData() (also keeps the last tank values in setTank). APPV raised to 47. Nothing else changed.
+
   v46 - OFFLINE NOTICE: when the remote is connected to the server but the garden module is NOT on the internet (the module status is "offline"), a bar appears at the
         top of the page: "ماژول باغ به اینترنت وصل نیست؛ وارد صفحه‌ی پیامک یا تماس شوید" with the button "ریموت پیامکی / تماس" (opens the SMS / call page, same as the
         button of the connection screen) and ✕ to close it. (1) It appears at once when the page is opened (the status is the retained message home/device/status) and every
@@ -176,7 +183,7 @@
 <meta name="apple-mobile-web-app-title" content="باغ">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta http-equiv="Cache-Control" content="no-store">
-<title>چراغ‌های باغ - از راه دور (دزدگیر + سنسورها + پیامک v23) · v46</title>
+<title>چراغ‌های باغ - از راه دور (دزدگیر + سنسورها + پیامک v23) · v47</title>
 <style>
 :root{--bg:#0a1311;--tx:#f2f7f3;--mut:#b2c4b9;--ok:#57d38c;--bad:#ff6b6b;--glass:rgba(18,32,27,.50);--gb:rgba(255,255,255,.17)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -414,7 +421,7 @@ body.offm #cfg,body.offm #main,body.offm #mnp,body.offm #lcl,body.offm #alc,body
 </head>
 <body>
 <div id="wxbg" aria-hidden="true"></div><div id="wxfrost" aria-hidden="true"></div><div id="wxcl" aria-hidden="true"></div><div id="wxst" aria-hidden="true"></div><canvas id="wxfx" aria-hidden="true"></canvas><div id="wxfl" aria-hidden="true"></div><button id="wxb" aria-label="جلوه‌های هوا" hidden>🌦</button><div id="wxs"></div>
-<header><div class="hl"><button class="mnb" id="mnb" aria-label="تنظیمات اتصال" hidden>🔗</button><h1>باغ <small style="font-size:10px;color:var(--ok);font-weight:700;white-space:nowrap">v۴۶<span id="fwv"></span></small></h1></div><div class="hr"><div class="st"><span id="sc"><i></i><b>قطع</b></span><span id="sd"><i></i><b>ماژول؟</b></span><span id="sa" hidden><i></i><b></b></span></div><div id="sgb" hidden></div></div></header>
+<header><div class="hl"><button class="mnb" id="mnb" aria-label="تنظیمات اتصال" hidden>🔗</button><h1>باغ <small style="font-size:10px;color:var(--ok);font-weight:700;white-space:nowrap">v۴۷<span id="fwv"></span></small></h1></div><div class="hr"><div class="st"><span id="sc"><i></i><b>قطع</b></span><span id="sd"><i></i><b>ماژول؟</b></span><span id="sa" hidden><i></i><b></b></span></div><div id="sgb" hidden></div></div></header>
 <div class="mnp box" id="mnp" hidden><div class="tabs" id="tabs"><button data-t="H"><i>🏠</i>خانه</button><button data-t="L" class="on"><i>💡</i>چراغ‌ها</button><button data-t="V"><i>🧳</i>حالت سفر</button><button data-t="R" style="display:none"><i>📊</i>گزارش</button><button data-t="A"><i>🛡</i>دزدگیر</button><button data-t="T"><i>🌡</i>سنسورها</button><button data-t="M"><i>💬</i>پیامک</button><button data-t="S"><i>⚙</i>تنظیمات</button></div></div>
 <div class="box" id="lcl" style="padding:12px"><a class="btn c5" href="http://192.168.4.1" rel="noopener" style="width:100%;height:48px">ورود محلی: باز کردن مستقیم پنل ماژول (192.168.4.1)</a><div class="hint" style="margin:8px 0 0;text-align:center">گوشی باید به وای‌فای «bagh» ماژول وصل باشد. بدون اینترنت هم کار می‌کند.</div><a class="btn c2" href="http://192.168.5.1" rel="noopener" style="width:100%;height:48px;margin-top:12px">ورود محلی: باز کردن مستقیم ماژول منبع آب (192.168.5.1)</a><div class="hint" style="margin:8px 0 0;text-align:center">گوشی باید به وای‌فای «bagh-tank» ماژول منبع آب وصل باشد. اگر به وای‌فای bagh وصل است، آدرس ماژول را در تب سنسورها ببینید.</div></div>
 <div class="box al" id="alc" hidden><div class="row"><div style="flex:1.7"><div class="alt" id="alT">دزدگیر: ؟</div><div class="hint" id="alS" style="margin:4px 0 0"></div><div class="hint" id="alP" style="margin:6px 0 0;font-weight:700"></div></div><button class="btn c3" id="alB" disabled>؟</button></div></div>
@@ -1098,6 +1105,7 @@ function setTank(r){
   try{
     var j=JSON.parse(r);
     D.tk={p:j.p,d:j.d,a:j.a,e:j.e,f:j.f,l:j.l,h:j.h,t:(j.t==null?-999:j.t),w:(j.w==null?-1:j.w),rs:j.rs||0,iv:j.iv||30,up:j.up||0,ip:String(j.ip||'').replace(/[^0-9.]/g,''),o:j.o?1:0,n:j.n?1:0,s:(j.s&&j.s.length>=7)?j.s:null,m:(j.m==null?-1:j.m),at:Date.now()};
+    try{var lt=tkLastData();if(lt)sv('tklast',lt)}catch(x){}   // v47: for the SMS / call page
     tankUI();if(tab==='T'){if(tB&&$('tk_s'))tkTop();else renderT()}
     if(tkAsk&&!D.tk.o&&D.tk.m>=0&&D.tk.m<=Math.floor((Date.now()-tkAsk)/1000)+1){tkAsk=0;clearTimeout(tkAskT);msg('اطلاعات سنسورها به‌روز شد و به بله ارسال شد',false)}
   }catch(x){}
@@ -1210,6 +1218,22 @@ function offNm(i){var a=ld('lnames',[]);return (a&&a[i])||('چراغ '+f(i+1))}
 /* v31: SMS / call page (look of v30) + direct link #sms, "last command", confirmation of sensitive commands,
    leaving / arriving buttons, a box to paste the answer of the module, offline storage (sw.js).
    One button = data-t (SMS text), data-k (keypad code), data-p (1 = needs the PIN = sensitive), data-l (label). */
+/* v47: the three sensors of the tank module on top of the Sensors section of the SMS / call page. The values are the last ones received (online) and are kept on the phone. */
+function tkLastData(){
+  var T=D.tk;
+  if(T&&(T.p>=0||T.t>-900||T.w>=0))return {p:T.p,t:T.t,w:T.w,d:T.d,at:T.at-(T.m>=0?T.m*1000:0)};
+  return ld('tklast',null);
+}
+function offTk(){
+  var L=tkLastData(),old=!L||Date.now()-L.at>3600000,tc=L&&L.t>-900?L.t/10:null;
+  function tl(k,ic,lb,val,pct,sub){return tkCell(k,ic,lb,val,pct,sub,old).replace('<div class="tt tc"','<div class="tt tc" data-t="سنسور" data-k="7" data-p="0" data-l="استعلام سنسورها"')}
+  return '<div class="row" style="align-items:center;gap:8px"><b style="flex:none">🌡 سنسورهای باغ (ماژول منبع آب)</b><span style="flex:1;font-size:11px;color:'+(old?'var(--bad)':'var(--mut)')+'">'+(L?'آخرین مقدار: '+offAgo(L.at):'هنوز مقداری دریافت نشده')+'</span></div>'
+   +'<div class="t3">'+tl('w','💧','آب',L&&L.p>=0?f(L.p)+'٪':'—',L&&L.p>=0?L.p:0,'')
+   +tl('t','🌡','دما',tc===null?'—':tkDec(tc)+'°',tc===null?0:tc*2,'')
+   +tl('r','🌧','باران',L&&L.w>=0?f(L.w)+'٪':'—',L&&L.w>=0?L.w:0,L&&L.w>=0?(L.w>=30?'می‌بارد':'خشک'):'')+'</div>'
+   +'<div class="hint" style="text-align:center">برای پرسیدن مقدار تازه، روی هر مربع بزنید: '+(ld('smmode','s')==='c'?'تماس با کد 7# گرفته می‌شود و جواب با پیامک می‌آید (نیاز به برنامه‌ی ماژول ۸۳)':'پیامک «سنسور» آماده می‌شود و جواب (آب، دما، باران) با پیامک می‌آید')+'.</div>'
+   +'<div class="all" style="margin:8px 0 0">'+offBtn('btn p c3','استعلام آب، دما و باران','سنسور','7',0,'استعلام سنسورها')+'</div>';
+}
 function offBtn(cls,label,t,k,pn,lb){return '<button class="'+cls+'" data-t="'+esc(t)+'" data-k="'+k+'" data-p="'+pn+'" data-l="'+esc(lb||label)+'">'+esc(label)+'</button>'}
 function offTile(i){
   var ic='';try{ic=iconSvg(i)}catch(e){}
@@ -1266,7 +1290,7 @@ function renderOff(){
      +offBtn('btn p c1','دزدگیر روشن','دزدگیر روشن','1',0)+offBtn('btn c2','دزدگیر خاموش','دزدگیر خاموش','0',1)+'</div></div>';
   }
   if(sc==='T'){
-    h+='<div class="box pwsq"></div><div class="box pwcard"></div>'
+    h+='<div class="box offtk"></div><div class="box pwsq"></div><div class="box pwcard"></div>'
      +'<div class="hint">آب‌وهوا را گوشی از اینترنت خودش می‌خواند (نه از باغ)؛ پس وقتی اینترنت باغ قطع است هم کار می‌کند، به شرط اینکه گوشی اینترنت داشته باشد.</div>';
   }
   if(sc==='S'){
@@ -1282,6 +1306,7 @@ function renderOff(){
      +'<div class="hint">ذخیره برای حالت بدون اینترنت: <b>'+((function(){try{return !!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){return false}})()?'فعال':'غیرفعال')+'</b> (فقط وقتی ریموت از آدرس https باز شود و فایل sw.js کنار آن باشد؛ اگر فایل را روی خود گوشی ذخیره کرده‌اید، لازم نیست).</div></div>';
   }
   p.innerHTML=h;
+  [].forEach.call(p.querySelectorAll('.offtk'),function(e){e.innerHTML=offTk()});   // v47
   $('offb').onclick=hideOff;
   offLast();
   [].forEach.call(p.querySelectorAll('[data-md]'),function(b){b.onclick=function(){offSave();sv('smmode',b.dataset.md);renderOff()}});
@@ -1368,7 +1393,7 @@ function renderM(){
    +'<div class="all"><button class="btn p c1" data-sm="روشن همه">روشن همه</button><button class="btn c2" data-sm="خاموش همه">خاموش همه</button></div>';
   L.forEach(function(i){h+='<div class="all"><button class="btn c1" data-sm="چراغ '+(i+1)+' روشن">'+esc(nm(i))+' روشن</button><button class="btn c2" data-sm="چراغ '+(i+1)+' خاموش">'+esc(nm(i))+' خاموش</button></div>'});
   h+='<div class="all"><button class="btn c6" data-sm="راهنما">راهنما (فهرست دستورها)</button></div></div>';
-  var codes=[['1','دزدگیر روشن'],['0','دزدگیر خاموش'],['2','وضعیت و سنسورها (جواب با پیامک)'],['3','روشن کردن همه‌ی چراغ‌ها'],['4','خاموش کردن همه‌ی چراغ‌ها']];
+  var codes=[['1','دزدگیر روشن'],['0','دزدگیر خاموش'],['2','وضعیت و سنسورها (جواب با پیامک)'],['7','آب، دما و باران (جواب با پیامک؛ برنامه‌ی ماژول ۸۳)'],['3','روشن کردن همه‌ی چراغ‌ها'],['4','خاموش کردن همه‌ی چراغ‌ها']];
   L.forEach(function(i){codes.push(['1'+(i+1),esc(nm(i))+' روشن']);codes.push(['0'+(i+1),esc(nm(i))+' خاموش'])});
   h+='<div class="box"><h2>کدهای تماس تلفنی</h2><div class="hint" style="margin:0 0 8px">با یکی از سه شماره‌ی مجاز به سیم‌کارت ماژول زنگ بزنید. <b>میس‌کال:</b> قبل از ۳ بوق قطع کنید = دزدگیر روشن. <b>کد با کلید تلفن:</b> تماس را بیشتر از ۳ بوق نگه دارید تا ماژول جواب بدهد، بعد «رمز + کد + #» را بزنید. مثال: رمز 1234 و کد ۱ یعنی 12341#. یک بوق کوتاه = انجام شد؛ جواب کامل با پیامک می‌آید.</div>';
   codes.forEach(function(c){h+=infLine('<span dir="ltr">'+c[0]+'#</span>',c[1])});
@@ -1928,8 +1953,8 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
    2) While the page is open (and every 30 minutes / when the app comes back to the screen) it reads its own file again from the server; when the
       server has a higher APPV, an orange bar says "new version ready" with the button "به‌روزرسانی" (reloads the page). Needs https / http (not a saved file).
    The last version seen is kept on the phone (localStorage appver). The first ever opening shows nothing. */
-var APPV=46;
-var APPN=['وقتی ماژول باغ به اینترنت وصل نباشد، بالای صفحه نوار «وارد صفحه‌ی پیامک یا تماس شوید» با دکمه‌ی ورود نشان داده می‌شود.','آیکن دکمه‌ی گرد آب‌وهوا (پایین صفحه) حالا وضعیت واقعی هوا را نشان می‌دهد: آفتابی، شب، نیمه‌ابری، ابری، مه، نم‌نم، باران، رعدوبرق، برف.','تنظیمات ← «خودترمیمی ریموت»: وقتی ریموت آفلاین بماند، ماژول بعد از ۱ دقیقه فقط اتصال ریموت (MQTT) را ریست می‌کند و اگر باز هم وصل نشد، خودش راه‌اندازی مجدد می‌شود. روشن/خاموش و زمان‌ها قابل تنظیم است (نیاز به برنامه‌ی ماژول نسخه‌ی ۸۲).','جلوه‌های آب‌وهوا کم‌رنگ‌تر شدند تا برنامه کاملاً خوانا بماند؛ ترک‌های یخ‌زده فقط از دمای سنسور مخزن فعال می‌شوند.','جلوه‌های آب‌وهوا مثل برنامه‌های هواشناسی: باران، رعد و برق، برف، مه، ابر و شب ستاره‌دار بر اساس هوای آنلاین و سنسور باران. دکمه‌ی ابر را کمی نگه دارید تا هر حالت را نمایشی ببینید.','آدرس و پورت سرور داخل خود فایل ثابت شد؛ در صفحه‌ی اتصال فقط نام، نام کاربری و رمز لازم است.','کارت «سلامت ماژول‌ها و افت آب»: وضعیت و وای‌فای ماژول باغ، منبع آب و پیامک، و هشدار افت پیوسته‌ی سطح آب.','اعلان روی گوشی برای هشدار سرقت و افت آب (از همان کارت روشن می‌شود).'];
+var APPV=47;
+var APPN=['صفحه‌ی ریموت پیامکی، بخش سنسورها: بالای صفحه آب منبع، دما و باران (از سنسور باغ) نشان داده می‌شود و با لمس هر کدام، پیامک یا تماس استعلام آماده می‌شود (کد تماس 7# با برنامه‌ی ماژول ۸۳).','وقتی ماژول باغ به اینترنت وصل نباشد، بالای صفحه نوار «وارد صفحه‌ی پیامک یا تماس شوید» با دکمه‌ی ورود نشان داده می‌شود.','آیکن دکمه‌ی گرد آب‌وهوا (پایین صفحه) حالا وضعیت واقعی هوا را نشان می‌دهد: آفتابی، شب، نیمه‌ابری، ابری، مه، نم‌نم، باران، رعدوبرق، برف.','تنظیمات ← «خودترمیمی ریموت»: وقتی ریموت آفلاین بماند، ماژول بعد از ۱ دقیقه فقط اتصال ریموت (MQTT) را ریست می‌کند و اگر باز هم وصل نشد، خودش راه‌اندازی مجدد می‌شود. روشن/خاموش و زمان‌ها قابل تنظیم است (نیاز به برنامه‌ی ماژول نسخه‌ی ۸۲).','جلوه‌های آب‌وهوا کم‌رنگ‌تر شدند تا برنامه کاملاً خوانا بماند؛ ترک‌های یخ‌زده فقط از دمای سنسور مخزن فعال می‌شوند.','جلوه‌های آب‌وهوا مثل برنامه‌های هواشناسی: باران، رعد و برق، برف، مه، ابر و شب ستاره‌دار بر اساس هوای آنلاین و سنسور باران. دکمه‌ی ابر را کمی نگه دارید تا هر حالت را نمایشی ببینید.','آدرس و پورت سرور داخل خود فایل ثابت شد؛ در صفحه‌ی اتصال فقط نام، نام کاربری و رمز لازم است.','کارت «سلامت ماژول‌ها و افت آب»: وضعیت و وای‌فای ماژول باغ، منبع آب و پیامک، و هشدار افت پیوسته‌ی سطح آب.','اعلان روی گوشی برای هشدار سرقت و افت آب (از همان کارت روشن می‌شود).'];
 var updSeen=0;
 function updBar(h,cls){var e=$('updbar');if(!e){e=document.createElement('div');e.id='updbar';document.body.appendChild(e)}e.className=cls||'';e.innerHTML=h;e.hidden=false;return e}
 function updDone(){
