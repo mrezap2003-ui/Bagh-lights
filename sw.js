@@ -1,5 +1,5 @@
 /*
-  sw.js - service worker of the Bagh remote page (goes with bagh_remote_alarm_v31.html)
+  sw.js - service worker of the Bagh remote page (goes with bagh_remote_alarm_v50.html)
 
   What it does
    - keeps a copy of the remote page (the HTML file next to it) in the browser, so the page, and the SMS / call remote inside it,
@@ -15,7 +15,7 @@
 
   Only the page itself (same address) is stored. Live data (MQTT / the module) is never stored, because it is not loaded by fetch().
 */
-var CACHE = 'bagh-remote-v48';
+var CACHE = 'bagh-remote-v50';
 
 self.addEventListener('install', function (e) {
   self.skipWaiting();

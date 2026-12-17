@@ -2,6 +2,24 @@
 <!--
   CHANGE LOG  (this file = remote web page of the Bagh garden module)
 
+  v50 - FLOATING GLASS BOTTOM BAR (main remote and SMS / call remote, like the Instagram tab bar):
+   (1) The bottom menu is a rounded glass card a little narrower than the page (blur + light border). Tap the small handle at its top, or swipe up on it,
+       and it grows upward and shows QUICK COMMANDS; tap outside or swipe down to close. Main remote: all lights on / off, one chip per light, alarm on / off
+       (the same functions as the buttons: setAll(), setL(), the alarm button). SMS / call remote: its four sections moved from the top to this bar (#offnav) and
+       the quick panel has all on / off, alarm on / off, status update and sensors (sent by SMS or by call, whichever mode is chosen).
+   (2) New code: mnqRender(), mnqToggle() and the swipe code (main), offNavUI(), offNavOpen(), offNavQuick() (SMS / call page). CSS: body .mnp, .mng, .mnq, #mnov, #offov, #offnav.
+   (3) The version label in the header (v۵۰) was typed by hand in the page; it is raised together with APPV = 50, the title and sw.js (CACHE bagh-remote-v50).
+
+  v49 - SMS / CALL REMOTE: STATUS CARD, SERVICES, NUMBERS (needs the garden firmware 86, bagh_lights_alarm_86.ino; the SIM module program is not changed):
+   (1) New card \"وضعیت باغ\" at the top of the SMS / call page: button \"به‌روزرسانی\" (SMS \"بروزرسانی\" / call code 98) asks the module for ONE short coded answer
+       (BG1 L10100000 A2 T235 W80 R0 S0). Copy that answer in the message app and press \"چسباندن جواب\" (the page reads the clipboard; if the phone does not allow it, a
+       text box appears). The card then shows the lights, the alarm, water, temperature and rain with the time of the answer; the light tiles show on / off.
+       New code: offStParse(), offStCard(), offPasteGo(), localStorage key smst.
+   (2) Settings section of the SMS / call page: new box \"سرویس‌های ماژول باغ\" (OTA, Bale, remote MQTT: on / off by SMS or call, PIN needed) and new box
+       \"شماره‌های مجاز\" (add / change / delete number 2 or 3 and show the list; SMS only, only from number 1, PIN needed). New code: offGoText(), offNumGo().
+   (3) The text of the \"ارسال پیامک\" switch says what firmware 86 does: off = only the AUTOMATIC SMS stop, answers to your own commands are always sent.
+   APPV raised to 49 (it was 47 in the v48 file, so the page still showed 47). sw.js: CACHE is bagh-remote-v49.
+
   v48 - MASTER SWITCH FOR SENDING SMS (needs the garden firmware 85, bagh_lights_alarm_85.ino, and the new SIM module program bagh_sim800_sms.ino):
    (1) SETTINGS tab: new box "ارسال پیامک" (under "ارسال پیام بله") with one button. OFF = the SIM module sends no SMS at all (theft, alarm, water,
        lights, answers to commands, "garden lost"). Phone calls are not changed. It is a different switch from "فعال" in the SMS tab (that one also
@@ -190,7 +208,7 @@
 <meta name="apple-mobile-web-app-title" content="باغ">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta http-equiv="Cache-Control" content="no-store">
-<title>چراغ‌های باغ - از راه دور (دزدگیر + سنسورها + پیامک v23) · v48</title>
+<title>چراغ‌های باغ - از راه دور (دزدگیر + سنسورها + پیامک v23) · v50</title>
 <style>
 :root{--bg:#0a1311;--tx:#f2f7f3;--mut:#b2c4b9;--ok:#57d38c;--bad:#ff6b6b;--glass:rgba(18,32,27,.50);--gb:rgba(255,255,255,.17)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -234,6 +252,23 @@ input.need{border-color:var(--bad);box-shadow:0 0 0 2px rgba(255,107,107,.35)}
 .mnp .tabs{max-width:560px;margin:0 auto;gap:4px;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0;border-radius:0}
 .mnp .tabs button{height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10.5px;line-height:1.1;padding:0 1px;border-radius:14px}
 .mnp .tabs button i{font-style:normal;font-size:20px;line-height:1}
+
+/* v50: floating glass bottom bar (like the Instagram tab bar): a rounded card a little narrower than the page; tap the handle (or swipe up)
+   and it grows upward and shows the quick commands. Used by the main remote (#mnp) and the SMS / call remote (#offnav). */
+body .mnp{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:520px;margin:0 auto;padding:6px 8px;border-radius:28px;border:1px solid rgba(255,255,255,.24);
+ background:linear-gradient(135deg,rgba(255,255,255,.18),rgba(255,255,255,.06));-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);
+ box-shadow:0 14px 34px -12px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.3);transition:padding .25s,bottom .25s}
+body .mnp .tabs button{height:50px}
+body .mnp.open{padding:8px 12px 8px;bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+.mng{position:relative;width:42px;height:5px;border-radius:3px;background:rgba(255,255,255,.45);margin:2px auto 8px;cursor:pointer}
+.mng::after{content:"";position:absolute;left:-40px;right:-40px;top:-12px;bottom:-12px}
+.mnq{max-height:0;opacity:0;overflow:hidden;transition:max-height .35s ease,opacity .25s ease}
+.mnp.open .mnq{max-height:420px;opacity:1}
+.mnq-in{padding:2px 2px 10px}
+#mnov,#offov{position:fixed;inset:0;z-index:7;display:none;background:rgba(0,0,0,.28);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+body.mnopen #mnov,body.offnopen #offov{display:block}
+#offnav{display:none}body.offm #offnav{display:block}body:not(.offm) #offov{display:none!important}
+body #offtoast{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
 .t3{display:flex;gap:8px;margin-top:8px}.t3>div{flex:1;min-width:0}
 .tt{background:rgba(6,14,11,.45);border:1px solid var(--gb);border-radius:14px;padding:10px 4px;text-align:center}
 .tt b{display:block;font-size:20px;margin:2px 0}.tt small{display:block;font-size:10px;color:var(--mut)}
@@ -428,8 +463,9 @@ body.offm #cfg,body.offm #main,body.offm #mnp,body.offm #lcl,body.offm #alc,body
 </head>
 <body>
 <div id="wxbg" aria-hidden="true"></div><div id="wxfrost" aria-hidden="true"></div><div id="wxcl" aria-hidden="true"></div><div id="wxst" aria-hidden="true"></div><canvas id="wxfx" aria-hidden="true"></canvas><div id="wxfl" aria-hidden="true"></div><button id="wxb" aria-label="جلوه‌های هوا" hidden>🌦</button><div id="wxs"></div>
-<header><div class="hl"><button class="mnb" id="mnb" aria-label="تنظیمات اتصال" hidden>🔗</button><h1>باغ <small style="font-size:10px;color:var(--ok);font-weight:700;white-space:nowrap">v۴۸<span id="fwv"></span></small></h1></div><div class="hr"><div class="st"><span id="sc"><i></i><b>قطع</b></span><span id="sd"><i></i><b>ماژول؟</b></span><span id="sa" hidden><i></i><b></b></span></div><div id="sgb" hidden></div></div></header>
-<div class="mnp box" id="mnp" hidden><div class="tabs" id="tabs"><button data-t="H"><i>🏠</i>خانه</button><button data-t="L" class="on"><i>💡</i>چراغ‌ها</button><button data-t="V"><i>🧳</i>حالت سفر</button><button data-t="R" style="display:none"><i>📊</i>گزارش</button><button data-t="A"><i>🛡</i>دزدگیر</button><button data-t="T"><i>🌡</i>سنسورها</button><button data-t="M"><i>💬</i>پیامک</button><button data-t="S"><i>⚙</i>تنظیمات</button></div></div>
+<header><div class="hl"><button class="mnb" id="mnb" aria-label="تنظیمات اتصال" hidden>🔗</button><h1>باغ <small style="font-size:10px;color:var(--ok);font-weight:700;white-space:nowrap">v۵۰<span id="fwv"></span></small></h1></div><div class="hr"><div class="st"><span id="sc"><i></i><b>قطع</b></span><span id="sd"><i></i><b>ماژول؟</b></span><span id="sa" hidden><i></i><b></b></span></div><div id="sgb" hidden></div></div></header>
+<div id="mnov"></div>
+<div class="mnp box" id="mnp" hidden><div class="mng" id="mng" role="button" aria-label="فرمان‌های سریع"></div><div class="mnq" id="mnq"><div class="mnq-in" id="mnqi"></div></div><div class="tabs" id="tabs"><button data-t="H"><i>🏠</i>خانه</button><button data-t="L" class="on"><i>💡</i>چراغ‌ها</button><button data-t="V"><i>🧳</i>حالت سفر</button><button data-t="R" style="display:none"><i>📊</i>گزارش</button><button data-t="A"><i>🛡</i>دزدگیر</button><button data-t="T"><i>🌡</i>سنسورها</button><button data-t="M"><i>💬</i>پیامک</button><button data-t="S"><i>⚙</i>تنظیمات</button></div></div>
 <div class="box" id="lcl" style="padding:12px"><a class="btn c5" href="http://192.168.4.1" rel="noopener" style="width:100%;height:48px">ورود محلی: باز کردن مستقیم پنل ماژول (192.168.4.1)</a><div class="hint" style="margin:8px 0 0;text-align:center">گوشی باید به وای‌فای «bagh» ماژول وصل باشد. بدون اینترنت هم کار می‌کند.</div><a class="btn c2" href="http://192.168.5.1" rel="noopener" style="width:100%;height:48px;margin-top:12px">ورود محلی: باز کردن مستقیم ماژول منبع آب (192.168.5.1)</a><div class="hint" style="margin:8px 0 0;text-align:center">گوشی باید به وای‌فای «bagh-tank» ماژول منبع آب وصل باشد. اگر به وای‌فای bagh وصل است، آدرس ماژول را در تب سنسورها ببینید.</div></div>
 <div class="box al" id="alc" hidden><div class="row"><div style="flex:1.7"><div class="alt" id="alT">دزدگیر: ؟</div><div class="hint" id="alS" style="margin:4px 0 0"></div><div class="hint" id="alP" style="margin:6px 0 0;font-weight:700"></div></div><button class="btn c3" id="alB" disabled>؟</button></div></div>
 
@@ -699,6 +735,41 @@ function setL(i,v){
 }
 function setAll(v){if(ok())pub('home/lights/all/set',(v?'ON':'OFF')+tagMe())}
 
+/* ---- v50: quick commands in the floating bottom bar (tap the handle or swipe up). The same functions as the buttons of the screens. ---- */
+var mnqSig='';
+function mnqRender(force){
+  var e=$('mnqi'),al=$('alB');if(!e)return;
+  var sig=lights.join('')+'|'+AL+'|'+(al?al.disabled+al.textContent:'');
+  if(!force&&sig===mnqSig)return;
+  mnqSig=sig;
+  var h='<div class="all" style="margin:0 0 8px"><button class="btn p c1" data-q="on">💡 روشن همه</button><button class="btn c2" data-q="off">خاموش همه</button></div><div class="chips" style="margin:0 0 8px">';
+  for(var i=0;i<8;i++){if(RES.indexOf(i)>=0)continue;h+='<button class="chip'+(lights[i]?' on':'')+'" data-q="'+i+'">'+esc(nm(i))+'</button>'}
+  h+='</div><button class="btn '+(AL==='DISARMED'?'p c1':'c2')+'" style="width:100%" data-q="al"'+(al&&!al.disabled&&AL!==null?'':' disabled')+'>🛡 '+esc(al?al.textContent:'دزدگیر')+'</button>';
+  e.innerHTML=h;
+}
+function mnqToggle(v){
+  var m=$('mnp');if(!m)return;
+  var o=v===undefined?!m.classList.contains('open'):v;
+  m.classList.toggle('open',o);document.body.classList.toggle('mnopen',o);
+  if(o)mnqRender(true);
+}
+$('mnqi').onclick=function(ev){
+  var b=ev.target.closest?ev.target.closest('[data-q]'):null;
+  if(!b||b.disabled)return;
+  var q=b.dataset.q;
+  if(q==='on')setAll(true);else if(q==='off')setAll(false);else if(q==='al')$('alB').click();else setL(+q,!lights[+q]);
+  mnqSig='';
+};
+$('mng').onclick=function(){mnqToggle()};
+$('mnov').onclick=function(){mnqToggle(false)};
+$('tabs').addEventListener('click',function(){mnqToggle(false)});
+setInterval(function(){if($('mnp').classList.contains('open'))mnqRender()},400);
+(function(){   // swipe up on the bar = open, swipe down = close
+  var m=$('mnp'),y0=0,x0=0,t=false;
+  m.addEventListener('touchstart',function(e){var c=e.touches[0];y0=c.clientY;x0=c.clientX;t=true},{passive:true});
+  m.addEventListener('touchend',function(e){if(!t)return;t=false;var c=e.changedTouches[0],dy=c.clientY-y0,dx=c.clientX-x0;if(Math.abs(dy)>30&&Math.abs(dy)>Math.abs(dx)*1.5)mnqToggle(dy<0)},{passive:true});
+})();
+
 /* ---- light sheet: name, timer, auto-off, schedules ---- */
 function closeSheet(){openI=-1;$('ov').hidden=true}
 function opts(list,cur,fn){return list.map(function(v){return '<option value="'+v+'"'+(v==cur?' selected':'')+'>'+fn(v)+'</option>'}).join('')}
@@ -943,7 +1014,7 @@ function bsUI(){var t=$('bst'),b=$('bsb');if(!t||!b)return;var m=D.main;if(!m||m
 function snUI(){var t=$('snt'),b=$('snb');if(!t||!b)return;var S=D.sms;
   if(!S){t.textContent='در حال دریافت…';b.disabled=true;b.textContent='…';return}
   if(S.snd===undefined){t.textContent='⚪ نیاز به برنامه‌ی ماژول نسخه‌ی ۸۵';b.disabled=true;b.textContent='—';return}
-  b.disabled=false;t.textContent=S.snd?'🟢 روشن':'🔴 خاموش (هیچ پیامکی فرستاده نمی‌شود)';b.textContent=S.snd?'خاموش کن':'روشن کن'}
+  b.disabled=false;t.textContent=S.snd?'🟢 روشن':'🔴 خاموش (پیامک‌های خودکار نمی‌آید)';b.textContent=S.snd?'خاموش کن':'روشن کن'}
 function renderS(){
   var p=$('pS'),gs=D.gs,h='<div class="box"><h2>مهمان‌ها</h2>',RM=(1<<RES[0])|(1<<RES[1]);
   if(!gs)h+='<div class="hint">در حال دریافت…</div>';
@@ -958,7 +1029,7 @@ function renderS(){
      +'<button class="btn p c3 gsv2" style="width:100%;margin-top:10px">ذخیره‌ی این مهمان</button></div>';
   });
   h+='<div class="box"><h2>ارسال پیام بله</h2><div class="row"><span id="bst" style="flex:1">…</span><button class="btn p c5" id="bsb" style="flex:none">…</button></div><div class="hint">وقتی خاموش است ماژول هیچ پیامی به بله نمی‌فرستد و دستورهای بله را هم نمی‌خواند؛ حافظه‌ی آزاد بیشتری برای اتصال ریموت می‌ماند. پیامک (SIM) بدون تغییر کار می‌کند.</div></div>';
-  h+='<div class="box"><h2>ارسال پیامک</h2><div class="row"><span id="snt" style="flex:1">…</span><button class="btn p c5" id="snb" style="flex:none">…</button></div><div class="hint">وقتی خاموش است ماژول پیامک هیچ پیامکی نمی‌فرستد: نه هشدار سرقت و دزدگیر، نه آب و چراغ، نه جواب دستورها. تماس تلفنی تغییری نمی‌کند. دستورها همچنان اجرا می‌شوند. با پیامک «پیامک خاموش» + رمز یا «پیامک روشن»، یا با تماس: رمز + ۹۰ + # (خاموش) و رمز + ۹۱ + # (روشن) هم می‌شود عوضش کرد؛ فقط جواب همین دستور پیامک می‌شود.</div></div>';
+  h+='<div class="box"><h2>ارسال پیامک</h2><div class="row"><span id="snt" style="flex:1">…</span><button class="btn p c5" id="snb" style="flex:none">…</button></div><div class="hint">وقتی خاموش است پیامک‌های خودکار نمی‌آید (هشدار سرقت و دزدگیر، آب و چراغ، گزارش‌ها). جواب دستورهایی که خودتان می‌فرستید همچنان می‌آید (نیاز به برنامه‌ی باغ ۸۶). تماس تلفنی تغییری نمی‌کند. دستورها همچنان اجرا می‌شوند. با پیامک «پیامک خاموش» + رمز یا «پیامک روشن»، یا با تماس: رمز + ۹۰ + # (خاموش) و رمز + ۹۱ + # (روشن) هم می‌شود عوضش کرد.</div></div>';
   h+='<div class="box"><h2>خودترمیمی ریموت</h2><div class="row"><span id="mwt" style="flex:1">…</span><button class="btn p c5" id="mwb" style="flex:none">…</button></div>'
    +'<label>اگر ریموت وصل نشد، بعد از … فقط اتصال ریموت (MQTT) ریست شود</label><select id="mws">'+MWL.map(function(v){return '<option value="'+v+'">'+fm(v)+'</option>'}).join('')+'</select>'
    +'<label>اگر باز هم وصل نشد، … بعد خود ماژول باغ راه‌اندازی مجدد شود</label><select id="mwh">'+MWL.map(function(v){return '<option value="'+v+'">'+fm(v)+'</option>'}).join('')+'</select>'
@@ -1254,7 +1325,8 @@ function offBtn(cls,label,t,k,pn,lb){return '<button class="'+cls+'" data-t="'+e
 function offTile(i){
   var ic='';try{ic=iconSvg(i)}catch(e){}
   var col='255,176,70';try{col=colOf(i)}catch(e){}
-  return '<div class="l on offl" style="--c:'+col+'">'+ic+'<div><div class="nm">'+esc(offNm(i))+'</div>'
+  var S=ld('smst',null),k=S&&S.L?S.L.charAt(i):'';   // v49: last known state from the coded answer (1 on, 0 off)
+  return '<div class="l'+(k==='0'?'':' on')+' offl" style="--c:'+col+'">'+ic+'<div><div class="nm">'+esc(offNm(i))+'</div>'+(k==='1'||k==='0'?'<div class="hint" style="margin:0;font-size:10px">'+(k==='1'?'🟢 روشن':'⚪ خاموش')+'</div>':'')
    +'<div class="omb">'+offBtn('mb','روشن','چراغ '+(i+1)+' روشن','1'+(i+1),0,offNm(i)+' روشن')+offBtn('mb off','خاموش','چراغ '+(i+1)+' خاموش','0'+(i+1),0,offNm(i)+' خاموش')+'</div></div></div>';
 }
 function offAgo(t){var d=Math.max(0,Math.floor((Date.now()-t)/1000));if(d<60)return 'همین حالا';if(d<3600)return f(Math.floor(d/60))+' دقیقه پیش';if(d<86400)return f(Math.floor(d/3600))+' ساعت پیش';return f(Math.floor(d/86400))+' روز پیش'}
@@ -1283,19 +1355,111 @@ function offRep(t,save){
   var R=ld('smrep',null);
   e.innerHTML=offParse(t)+(R&&R.at?'<div class="hint">دریافت‌شده: '+offAgo(R.at)+'</div>':'');
 }
+/* ---- v49: status card of the SMS / call page. The module answers "بروزرسانی" (call code 98) with ONE coded line:
+   BG1 L10100000 A2 T235 W80 R0 S0   (L 8 lights 1 on / 0 off / - not a light, A alarm 0 off 1 arming 2 armed 3 entry 4 alarm, T tenths of a degree,
+   W water %, R rain %, S 1 = old tank data, - = unknown). The person copies the answer from the message app and pastes it here. ---- */
+function offStParse(t){
+  t=ed(String(t||''));
+  var m=/BG1\s+L([01\-]{8})\s+A([0-4\-])\s+T(-?\d+|-)\s+W(\d+|-)\s+R(\d+|-)(?:\s+S([01]))?/i.exec(t);
+  if(!m)return null;
+  function n(x){return x==='-'?null:parseInt(x,10)}
+  return {L:m[1],A:m[2]==='-'?null:parseInt(m[2],10),T:n(m[3]),W:n(m[4]),R:n(m[5]),S:m[6]||'0',at:Date.now()};
+}
+function offStCard(){
+  var S=ld('smst',null),old=!S||Date.now()-S.at>3600000,h='<div class="box offst"><div class="row" style="align-items:center;gap:8px"><b style="flex:none">📊 وضعیت باغ</b><span style="flex:1;font-size:11px;color:'+(old?'var(--bad)':'var(--mut)')+'">'+(S?'آخرین جواب: '+offAgo(S.at):'هنوز جوابی ثبت نشده')+'</span></div>';
+  if(S){
+    var AL=['خاموش','در حال مسلح شدن','فعال (مسلح)','ورود مشکوک','هشدار!'];
+    h+=infLine('دزدگیر',S.A===null||S.A===undefined?'نامشخص':AL[S.A]);
+    var ch='';
+    for(var i=0;i<8;i++){
+      if(S.L.charAt(i)==='-'||RES.indexOf(i)>=0)continue;
+      ch+='<span class="chip'+(S.L.charAt(i)==='1'?' on':'')+'">'+esc(offNm(i))+'</span>';
+    }
+    h+='<div class="chips" style="margin:6px 0">'+(ch||'—')+'</div>';
+    var tc=S.T===null||S.T===undefined?null:S.T/10;
+    h+=infLine('آب · دما · باران',(S.W===null?'—':f(S.W)+'٪')+' · '+(tc===null?'—':tkDec(tc)+'°')+' · '+(S.R===null?'—':f(S.R)+'٪')+(S.S==='1'?' (داده‌ی منبع آب قدیمی)':''));
+  }
+  h+='<div class="all" style="margin:8px 0 0">'+offBtn('btn p c3','🔄 به‌روزرسانی','بروزرسانی','98',0,'به‌روزرسانی وضعیت')+'<button class="btn c5" id="offpaste">📋 چسباندن جواب</button></div>'
+   +'<div id="offpbox" hidden><label>جواب را اینجا بچسبانید</label><textarea id="offptx" rows="2" dir="ltr" style="width:100%"></textarea><div class="all" style="margin:6px 0 0"><button class="btn p c1" id="offpok">ثبت</button></div></div>'
+   +'<div class="hint">مرحله‌ها: «به‌روزرسانی» را بزنید و پیامک را بفرستید ← جواب ماژول (یک خط مثل BG1 …) در برنامه‌ی پیام می‌آید ← آن را کپی کنید ← «چسباندن جواب». (نیاز به برنامه‌ی باغ ۸۶)</div></div>';
+  return h;
+}
+function offStUse(t){
+  var r=offStParse(t);
+  if(!r){offMsg('در متن، جواب رمزی «BG1 …» پیدا نشد؛ جواب «به‌روزرسانی» را کپی کنید',true);return false}
+  sv('smst',r);renderOff();offMsg('وضعیت به‌روز شد');return true;
+}
+function offPasteGo(){
+  var bx=$('offpbox');
+  function box(){if(bx){bx.hidden=false;var t=$('offptx');if(t)t.focus()}}
+  try{navigator.clipboard.readText().then(function(t){if(!offStUse(t))box()},function(){box();offMsg('گوشی اجازه‌ی خواندن را نداد؛ جواب را در کادر بچسبانید')})}catch(e){box()}
+}
+/* a free SMS text (numbers): the same rules as offGo() for the SMS mode */
+function offGoText(tx,lb,needPin){
+  var num=ld('smnum','').replace(/[\s\-()]/g,''),pin=ld('smpin','');
+  if(!num){offMsg('اول شماره‌ی سیم‌کارت ماژول را در «تنظیمات این صفحه» وارد کنید',true);offToSettings();return}
+  if(needPin){
+    if(!pin){offMsg('برای این دستور رمز لازم است؛ آن را در «تنظیمات این صفحه» وارد کنید',true);offToSettings();return}
+    if(!confirm('مطمئن هستید؟\n«'+lb+'»'))return;
+    tx+=' '+pin;
+  }
+  sv('smlast',{l:lb,t:Date.now(),m:'s'});offLast();
+  offMsg('برنامه‌ی پیام باز می‌شود؛ فقط «ارسال» را بزنید. متن دستور: «'+(needPin?tx.slice(0,-pin.length)+'●●●●':tx)+'»',false,tx);
+  offOpen(smsLink(num,tx));
+}
+function offNumGo(k){
+  offSave();
+  if(ld('smmode','s')==='c'){offMsg('مدیریت شماره‌ها فقط با پیامک ممکن است؛ بالای صفحه «پیامک» را انتخاب کنید',true);return}
+  var sl=$('offnslot').value,nu=ed($('offnnum').value).replace(/[^\d+]/g,''),tx;
+  if(k==='list')tx='شماره';
+  else if(k==='del')tx='شماره حذف '+sl;
+  else{
+    if(nu.replace(/\D/g,'').length<10){offMsg('شماره‌ی کامل (مثل 09121234567) را بنویسید',true);return}
+    tx=(k==='add'?'شماره اضافه ':'شماره تغییر ')+sl+' '+nu;
+  }
+  offGoText(tx,'شماره‌ها: '+(k==='list'?'فهرست':k==='add'?'اضافه':k==='chg'?'تغییر':'حذف'),k!=='list');
+}
+/* ---- v50: floating glass bar of the SMS / call page: the four sections + quick commands (grows when the handle is tapped) ---- */
+function offNavQuick(m){
+  return '<div class="all" style="margin:0 0 8px">'+offBtn('btn p c1','💡 روشن همه','روشن همه','3',0)+offBtn('btn c2','خاموش همه','خاموش همه','4',0)+'</div>'
+   +'<div class="all" style="margin:0 0 8px">'+offBtn('btn p c1','🛡 دزدگیر روشن','دزدگیر روشن','1',0)+offBtn('btn c2','دزدگیر خاموش','دزدگیر خاموش','0',1)+'</div>'
+   +'<div class="all" style="margin:0">'+offBtn('btn p c3','🔄 به‌روزرسانی','بروزرسانی','98',0,'به‌روزرسانی وضعیت')+offBtn('btn c5','🌡 سنسورها','سنسور','7',0,'استعلام سنسورها')+'</div>'
+   +'<div class="hint" style="margin:8px 0 0;text-align:center">'+(m==='c'?'📞 فرمان با تماس گرفته می‌شود':'📩 فرمان با پیامک آماده می‌شود')+'</div>';
+}
+function offNavOpen(v){
+  var n=$('offnav');if(!n)return;
+  var o=v===undefined?!n.classList.contains('open'):v;
+  n.classList.toggle('open',o);document.body.classList.toggle('offnopen',o);
+}
+function offNavUI(sc,m){
+  var n=$('offnav'),ov=$('offov');
+  if(!ov){ov=document.createElement('div');ov.id='offov';document.body.appendChild(ov);ov.onclick=function(){offNavOpen(false)}}
+  if(!n){
+    n=document.createElement('div');n.id='offnav';n.className='mnp';document.body.appendChild(n);
+    var y0=0,x0=0,t=false;   // swipe up = open, swipe down = close
+    n.addEventListener('touchstart',function(e){var c=e.touches[0];y0=c.clientY;x0=c.clientX;t=true},{passive:true});
+    n.addEventListener('touchend',function(e){if(!t)return;t=false;var c=e.changedTouches[0],dy=c.clientY-y0,dx=c.clientX-x0;if(Math.abs(dy)>30&&Math.abs(dy)>Math.abs(dx)*1.5)offNavOpen(dy<0)},{passive:true});
+  }
+  var tabs=[['L','💡','چراغ‌ها'],['A','🛡','دزدگیر'],['T','🌡','سنسورها'],['S','⚙','تنظیمات']];
+  n.innerHTML='<div class="mng" id="offng" role="button" aria-label="فرمان‌های سریع"></div><div class="mnq"><div class="mnq-in">'+offNavQuick(m)+'</div></div><div class="tabs">'
+   +tabs.map(function(x){return '<button data-sc="'+x[0]+'"'+(sc===x[0]?' class="on"':'')+'><i>'+x[1]+'</i>'+x[2]+'</button>'}).join('')+'</div>';
+  $('offng').onclick=function(){offNavOpen()};
+  [].forEach.call(n.querySelectorAll('[data-sc]'),function(b){b.onclick=function(){offSave();sv('smsec',b.dataset.sc);offNavOpen(false);renderOff();window.scrollTo(0,0)}});
+  [].forEach.call(n.querySelectorAll('[data-t]'),function(b){b.onclick=function(e){e.stopPropagation();offNavOpen(false);offGo(b)}});
+}
 function offLink(){return location.href.split('#')[0]+'#sms'}
 function renderOff(){
   var m=ld('smmode','s'),sc=ld('smsec','L'),p=$('offp'),h,num=ld('smnum','');
   if(['L','A','T','S'].indexOf(sc)<0)sc='L';
   h='<div class="row" style="margin-bottom:12px"><button class="mnb" id="offb" aria-label="بازگشت" style="flex:none">→</button><h2 style="margin:0;font-size:17px">ریموت پیامکی / تماس</h2></div>'
-   +'<div class="hint" id="offlast" style="margin:0 0 10px"></div>'
+   +'<div class="hint" id="offlast" style="margin:0 0 10px"></div>'+offStCard()
    +'<div class="tabs"><button data-md="s"'+(m==='s'?' class="on"':'')+'>📩 پیامک</button><button data-md="c"'+(m==='c'?' class="on"':'')+'>📞 تماس</button></div>'
    +'<div class="hint" style="margin:-4px 0 12px">'+(m==='s'
      ?'با لمس هر دکمه، برنامه‌ی پیام گوشی با شماره‌ی ماژول و متن دستور باز می‌شود؛ فقط «ارسال» را بزنید. جواب ماژول در برنامه‌ی پیام گوشی می‌آید.'
      :'با لمس هر دکمه، تماس گرفته می‌شود. ماژول بعد از ۳ بوق جواب می‌دهد و رمز و کد خودکار زده می‌شود. یک بوق کوتاه = انجام شد، بوق بم = رد شد.')
    +' گوشی شما باید یکی از ۳ شماره‌ی مجاز ماژول باشد.</div>'
    // same sections as the normal remote: lights only lights, alarm only alarm, sensors = the weather read online, settings
-   +'<div class="tabs sec">'+[['L','💡 چراغ‌ها'],['A','🛡 دزدگیر'],['T','🌡 سنسورها'],['S','⚙ تنظیمات']].map(function(x){return '<button data-sc="'+x[0]+'"'+(sc===x[0]?' class="on"':'')+'>'+x[1]+'</button>'}).join('')+'</div>';
+   ;
   if(sc==='L'){
     h+='<div class="all">'+offBtn('btn p c1','روشن همه','روشن همه','3',0)+offBtn('btn c2','خاموش همه','خاموش همه','4',0)+'</div><div class="grid" style="margin-bottom:14px">';
     for(var i=0;i<8;i++){if(RES.indexOf(i)>=0)continue;h+=offTile(i)}
@@ -1312,7 +1476,19 @@ function renderOff(){
   if(sc==='S'){
     h+='<div class="box"><h2>🔄 راه‌اندازی مجدد</h2><div class="all" style="margin:0">'
      +offBtn('btn c4','ریست ماژول باغ','ریست','9',1)+offBtn('btn c4','ریست اتصال ریموت','ریست ریموت','8',1)+'</div></div>'
-     +'<div class="box"><h2>📵 ارسال پیامک</h2><div class="all" style="margin:0">'+offBtn('btn c2','ارسال پیامک خاموش','پیامک خاموش','90',1)+offBtn('btn p c1','ارسال پیامک روشن','پیامک روشن','91',0)+'</div><div class="hint">خاموش = ماژول هیچ پیامکی نمی‌فرستد (فقط جواب همین دستور). برنامه‌ی ماژول ۸۵ لازم است.</div></div>'
+     +'<div class="box"><h2>📵 ارسال پیامک</h2><div class="all" style="margin:0">'+offBtn('btn c2','ارسال پیامک خاموش','پیامک خاموش','90',1)+offBtn('btn p c1','ارسال پیامک روشن','پیامک روشن','91',0)+'</div><div class="hint">خاموش = پیامک‌های خودکار نمی‌آید؛ جواب دستورهای خودتان می‌آید. برنامه‌ی باغ ۸۶ لازم است.</div></div>'
+     +'<div class="box"><h2>🔧 سرویس‌های ماژول باغ</h2>'
+      +'<label>آپلود بی‌سیم (OTA)</label><div class="all" style="margin:0 0 8px">'+offBtn('btn c2','OTA خاموش','اوتا خاموش','92',1)+offBtn('btn p c1','OTA روشن','اوتا روشن','93',1)+'</div>'
+      +'<label>سرویس بله</label><div class="all" style="margin:0 0 8px">'+offBtn('btn c2','بله خاموش','بله خاموش','94',1)+offBtn('btn p c1','بله روشن','بله روشن','95',1)+'</div>'
+      +'<label>ریموت اینترنتی (MQTT)</label><div class="all" style="margin:0 0 8px">'+offBtn('btn c2','ریموت خاموش','ریموت خاموش','96',1)+offBtn('btn p c1','ریموت روشن','ریموت روشن','97',1)+'</div>'
+      +'<div class="hint">همه‌ی این‌ها رمز لازم دارند و بعد از ریست هم می‌مانند. با خاموش کردن «ریموت»، این صفحه‌ی اینترنتی کار نمی‌کند ولی با پیامک یا تماس دوباره روشنش می‌کنید. با خاموش کردن OTA، آپلود بی‌سیم ممکن نیست (با کابل USB می‌شود). نیاز به برنامه‌ی باغ ۸۶.</div></div>'
+     +'<div class="box"><h2>👥 شماره‌های مجاز</h2>'
+      +(m==='c'?'<div class="hint" style="color:var(--bad)">این بخش فقط با پیامک کار می‌کند؛ بالای صفحه «پیامک» را انتخاب کنید.</div>':'')
+      +'<label>جایگاه</label><select id="offnslot"><option value="2">شماره‌ی ۲</option><option value="3">شماره‌ی ۳</option></select>'
+      +'<label>شماره (برای اضافه و تغییر)</label><input id="offnnum" inputmode="tel" dir="ltr" placeholder="09121234567" autocomplete="off">'
+      +'<div class="all" style="margin:8px 0 0"><button class="btn p c1" data-nm="add">اضافه</button><button class="btn c3" data-nm="chg">تغییر</button><button class="btn c2" data-nm="del">حذف</button></div>'
+      +'<div class="all" style="margin:8px 0 0"><button class="btn c5" data-nm="list">نمایش فهرست (چهار رقم آخر)</button></div>'
+      +'<div class="hint">فقط پیامکی که از شماره‌ی اصلی (۱) فرستاده شود پذیرفته می‌شود و رمز لازم است. شماره‌ی ۱ فقط از پنل باغ عوض می‌شود. شماره‌ی تازه همه‌ی نوع پیامک را می‌گیرد؛ جزئیات در پنل. نیاز به برنامه‌ی باغ ۸۶.</div></div>'
      +'<div class="box"><h2>⚙ تنظیمات این صفحه</h2>'
      +'<label>شماره‌ی سیم‌کارت ماژول پیامک</label><input id="smfn" inputmode="tel" dir="ltr" autocomplete="off" value="'+esc(num)+'">'
      +'<label>رمز دستور (فقط روی همین گوشی)</label><input id="smfp" type="password" inputmode="numeric" autocomplete="off" value="'+esc(ld('smpin',''))+'">'
@@ -1323,12 +1499,16 @@ function renderOff(){
      +'<div class="hint">ذخیره برای حالت بدون اینترنت: <b>'+((function(){try{return !!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){return false}})()?'فعال':'غیرفعال')+'</b> (فقط وقتی ریموت از آدرس https باز شود و فایل sw.js کنار آن باشد؛ اگر فایل را روی خود گوشی ذخیره کرده‌اید، لازم نیست).</div></div>';
   }
   p.innerHTML=h;
+  offNavUI(sc,m);   // v50: floating glass bar at the bottom
   [].forEach.call(p.querySelectorAll('.offtk'),function(e){e.innerHTML=offTk()});   // v47
   $('offb').onclick=hideOff;
   offLast();
   [].forEach.call(p.querySelectorAll('[data-md]'),function(b){b.onclick=function(){offSave();sv('smmode',b.dataset.md);renderOff()}});
   [].forEach.call(p.querySelectorAll('[data-sc]'),function(b){b.onclick=function(){offSave();sv('smsec',b.dataset.sc);renderOff();window.scrollTo(0,0)}});
   [].forEach.call(p.querySelectorAll('[data-t]'),function(b){b.onclick=function(e){e.stopPropagation();offGo(b)}});
+  if($('offpaste'))$('offpaste').onclick=function(e){e.stopPropagation();offPasteGo()};   // v49
+  if($('offpok'))$('offpok').onclick=function(e){e.stopPropagation();offStUse($('offptx').value)};
+  [].forEach.call(p.querySelectorAll('[data-nm]'),function(b){b.onclick=function(e){e.stopPropagation();offNumGo(b.dataset.nm)}});
   if(sc==='T'){pwRender();pwFetch(false)}
   if(sc==='S'){
     $('offcopy').onclick=function(){
@@ -1360,7 +1540,7 @@ function offGo(b){
   }
 }
 function showOff(){$('offq').hidden=true;document.body.classList.add('offm');renderOff();window.scrollTo(0,0)}
-function hideOff(){offSave();document.body.classList.remove('offm');if(location.hash==='#sms'){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}}
+function hideOff(){offSave();try{offNavOpen(false)}catch(e){}document.body.classList.remove('offm');if(location.hash==='#sms'){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}}
 $('offgo').onclick=showOff;
 $('offy').onclick=showOff;
 $('offn').onclick=function(){$('offq').hidden=true};
@@ -1971,8 +2151,8 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
    2) While the page is open (and every 30 minutes / when the app comes back to the screen) it reads its own file again from the server; when the
       server has a higher APPV, an orange bar says "new version ready" with the button "به‌روزرسانی" (reloads the page). Needs https / http (not a saved file).
    The last version seen is kept on the phone (localStorage appver). The first ever opening shows nothing. */
-var APPV=47;
-var APPN=['تنظیمات ← «ارسال پیامک»: با یک دکمه ارسال همه‌ی پیامک‌های ماژول پیامک خاموش/روشن می‌شود. با پیامک «پیامک خاموش» + رمز / «پیامک روشن» یا با تماس (رمز + 90# و رمز + 91#) هم قابل تغییر است (نیاز به برنامه‌ی ماژول نسخه‌ی ۸۵).','صفحه‌ی ریموت پیامکی، بخش سنسورها: بالای صفحه آب منبع، دما و باران (از سنسور باغ) نشان داده می‌شود و با لمس هر کدام، پیامک یا تماس استعلام آماده می‌شود (کد تماس 7# با برنامه‌ی ماژول ۸۳).','وقتی ماژول باغ به اینترنت وصل نباشد، بالای صفحه نوار «وارد صفحه‌ی پیامک یا تماس شوید» با دکمه‌ی ورود نشان داده می‌شود.','آیکن دکمه‌ی گرد آب‌وهوا (پایین صفحه) حالا وضعیت واقعی هوا را نشان می‌دهد: آفتابی، شب، نیمه‌ابری، ابری، مه، نم‌نم، باران، رعدوبرق، برف.','تنظیمات ← «خودترمیمی ریموت»: وقتی ریموت آفلاین بماند، ماژول بعد از ۱ دقیقه فقط اتصال ریموت (MQTT) را ریست می‌کند و اگر باز هم وصل نشد، خودش راه‌اندازی مجدد می‌شود. روشن/خاموش و زمان‌ها قابل تنظیم است (نیاز به برنامه‌ی ماژول نسخه‌ی ۸۲).','جلوه‌های آب‌وهوا کم‌رنگ‌تر شدند تا برنامه کاملاً خوانا بماند؛ ترک‌های یخ‌زده فقط از دمای سنسور مخزن فعال می‌شوند.','جلوه‌های آب‌وهوا مثل برنامه‌های هواشناسی: باران، رعد و برق، برف، مه، ابر و شب ستاره‌دار بر اساس هوای آنلاین و سنسور باران. دکمه‌ی ابر را کمی نگه دارید تا هر حالت را نمایشی ببینید.','آدرس و پورت سرور داخل خود فایل ثابت شد؛ در صفحه‌ی اتصال فقط نام، نام کاربری و رمز لازم است.','کارت «سلامت ماژول‌ها و افت آب»: وضعیت و وای‌فای ماژول باغ، منبع آب و پیامک، و هشدار افت پیوسته‌ی سطح آب.','اعلان روی گوشی برای هشدار سرقت و افت آب (از همان کارت روشن می‌شود).'];
+var APPV=50;
+var APPN=['منوی پایین هر دو ریموت (اصلی و پیامکی) شیشه‌ای و شناور شد؛ روی خط کوچک بالای آن بزنید یا آن را با انگشت بالا بکشید تا بزرگ شود و فرمان‌های سریع (چراغ‌ها، دزدگیر) را اجرا کنید.','صفحه‌ی ریموت پیامکی: کارت «وضعیت باغ» با دکمه‌ی «به‌روزرسانی» و «چسباندن جواب»؛ چراغ‌ها، دزدگیر، آب، دما و باران از یک جواب کوتاه رمزی نشان داده می‌شود (نیاز به برنامه‌ی باغ ۸۶).','تنظیمات ریموت پیامکی: سرویس‌ها (OTA، بله، ریموت MQTT) و شماره‌های مجاز با پیامک یا تماس (نیاز به برنامه‌ی باغ ۸۶).','وقتی «ارسال پیامک» خاموش است، جواب دستورهای خودتان همچنان می‌آید و فقط پیامک‌های خودکار قطع می‌شوند (برنامه‌ی باغ ۸۶).','تنظیمات ← «ارسال پیامک»: با یک دکمه ارسال همه‌ی پیامک‌های ماژول پیامک خاموش/روشن می‌شود. با پیامک «پیامک خاموش» + رمز / «پیامک روشن» یا با تماس (رمز + 90# و رمز + 91#) هم قابل تغییر است (نیاز به برنامه‌ی ماژول نسخه‌ی ۸۵).','صفحه‌ی ریموت پیامکی، بخش سنسورها: بالای صفحه آب منبع، دما و باران (از سنسور باغ) نشان داده می‌شود و با لمس هر کدام، پیامک یا تماس استعلام آماده می‌شود (کد تماس 7# با برنامه‌ی ماژول ۸۳).','وقتی ماژول باغ به اینترنت وصل نباشد، بالای صفحه نوار «وارد صفحه‌ی پیامک یا تماس شوید» با دکمه‌ی ورود نشان داده می‌شود.','آیکن دکمه‌ی گرد آب‌وهوا (پایین صفحه) حالا وضعیت واقعی هوا را نشان می‌دهد: آفتابی، شب، نیمه‌ابری، ابری، مه، نم‌نم، باران، رعدوبرق، برف.','تنظیمات ← «خودترمیمی ریموت»: وقتی ریموت آفلاین بماند، ماژول بعد از ۱ دقیقه فقط اتصال ریموت (MQTT) را ریست می‌کند و اگر باز هم وصل نشد، خودش راه‌اندازی مجدد می‌شود. روشن/خاموش و زمان‌ها قابل تنظیم است (نیاز به برنامه‌ی ماژول نسخه‌ی ۸۲).','جلوه‌های آب‌وهوا کم‌رنگ‌تر شدند تا برنامه کاملاً خوانا بماند؛ ترک‌های یخ‌زده فقط از دمای سنسور مخزن فعال می‌شوند.','جلوه‌های آب‌وهوا مثل برنامه‌های هواشناسی: باران، رعد و برق، برف، مه، ابر و شب ستاره‌دار بر اساس هوای آنلاین و سنسور باران. دکمه‌ی ابر را کمی نگه دارید تا هر حالت را نمایشی ببینید.','آدرس و پورت سرور داخل خود فایل ثابت شد؛ در صفحه‌ی اتصال فقط نام، نام کاربری و رمز لازم است.','کارت «سلامت ماژول‌ها و افت آب»: وضعیت و وای‌فای ماژول باغ، منبع آب و پیامک، و هشدار افت پیوسته‌ی سطح آب.','اعلان روی گوشی برای هشدار سرقت و افت آب (از همان کارت روشن می‌شود).'];
 var updSeen=0;
 function updBar(h,cls){var e=$('updbar');if(!e){e=document.createElement('div');e.id='updbar';document.body.appendChild(e)}e.className=cls||'';e.innerHTML=h;e.hidden=false;return e}
 function updDone(){
