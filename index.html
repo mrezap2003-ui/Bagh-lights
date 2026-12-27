@@ -13,6 +13,19 @@
   Settings / travel mode screens of the internet remote have no button any more: add #S or #V to the address of the page to open them.
 
 
+  v53 - NEW LOOK built on v52 (style only; the bottom bar, the header and every function of v52 are NOT changed; sw.js: CACHE bagh-remote-v53).
+   Everything new is in ONE extra <style> block at the end of the style section and every rule starts with  html.nl . The switch "قدیم | جدید" (header, saved in
+   localStorage 'bagh_look', default new) removes the class nl, so the old look of v52 comes back unchanged.
+   (1) Background: dark navy -> grey (body::before) with a variant for wx-fog, wx-rain / wx-storm, wx-snow / wx-freeze, wx-night; the weather layers themselves are untouched.
+   (2) Frame around the lights (#grid). Raised glass buttons (.btn, .l, .tt): ONE colour per button (--h for .btn, --c for the light cards) that starts at the LEFT and fades
+       out towards the RIGHT; very faint and short: html.nl --fa .2 (strength), --fl 19px (length, about 5 mm), ON = 1.7 x stronger. No highlight line on the top edge.
+       Light cards: icon in the middle with its own colour (glow when ON).
+   (3) Circular gauges: gaugify() (look script at the end of the page) reads every .gt > i (width + colour of the gradient), draws a half-circle ring with the same value,
+       hides the bar (html.nl .gt[data-g]) and the old number (data-gh); a MutationObserver repeats it after every redraw. The generators of the page are not changed.
+   (4) SMS / call page: offGo() first runs offAsk(): in the new look a bottom sheet (#offsh) asks "SMS or call?" with "remember my choice" (localStorage smrem). The old offGo()
+       is now offGo0() and runs unchanged afterwards. The two small round buttons (data-md) beside the title lock the mode (set smrem) or, when tapped again, unlock it.
+   Not done yet (approved): ON/OFF two-part buttons, line icons instead of emoji, "sending" state of a key.
+
   v52 - HALF-CIRCLE BAR, SMALL STATUS BUTTON, SMALL MODE BUTTONS, TRAVEL MODE BY COMMAND, NEW KIND OF UPDATE NOTICE (garden firmware 87 for the travel command):
    (1) Bottom bar (both remotes): half-circle ends (a pill), narrower (max 380 px) and lower; it is a rounded card while it is opened.
    (2) The two buttons of the header (travel mode, gear) are removed; the two sections have no button on the internet remote any more (hidden way: add #S or #V to the address).
@@ -223,10 +236,10 @@
   v28 and older: see the comments inside the script.
 -->
 <html lang="fa" dir="rtl">
-<head>
+<head><script>try{if(localStorage.getItem("bagh_look")!=="old")document.documentElement.classList.add("nl")}catch(e){document.documentElement.classList.add("nl")}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b1210">
+<meta name="theme-color" content="#0b2d66">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -235,7 +248,7 @@
 <meta name="apple-mobile-web-app-title" content="باغ">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta http-equiv="Cache-Control" content="no-store">
-<title>چراغ‌های باغ - از راه دور (دزدگیر + سنسورها + پیامک v23) · v52</title>
+<title>چراغ‌های باغ - از راه دور (دزدگیر + سنسورها + پیامک v23) · v53</title>
 <style>
 :root{--bg:#0a1311;--tx:#f2f7f3;--mut:#b2c4b9;--ok:#57d38c;--bad:#ff6b6b;--glass:rgba(18,32,27,.50);--gb:rgba(255,255,255,.17)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -490,11 +503,71 @@ body.offm #cfg,body.offm #main,body.offm #mnp,body.offm #lcl,body.offm #alc,body
 @media(max-width:400px){.st span{padding:4px 6px}.st{gap:3px}#sgb{gap:5px;padding:3px 5px}header{gap:6px;flex-wrap:wrap}}
 .sgm.l1 i:nth-child(-n+1){background:var(--bad)}.sgm.l2 i:nth-child(-n+2){background:#ffb347}.sgm.l3 i:nth-child(-n+3),.sgm.l4 i:nth-child(-n+4){background:var(--ok)}
 .sgm.x .sgv i{background:rgba(255,255,255,.12)}.sgm.x em{opacity:.5;text-decoration:line-through}
+/* v48 new look - every rule starts with html.nl */
+html.nl:not(.th-ok):not(.th-bad){--bg:#010d2b;--tx:#f4f8ff;--mut:#c0d0ea;--glass:rgba(0,8,34,.46);--gb:rgba(255,255,255,.2)}
+html.nl body::before{background:radial-gradient(ellipse at 90% 4%,rgba(60,190,215,.24),transparent 46%),linear-gradient(180deg,#010d2b 0%,#0b2d66 36%,#5b6e88 72%,#8b939f 100%)}
+html.nl.wx-fog body::before{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.22) 65%,rgba(255,255,255,.28)),linear-gradient(180deg,#0a1a38 0%,#3a4d6e 45%,#8d97a6 100%)}
+html.nl.wx-rain body::before,html.nl.wx-storm body::before{background:linear-gradient(180deg,#010a22 0%,#14274a 42%,#5b6472 100%)}
+html.nl.wx-snow body::before,html.nl.wx-freeze body::before{background:linear-gradient(180deg,#0a1c3e 0%,#3a5280 45%,#9aa4b2 100%)}
+html.nl.wx-night body::before{background:linear-gradient(180deg,#000614 0%,#07173a 50%,#3a4150 100%)}
+html.nl input,html.nl select,html.nl textarea{background:rgba(0,8,34,.5)}
+html.nl .btn,html.nl .l{position:relative;isolation:isolate;overflow:hidden;border:1px solid rgba(255,255,255,.28);text-shadow:0 1px 2px rgba(0,10,50,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 10px 18px -8px rgba(0,5,30,.7),0 2px 4px rgba(0,5,30,.3),inset 0 -5px 9px rgba(0,10,50,.25),inset 0 0 14px rgba(255,255,255,.08)}
+html.nl .btn::before,html.nl .l::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;background:linear-gradient(135deg,rgba(255,255,255,.26) 0%,rgba(255,255,255,.05) 38%,transparent 55%)}
+html.nl .btn{background:linear-gradient(90deg,rgba(var(--h),.26) 0%,rgba(var(--h),0) 42%),linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.035))}
+html.nl .btn.p,html.nl .btn.vt.on{background:linear-gradient(90deg,rgba(var(--h),.52) 0%,rgba(var(--h),0) 48%),linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.05));border-color:rgba(255,255,255,.48)}
+html.nl .btn.vt.on{--h:255,176,70}
+html.nl .btn.vt{--h:170,110,255;background:linear-gradient(90deg,rgba(var(--h),.26) 0%,rgba(var(--h),0) 42%),linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.035))}
+html.nl .btn:active,html.nl .l:active{transform:translateY(1px) scale(.98)}
+html.nl #grid{background:linear-gradient(180deg,rgba(0,6,30,.45),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:10px}
+html.nl .l{padding:9px 6px;min-height:92px;align-items:center;justify-content:center;text-align:center;gap:4px;border-radius:16px;background:linear-gradient(90deg,rgba(var(--c,255,176,70),.26) 0%,rgba(var(--c,255,176,70),0) 42%),linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.035))}
+html.nl .l>div{width:100%;min-width:0}
+html.nl .l svg{width:30px;height:30px;stroke:rgb(var(--c,255,176,70));opacity:.65;filter:drop-shadow(0 1px 2px rgba(0,10,50,.6))}
+html.nl .l.on{background:linear-gradient(90deg,rgba(var(--c,255,176,70),.52) 0%,rgba(var(--c,255,176,70),0) 48%),linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.05));border-color:rgba(255,255,255,.48);box-shadow:0 10px 18px -8px rgba(0,5,30,.7),0 0 12px -6px rgb(var(--c,255,176,70)),inset 0 -5px 9px rgba(0,10,50,.22),inset 0 0 14px rgba(255,255,255,.12)}
+html.nl .l.on svg{stroke:#fff;opacity:1}
+html.nl .nm{margin-top:0;font-weight:700}
+.lk{display:flex;border:1px solid var(--gb);border-radius:10px;overflow:hidden;margin-top:6px}
+.lk button{flex:1;border:0;background:rgba(255,255,255,.08);color:var(--mut);font-size:11px;padding:3px 8px;font-family:inherit;cursor:pointer}
+.lk button.on{background:rgba(255,255,255,.3);color:#fff}
+
+/* v48 stage 1b: one colour per button, left -> right; slim pill bar; side menu */
+html.nl{--fa:.2;--fl:19px}
+html.nl .btn{background:linear-gradient(90deg,rgba(var(--h),var(--fa)) 0%,rgba(var(--h),0) var(--fl)),linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.035))}
+html.nl .btn.p,html.nl .btn.vt.on{background:linear-gradient(90deg,rgba(var(--h),calc(var(--fa) * 1.7)) 0%,rgba(var(--h),0) var(--fl)),linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.05))}
+html.nl .btn.vt{background:linear-gradient(90deg,rgba(var(--h),var(--fa)) 0%,rgba(var(--h),0) var(--fl)),linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.035))}
+html.nl .l{background:linear-gradient(90deg,rgba(var(--c,255,176,70),var(--fa)) 0%,rgba(var(--c,255,176,70),0) var(--fl)),linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.035))}
+html.nl .l.on{background:linear-gradient(90deg,rgba(var(--c,255,176,70),calc(var(--fa) * 1.7)) 0%,rgba(var(--c,255,176,70),0) var(--fl)),linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.05))}
+html.nl .l svg{opacity:.9}
+html.nl .l.on svg{stroke:rgb(var(--c,255,176,70));opacity:1;filter:drop-shadow(0 0 6px rgba(var(--c,255,176,70),.9)) drop-shadow(0 1px 2px rgba(0,10,50,.6))}
+/* v48 stage 2: circular gauges (made from the bars .gt by gaugify(); the old look keeps the bars) */
+.gw{display:none}
+html.nl .gt[data-g],html.nl [data-gh]{display:none}
+html.nl .gw{display:block;position:relative;width:min(120px,100%);margin:2px auto 0}
+html.nl .gw svg{display:block;width:100%;height:auto}
+html.nl .gw .gtk{fill:none;stroke:rgba(255,255,255,.2);stroke-width:7;stroke-linecap:round}
+html.nl .gw .gpr{fill:none;stroke-width:7;stroke-linecap:round;transition:stroke-dasharray .5s}
+html.nl .gw b{position:absolute;left:0;right:0;bottom:1px;text-align:center;font-size:16px;line-height:1;display:block;margin:0}
+html.nl .tt{background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.035));border:1px solid rgba(255,255,255,.26);box-shadow:0 8px 16px -8px rgba(0,5,30,.7),inset 0 -4px 8px rgba(0,10,50,.2)}
+/* v48 stage 3: SMS / call question sheet; the mode tabs of the SMS page are not needed in the new look */
+#offsh{display:none}
+html.nl #offsh{display:block}
+#offsh .osv{position:fixed;inset:0;z-index:70;background:rgba(0,5,25,.55);opacity:0;pointer-events:none;transition:opacity .25s}
+#offsh .osb{position:fixed;left:0;right:0;bottom:0;z-index:71;max-width:560px;margin:0 auto;transform:translateY(105%);transition:transform .28s;padding:16px 14px calc(18px + env(safe-area-inset-bottom,0px));border-radius:22px 22px 0 0;background:linear-gradient(180deg,rgba(6,24,64,.97),rgba(30,42,66,.97));border-top:1px solid rgba(255,255,255,.2)}
+#offsh.open .osv{opacity:1;pointer-events:auto}
+#offsh.open .osb{transform:none}
+#offsh .osg{width:40px;height:4px;border-radius:2px;background:rgba(255,255,255,.3);margin:-6px auto 10px}
+#offsh h3{margin:0 2px 4px;font-size:16px;font-weight:500}
+#offsh p{margin:0 2px 12px;font-size:12px;color:var(--mut)}
+#offsh .och{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+#offsh .och .btn{height:54px}
+#offsh .orm{display:flex;align-items:center;gap:8px;font-size:12.5px;margin:0 2px 10px}
+#offsh .orm input{width:18px;height:18px;margin:0}
+#offsh .ocn{display:block;width:100%;text-align:center;font-size:13px;color:var(--mut);background:none;border:0;font-family:inherit;padding:6px;cursor:pointer}
+
 </style>
 </head>
 <body>
 <div id="wxbg" aria-hidden="true"></div><div id="wxfrost" aria-hidden="true"></div><div id="wxcl" aria-hidden="true"></div><div id="wxst" aria-hidden="true"></div><canvas id="wxfx" aria-hidden="true"></canvas><div id="wxfl" aria-hidden="true"></div><button id="wxb" aria-label="جلوه‌های هوا" hidden>🌦</button><div id="wxs"></div>
-<header><div class="hl"><button class="mnb" id="mnb" aria-label="تنظیمات اتصال" hidden>🔗</button><h1>باغ <small style="font-size:10px;color:var(--ok);font-weight:700;white-space:nowrap">v۵۲<span id="fwv"></span></small></h1></div><div class="hr"><div class="st"><span id="sc"><i></i><b>قطع</b></span><span id="sd"><i></i><b>ماژول؟</b></span><span id="sa" hidden><i></i><b></b></span></div><div id="sgb" hidden></div></div></header>
+<header><div class="hl"><button class="mnb" id="mnb" aria-label="تنظیمات اتصال" hidden>🔗</button><h1>باغ <small style="font-size:10px;color:var(--ok);font-weight:700;white-space:nowrap">v۵۳<span id="fwv"></span></small></h1></div><div class="hr"><div class="st"><span id="sc"><i></i><b>قطع</b></span><span id="sd"><i></i><b>ماژول؟</b></span><span id="sa" hidden><i></i><b></b></span></div><div id="sgb" hidden></div><div class="lk" id="lk"><button data-l="old">قدیم</button><button data-l="new">جدید</button></div></div></header>
 <div id="mnov"></div>
 <div class="mnp box" id="mnp" hidden><div class="mng" id="mng" role="button" aria-label="فرمان‌های سریع"></div><div class="mnq" id="mnq"><div class="mnq-in" id="mnqi"></div></div><div class="tabs" id="tabs"><button data-t="H"><i>🏠</i>خانه</button><button data-t="L" class="on"><i>💡</i>چراغ‌ها</button><button data-t="V" style="display:none"><i>🧳</i>حالت سفر</button><button data-t="R" style="display:none"><i>📊</i>گزارش</button><button data-t="A"><i>🛡</i>دزدگیر</button><button data-t="T"><i>🌡</i>سنسورها</button><button data-t="M"><i>💬</i>پیامک</button><button data-t="S" style="display:none"><i>⚙</i>تنظیمات</button></div></div>
 <div class="box" id="lcl" style="padding:12px"><a class="btn c5" href="http://192.168.4.1" rel="noopener" style="width:100%;height:48px">ورود محلی: باز کردن مستقیم پنل ماژول (192.168.4.1)</a><div class="hint" style="margin:8px 0 0;text-align:center">گوشی باید به وای‌فای «bagh» ماژول وصل باشد. بدون اینترنت هم کار می‌کند.</div><a class="btn c2" href="http://192.168.5.1" rel="noopener" style="width:100%;height:48px;margin-top:12px">ورود محلی: باز کردن مستقیم ماژول منبع آب (192.168.5.1)</a><div class="hint" style="margin:8px 0 0;text-align:center">گوشی باید به وای‌فای «bagh-tank» ماژول منبع آب وصل باشد. اگر به وای‌فای bagh وصل است، آدرس ماژول را در تب سنسورها ببینید.</div></div>
@@ -1541,7 +1614,7 @@ function renderOff(){
   [].forEach.call(p.querySelectorAll('.offtk'),function(e){e.innerHTML=offTk()});   // v47
   $('offb').onclick=hideOff;
   offLast();
-  [].forEach.call(p.querySelectorAll('[data-md]'),function(b){b.onclick=function(){offSave();sv('smmode',b.dataset.md);renderOff()}});
+  [].forEach.call(p.querySelectorAll('[data-md]'),function(b){b.onclick=function(){offSave();sv('smmode',b.dataset.md);sv('smrem',ld('smrem','')===b.dataset.md?'':b.dataset.md);renderOff()}});
   [].forEach.call(p.querySelectorAll('[data-sc]'),function(b){b.onclick=function(){offSave();sv('smsec',b.dataset.sc);renderOff();window.scrollTo(0,0)}});
   [].forEach.call(p.querySelectorAll('[data-t]'),function(b){b.onclick=function(e){e.stopPropagation();offGo(b)}});
   if($('offstb'))$('offstb').onclick=function(e){e.stopPropagation();offStOpen=!offStOpen;renderOff()};   // v52
@@ -1558,7 +1631,33 @@ function renderOff(){
   }
 }
 function offToSettings(){sv('smsec','S');renderOff();window.scrollTo(0,0)}
-function offGo(b){
+/* v48 stage 3: in the new look every action asks "SMS or call?" in a bottom sheet (offAsk / offSheet); the old look and the "remember" choice (smrem) skip it */
+var offPend=null;
+function offAsk(b){
+ if(!document.documentElement.classList.contains('nl'))return false;
+ if(offPend===b){offPend=null;return false}
+ var rem=ld('smrem','');
+ if(rem){sv('smmode',rem);return false}
+ offPend=b;offSheet(b.dataset.l||b.textContent);return true;
+}
+function offSheet(t){
+ var e=$('offsh');
+ if(!e){
+  e=document.createElement('div');e.id='offsh';
+  e.innerHTML='<div class="osv"></div><div class="osb"><div class="osg"></div><h3 id="osh"></h3><p>این دستور چطور فرستاده شود؟</p><div class="och"><button class="btn" style="--h:80,210,200" data-m="s">💬 ارسال پیامک</button><button class="btn" style="--h:90,215,140" data-m="c">📞 تماس</button></div><label class="orm"><input type="checkbox" id="osk"> این انتخاب را یادت بماند</label><button class="ocn">انصراف</button></div>';
+  document.body.appendChild(e);
+  e.querySelector('.osv').onclick=e.querySelector('.ocn').onclick=function(){offPend=null;e.classList.remove('open')};
+  [].forEach.call(e.querySelectorAll('[data-m]'),function(x){x.onclick=function(){
+   var b=offPend,m=x.dataset.m,keep=$('osk').checked;e.classList.remove('open');if(!b)return;
+   if(keep)sv('smrem',m);
+   var old=ld('smmode','s');sv('smmode',m);offGo(b);offPend=null;if(!keep)sv('smmode',old);
+  }});
+ }
+ $('osk').checked=false;$('osh').textContent=t;e.classList.add('open');
+}
+document.addEventListener('click',function(e){var a=e.target.closest('[data-forget]');if(a){e.preventDefault();sv('smrem','');renderOff()}});
+function offGo(b){if(offAsk(b))return;offGo0(b)}
+function offGo0(b){
   offSave();
   var num=ld('smnum','').replace(/[\s\-()]/g,''),pin=ld('smpin',''),m=ld('smmode','s'),lb=b.dataset.l||b.textContent;
   if(!num){offMsg('اول شماره‌ی سیم‌کارت ماژول را در «تنظیمات این صفحه» (پایین صفحه) وارد کنید',true);offToSettings();return}
@@ -2191,8 +2290,9 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
    2) While the page is open (and every 30 minutes / when the app comes back to the screen) it reads its own file again from the server; when the
       server has a higher APPV, an orange bar says "new version ready" with the button "به‌روزرسانی" (reloads the page). Needs https / http (not a saved file).
    The last version seen is kept on the phone (localStorage appver). The first ever opening shows nothing. */
-var APPV=52;
+var APPV=53;
 var APPN={   // notes by version number: ONLY what is new in that version (see "HOW TO MAKE THE NEXT VERSION" at the top of this file)
+  53:['ظاهر جدید ریموت: پس‌زمینه‌ی سرمه‌ای که به خاکستری می‌رسد و با آب‌وهوا عوض می‌شود، کادر دور چراغ‌ها، دکمه‌های شیشه‌ای با رنگ لطیف سمت چپ، و نوارهای آب‌وهوا و سنسورها به شکل گیج دایره‌ای.','بالای صفحه کلید «قدیم | جدید» است و ظاهر قدیم همان قبلی است.','ریموت پیامکی: با زدن هر دکمه می‌پرسد پیامک یا تماس (با «یادت بماند»). دو دکمه‌ی کوچک کنار عنوان همچنان روش ثابت را قفل یا آزاد می‌کنند.'],
   52:['منوی پایین هلالی‌تر و کوچک‌تر شد. «حالت سفر» و چرخ‌دنده از بالا و پایین صفحه‌ی ریموت اینترنتی برداشته شد.','ریموت پیامکی: دکمه‌های کوچک 📩 و 📞 کنار عنوان، دکمه‌ی کوچک «وضعیت باغ» که با لمس باز می‌شود، و حالت سفر با یک فرمان (نیاز به برنامه‌ی باغ ۸۷).']
 };
 var updSeen=0;
@@ -2231,5 +2331,6 @@ try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigat
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&want&&!connected){gap=2000;open()}});
 })();
 </script>
+<script>(function(){var h=document.documentElement,b=document.getElementById('lk');function gaugify(){if(!h.classList.contains('nl'))return;[].forEach.call(document.querySelectorAll('.gt:not([data-g])'),function(g){var i=g.firstElementChild;if(!i||!i.style.width)return;var p=Math.max(0,Math.min(100,parseFloat(i.style.width)||0)),m=(i.style.backgroundImage||'').match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/),col=m?'rgb('+m[1]+','+m[2]+','+m[3]+')':'#7fe3d6',t=g.closest('.tt'),b=t&&t.querySelector('b'),w=document.createElement('div');w.className='gw';w.innerHTML='<svg viewBox="0 0 100 58" aria-hidden="true"><path class="gtk" pathLength="100" d="M10 52A40 40 0 0 1 90 52"/><path class="gpr" pathLength="100" d="M10 52A40 40 0 0 1 90 52" style="stroke:'+col+';stroke-dasharray:'+p+' 100"/></svg>';var n;if(b){n=b.cloneNode(true);b.setAttribute('data-gh','1')}else{n=document.createElement('b');n.textContent=Math.round(p)+'%'}w.appendChild(n);g.parentNode.insertBefore(w,g);g.setAttribute('data-g','1')})}var gq=0;new MutationObserver(function(){clearTimeout(gq);gq=setTimeout(gaugify,80)}).observe(document.body,{childList:true,subtree:true});function set(v){try{localStorage.setItem('bagh_look',v)}catch(e){}h.classList.toggle('nl',v!=='old');if(b)[].forEach.call(b.children,function(x){x.classList.toggle('on',x.dataset.l===v)});gaugify()}var v='new';try{v=localStorage.getItem('bagh_look')==='old'?'old':'new'}catch(e){}set(v);if(b)b.addEventListener('click',function(e){var x=e.target.closest('button');if(x)set(x.dataset.l)})})();</script>
 </body>
 </html>
