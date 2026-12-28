@@ -13,6 +13,10 @@
   Settings / travel mode screens of the internet remote have no button any more: add #S or #V to the address of the page to open them.
 
 
+  v55 - GARDEN STATUS AS A SHEET (SMS / call page only; sw.js: CACHE bagh-remote-v55):
+   The button "وضعیت باغ" and the panel under it are removed from the page. A small button 📊 beside the title (next to 📩 📞) opens the same panel as a
+   bottom sheet (#stsh, offStSheet()); it closes with ✕ or a tap outside. A red dot on the button = the last answer is older than one hour. Works in both looks.
+
   v54 - LAST PARTS OF THE NEW LOOK (style only; every rule starts with html.nl, the old look is unchanged; sw.js: CACHE bagh-remote-v54).
    (1) LINE ICONS instead of emoji: iconize() (look script at the end of the page) walks the text nodes, replaces every emoji of the table EI (about 45: house, bulb, suitcase,
        chart, shield, thermometer, message, gear, mail, phone, bell, siren, plants, sunrise / sunset, refresh, link, eye, weather: sun, clouds, rain, storm, snow, fog, wind, drop,
@@ -263,7 +267,7 @@
 <meta name="apple-mobile-web-app-title" content="باغ">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta http-equiv="Cache-Control" content="no-store">
-<title>چراغ‌های باغ - از راه دور (دزدگیر + سنسورها + پیامک v23) · v54</title>
+<title>چراغ‌های باغ - از راه دور (دزدگیر + سنسورها + پیامک v23) · v55</title>
 <style>
 :root{--bg:#0a1311;--tx:#f2f7f3;--mut:#b2c4b9;--ok:#57d38c;--bad:#ff6b6b;--glass:rgba(18,32,27,.50);--gb:rgba(255,255,255,.17)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -511,6 +515,14 @@ body.offm #offbar{display:none!important}
 #offtoast{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:60;display:none;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:14px;border:1px solid var(--ok);background:rgba(10,24,19,.96);color:var(--tx);font-size:13px;box-shadow:0 6px 24px #000a}#offtoast button{flex:none;height:34px;padding:0 12px;border-radius:10px;border:1px solid var(--gb);background:rgba(255,255,255,.1);color:var(--tx);font-weight:700}
 #offp textarea{width:100%;border-radius:12px;border:1px solid var(--gb);background:rgba(6,14,11,.55);padding:8px 10px;color:var(--tx);font:inherit;resize:vertical}#offp{padding-bottom:30px}#offp .box{margin-bottom:14px}#offp summary{list-style:none}
 body.offm #offp{display:block}
+/* v55: garden status sheet of the SMS / call page */
+.stdot{position:absolute;top:2px;right:2px;width:8px;height:8px;border-radius:50%;background:var(--bad)}
+#stsh .stv{position:fixed;inset:0;z-index:55;background:rgba(0,5,20,.55);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+#stsh .stb{position:fixed;left:0;right:0;bottom:0;z-index:56;max-width:560px;margin:0 auto;max-height:85vh;overflow-y:auto;overscroll-behavior:contain;padding:12px 14px calc(16px + env(safe-area-inset-bottom,0px));border-radius:22px 22px 0 0;border:1px solid var(--gb);background:rgba(10,22,30,.97);transform:translateY(105%);visibility:hidden;transition:transform .28s,visibility .28s}
+#stsh.open .stv{opacity:1;visibility:visible}#stsh.open .stb{transform:none;visibility:visible}
+#stsh .stg{width:40px;height:4px;border-radius:2px;background:rgba(255,255,255,.3);margin:0 auto 8px}
+#stsh .sth{display:flex;align-items:center;margin-bottom:8px}#stsh .sth h3{margin:0;font-size:16px;flex:1}
+#stsh textarea{width:100%;border-radius:12px;border:1px solid var(--gb);background:rgba(6,14,11,.55);padding:8px 10px;color:var(--tx);font:inherit;resize:vertical}
 body.offm #cfg,body.offm #main,body.offm #mnp,body.offm #lcl,body.offm #alc,body.offm #mnb{display:none!important}
 .sgm{display:flex;flex-direction:column;align-items:center;gap:2px}.sgm em{font-style:normal;font-size:9px;line-height:1;color:var(--mut);direction:rtl}
 .sgv{display:flex;align-items:flex-end;gap:2px;height:12px}.sgv i{display:block;width:3px;border-radius:1px;background:rgba(255,255,255,.22)}
@@ -605,7 +617,7 @@ html.nl #grid .l.busy{animation:bz .7s ease-in-out infinite}
 </head>
 <body>
 <div id="wxbg" aria-hidden="true"></div><div id="wxfrost" aria-hidden="true"></div><div id="wxcl" aria-hidden="true"></div><div id="wxst" aria-hidden="true"></div><canvas id="wxfx" aria-hidden="true"></canvas><div id="wxfl" aria-hidden="true"></div><button id="wxb" aria-label="جلوه‌های هوا" hidden>🌦</button><div id="wxs"></div>
-<header><div class="hl"><button class="mnb" id="dmb" aria-label="منو">☰</button><button class="mnb" id="mnb" aria-label="تنظیمات اتصال" hidden>🔗</button><h1>باغ <small style="font-size:10px;color:var(--ok);font-weight:700;white-space:nowrap">v۵۴<span id="fwv"></span></small></h1></div><div class="hr"><div class="st"><span id="sc"><i></i><b>قطع</b></span><span id="sd"><i></i><b>ماژول؟</b></span><span id="sa" hidden><i></i><b></b></span></div><div id="sgb" hidden></div></div></header>
+<header><div class="hl"><button class="mnb" id="dmb" aria-label="منو">☰</button><button class="mnb" id="mnb" aria-label="تنظیمات اتصال" hidden>🔗</button><h1>باغ <small style="font-size:10px;color:var(--ok);font-weight:700;white-space:nowrap">v۵۵<span id="fwv"></span></small></h1></div><div class="hr"><div class="st"><span id="sc"><i></i><b>قطع</b></span><span id="sd"><i></i><b>ماژول؟</b></span><span id="sa" hidden><i></i><b></b></span></div><div id="sgb" hidden></div></div></header>
 <div id="mnov"></div>
 <div class="mnp box" id="mnp" hidden><div class="mng" id="mng" role="button" aria-label="فرمان‌های سریع"></div><div class="mnq" id="mnq"><div class="mnq-in" id="mnqi"></div></div><div class="tabs" id="tabs"><button data-t="H"><i>🏠</i>خانه</button><button data-t="L" class="on"><i>💡</i>چراغ‌ها</button><button data-t="V" style="display:none"><i>🧳</i>حالت سفر</button><button data-t="R" style="display:none"><i>📊</i>گزارش</button><button data-t="A"><i>🛡</i>دزدگیر</button><button data-t="T"><i>🌡</i>سنسورها</button><button data-t="M"><i>💬</i>پیامک</button><button data-t="S" style="display:none"><i>⚙</i>تنظیمات</button></div></div>
 <div class="box" id="lcl" style="padding:12px"><a class="btn c5" href="http://192.168.4.1" rel="noopener" style="width:100%;height:48px">ورود محلی: باز کردن مستقیم پنل ماژول (192.168.4.1)</a><div class="hint" style="margin:8px 0 0;text-align:center">گوشی باید به وای‌فای «bagh» ماژول وصل باشد. بدون اینترنت هم کار می‌کند.</div><a class="btn c2" href="http://192.168.5.1" rel="noopener" style="width:100%;height:48px;margin-top:12px">ورود محلی: باز کردن مستقیم ماژول منبع آب (192.168.5.1)</a><div class="hint" style="margin:8px 0 0;text-align:center">گوشی باید به وای‌فای «bagh-tank» ماژول منبع آب وصل باشد. اگر به وای‌فای bagh وصل است، آدرس ماژول را در تب سنسورها ببینید.</div></div>
@@ -1507,7 +1519,23 @@ function offStParse(t){
   function n(x){return x==='-'?null:parseInt(x,10)}
   return {L:m[1],A:m[2]==='-'?null:parseInt(m[2],10),T:n(m[3]),W:n(m[4]),R:n(m[5]),S:m[6]||'0',V:m[7]||'',at:Date.now()};
 }
-var offStOpen=false;   // v52: the status panel is closed until the small button "وضعیت باغ" is tapped
+var offStOpen=false;   // v55: the garden status is a bottom sheet (#stsh), opened by the button 📊 beside the title
+function offStOld(){var S=ld('smst',null);return !!S&&Date.now()-S.at>3600000}   // v55: red dot on the button
+function offStClose(){offStOpen=false;renderOff()}
+function offStSheet(){
+  var e=$('stsh');
+  if(!e){
+    e=document.createElement('div');e.id='stsh';
+    e.innerHTML='<div class="stv"></div><div class="stb" role="dialog" aria-label="وضعیت باغ"><div class="stg"></div><div class="sth"><h3>وضعیت باغ</h3><button class="mnb sm" id="stx" aria-label="بستن">✕</button></div><div id="stc"></div></div>';
+    document.body.appendChild(e);
+    e.querySelector('.stv').onclick=$('stx').onclick=offStClose;
+  }
+  e.classList.toggle('open',offStOpen);
+  var c=$('stc');c.innerHTML=offStPanel();
+  [].forEach.call(c.querySelectorAll('[data-t]'),function(b){b.onclick=function(ev){ev.stopPropagation();offGo(b)}});
+  if($('offpaste'))$('offpaste').onclick=function(ev){ev.stopPropagation();offPasteGo()};
+  if($('offpok'))$('offpok').onclick=function(ev){ev.stopPropagation();offStUse($('offptx').value)};
+}
 function offStPanel(){
   if(!offStOpen)return '';
   var S=ld('smst',null),old=!S||Date.now()-S.at>3600000,h='<div class="box offst"><div style="font-size:11px;margin-bottom:6px;color:'+(old?'var(--bad)':'var(--mut)')+'">'+(S?'آخرین جواب: '+offAgo(S.at):'هنوز جوابی ثبت نشده')+'</div>';
@@ -1596,10 +1624,9 @@ function offLink(){return location.href.split('#')[0]+'#sms'}
 function renderOff(){
   var m=ld('smmode','s'),sc=ld('smsec','L'),p=$('offp'),h,num=ld('smnum','');
   if(['L','A','T','S'].indexOf(sc)<0)sc='L';
-  h='<div class="row" style="margin-bottom:8px;align-items:center"><button class="mnb" id="offb" aria-label="بازگشت" style="flex:none">→</button><h2 style="margin:0;font-size:17px;flex:1">ریموت پیامکی / تماس</h2>'
+  h='<div class="row" style="margin-bottom:8px;align-items:center;gap:6px"><button class="mnb" id="offb" aria-label="بازگشت" style="flex:none">→</button><h2 style="margin:0;font-size:14px;white-space:nowrap;flex:1">ریموت پیامکی / تماس</h2>'
+   +'<button class="mnb sm" id="offstb" aria-label="وضعیت باغ" title="وضعیت باغ" style="position:relative">📊'+(offStOld()?'<span class="stdot"></span>':'')+'</button>'
    +'<button class="mnb sm'+(m==='s'?' on':'')+'" data-md="s" aria-label="پیامک" title="پیامک">📩</button><button class="mnb sm'+(m==='c'?' on':'')+'" data-md="c" aria-label="تماس" title="تماس">📞</button></div>'
-   +'<div style="margin:0 0 10px"><button class="btn c5" id="offstb" style="height:32px;padding:0 14px;font-size:12px;width:auto;flex:none">📊 وضعیت باغ '+(offStOpen?'▴':'▾')+'</button></div>'
-   +offStPanel()
    +'<div class="hint" id="offlast" style="margin:0 0 10px"></div>'
    +'<div class="hint" style="margin:0 0 12px">'+(m==='s'
      ?'با لمس هر دکمه، برنامه‌ی پیام گوشی با شماره‌ی ماژول و متن دستور باز می‌شود؛ فقط «ارسال» را بزنید. جواب ماژول در برنامه‌ی پیام گوشی می‌آید.'
@@ -1655,9 +1682,8 @@ function renderOff(){
   [].forEach.call(p.querySelectorAll('[data-md]'),function(b){b.onclick=function(){offSave();sv('smmode',b.dataset.md);sv('smrem',ld('smrem','')===b.dataset.md?'':b.dataset.md);renderOff()}});
   [].forEach.call(p.querySelectorAll('[data-sc]'),function(b){b.onclick=function(){offSave();sv('smsec',b.dataset.sc);renderOff();window.scrollTo(0,0)}});
   [].forEach.call(p.querySelectorAll('[data-t]'),function(b){b.onclick=function(e){e.stopPropagation();offGo(b)}});
-  if($('offstb'))$('offstb').onclick=function(e){e.stopPropagation();offStOpen=!offStOpen;renderOff()};   // v52
-  if($('offpaste'))$('offpaste').onclick=function(e){e.stopPropagation();offPasteGo()};   // v49
-  if($('offpok'))$('offpok').onclick=function(e){e.stopPropagation();offStUse($('offptx').value)};
+  $('offstb').onclick=function(e){e.stopPropagation();offStOpen=true;offNavOpen(false);renderOff()};   // v55
+  offStSheet();   // v55
   [].forEach.call(p.querySelectorAll('[data-nm]'),function(b){b.onclick=function(e){e.stopPropagation();offNumGo(b.dataset.nm)}});
   if(sc==='T'){pwRender();pwFetch(false)}
   if(sc==='S'){
@@ -1668,7 +1694,7 @@ function renderOff(){
     };
   }
 }
-function offToSettings(){sv('smsec','S');renderOff();window.scrollTo(0,0)}
+function offToSettings(){offStOpen=false;sv('smsec','S');renderOff();window.scrollTo(0,0)}
 /* v48 stage 3: in the new look every action asks "SMS or call?" in a bottom sheet (offAsk / offSheet); the old look and the "remember" choice (smrem) skip it */
 var offPend=null;
 function offAsk(b){
@@ -1717,7 +1743,7 @@ function offGo0(b){
   }
 }
 function showOff(){$('offq').hidden=true;document.body.classList.add('offm');renderOff();window.scrollTo(0,0)}
-function hideOff(){offSave();try{offNavOpen(false)}catch(e){}document.body.classList.remove('offm');if(location.hash==='#sms'){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}}
+function hideOff(){offStOpen=false;offStSheet();offSave();try{offNavOpen(false)}catch(e){}document.body.classList.remove('offm');if(location.hash==='#sms'){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}}
 $('offgo').onclick=showOff;
 $('offy').onclick=showOff;
 $('offn').onclick=function(){$('offq').hidden=true};
@@ -2329,8 +2355,9 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
    2) While the page is open (and every 30 minutes / when the app comes back to the screen) it reads its own file again from the server; when the
       server has a higher APPV, an orange bar says "new version ready" with the button "به‌روزرسانی" (reloads the page). Needs https / http (not a saved file).
    The last version seen is kept on the phone (localStorage appver). The first ever opening shows nothing. */
-var APPV=54;
+var APPV=55;
 var APPN={   // notes by version number: ONLY what is new in that version (see "HOW TO MAKE THE NEXT VERSION" at the top of this file)
+  55:['«وضعیت باغ» در ریموت پیامکی حالا دکمه‌ی 📊 کنار عنوان است و از پایین صفحه باز می‌شود.'],
   54:['آیکون‌ها خطی و رنگی شدند (به‌جای ایموجی).','دکمه‌های «روشن / خاموش» دوتکه شدند.','با لمس یک چراغ، تا رسیدن تأیید ماژول کلید چشمک می‌زند.'],
   53:['ظاهر جدید ریموت: پس‌زمینه‌ی سرمه‌ای که به خاکستری می‌رسد و با آب‌وهوا عوض می‌شود، کادر دور چراغ‌ها، دکمه‌های شیشه‌ای با رنگ لطیف سمت چپ، و نوارهای آب‌وهوا و سنسورها به شکل گیج دایره‌ای.','بالای صفحه دکمه‌ی منو (سه خط) است: پیامک، حالت سفر، گزارش، تنظیمات، ریموت پیامکی / تماس و کلید «ظاهر قدیم | ظاهر جدید» در آن هستند.','ریموت پیامکی: با زدن هر دکمه می‌پرسد پیامک یا تماس (با «یادت بماند»). دو دکمه‌ی کوچک کنار عنوان همچنان روش ثابت را قفل یا آزاد می‌کنند.'],
   52:['منوی پایین هلالی‌تر و کوچک‌تر شد. «حالت سفر» و چرخ‌دنده از بالا و پایین صفحه‌ی ریموت اینترنتی برداشته شد.','ریموت پیامکی: دکمه‌های کوچک 📩 و 📞 کنار عنوان، دکمه‌ی کوچک «وضعیت باغ» که با لمس باز می‌شود، و حالت سفر با یک فرمان (نیاز به برنامه‌ی باغ ۸۷).']
