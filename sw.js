@@ -1,5 +1,5 @@
 /*
-  sw.js - service worker of the Bagh remote page (goes with bagh_remote_alarm_v55.html)
+  sw.js - service worker of the Bagh remote page (goes with bagh_remote_alarm_v57.html)
 
   What it does
    - keeps a copy of the remote page (the HTML file next to it) in the browser, so the page, and the SMS / call remote inside it,
@@ -11,11 +11,11 @@
    - put this file in the SAME folder as the remote page on your server and keep the name "sw.js".
    - the page must be opened from an https address (a browser rule; http://localhost also works for a test).
    - if the remote page file is saved on the phone itself, you do NOT need this file.
-   - to force a refresh of the stored copy after you replace the remote page: change CACHE below (for example bagh-remote-v56).
+   - to force a refresh of the stored copy after you replace the remote page: change CACHE below (for example bagh-remote-v58).
 
   Only the page itself (same address) is stored. Live data (MQTT / the module) is never stored, because it is not loaded by fetch().
 */
-var CACHE = 'bagh-remote-v55';
+var CACHE = 'bagh-remote-v57';
 
 self.addEventListener('install', function (e) {
   self.skipWaiting();
