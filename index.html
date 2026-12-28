@@ -13,6 +13,11 @@
   Settings / travel mode screens of the internet remote have no button any more: add #S or #V to the address of the page to open them.
 
 
+  v59 - STRAIGHT TO THE SMS / CALL PAGE (sw.js: CACHE bagh-remote-v59):
+   (1) Module offline right after opening: the SMS / call page is shown; a bar offers the way back when the module is online again.
+   (2) "SMS or call" is asked when a command is run (both looks). The two round icons are now a switch: ask every time | SMS | call.
+   (3) The remembered choice of older versions is cleared once.
+
   v58 - THE PHONE ITSELF HAS NO INTERNET (sw.js: CACHE bagh-remote-v58):
    (1) Connection lost while the page is open: a tapped button opens "SMS or call" like in v57 (unknown state: the SMS / call page).
    (2) The page opened while navigator.onLine is false goes straight to the SMS / call page.
@@ -279,7 +284,7 @@
 <meta name="apple-mobile-web-app-title" content="باغ">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta http-equiv="Cache-Control" content="no-store">
-<title>چراغ‌های باغ - از راه دور (دزدگیر + سنسورها + پیامک v23) · v58</title>
+<title>چراغ‌های باغ - از راه دور (دزدگیر + سنسورها + پیامک v23) · v59</title>
 <style>
 :root{--bg:#0a1311;--tx:#f2f7f3;--mut:#b2c4b9;--ok:#57d38c;--bad:#ff6b6b;--glass:rgba(18,32,27,.50);--gb:rgba(255,255,255,.17)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -527,6 +532,11 @@ body.offm #offbar{display:none!important}
 #offtoast{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:60;display:none;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:14px;border:1px solid var(--ok);background:rgba(10,24,19,.96);color:var(--tx);font-size:13px;box-shadow:0 6px 24px #000a}#offtoast button{flex:none;height:34px;padding:0 12px;border-radius:10px;border:1px solid var(--gb);background:rgba(255,255,255,.1);color:var(--tx);font-weight:700}
 #offp textarea{width:100%;border-radius:12px;border:1px solid var(--gb);background:rgba(6,14,11,.55);padding:8px 10px;color:var(--tx);font:inherit;resize:vertical}#offp{padding-bottom:30px}#offp .box{margin-bottom:14px}#offp summary{list-style:none}
 body.offm #offp{display:block}
+.mdsw{display:flex;margin:0 0 10px;border:1px solid var(--gb);border-radius:12px;overflow:hidden}
+.mdsw button{flex:1;height:36px;border:0;background:transparent;color:var(--mut);font:inherit;font-size:12.5px;cursor:pointer}
+.mdsw button.on{background:rgba(90,150,255,.45);color:#fff;font-weight:700}
+#onbar{position:fixed;left:10px;right:10px;top:calc(8px + env(safe-area-inset-top,0px));z-index:58;display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:16px;border:1px solid var(--ok);background:rgba(8,32,22,.97)}
+#onbar[hidden]{display:none}#onbar b{flex:1;font-size:13px}#onbar button{height:34px;padding:0 12px;border-radius:10px;border:1px solid var(--gb);background:rgba(255,255,255,.1);color:var(--tx);font:inherit;font-weight:700}
 #lcl a.btn{display:flex;align-items:center;justify-content:center;gap:4px;text-decoration:none}
 /* v55: garden status sheet of the SMS / call page */
 .stdot{position:absolute;top:2px;right:2px;width:8px;height:8px;border-radius:50%;background:var(--bad)}
@@ -588,9 +598,7 @@ html.nl .gw .gpr{fill:none;stroke-width:7;stroke-linecap:round;transition:stroke
 html.nl .gw b{position:absolute;left:0;right:0;bottom:1px;text-align:center;font-size:16px;line-height:1;display:block;margin:0}
 html.nl .tt{background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.035));border:1px solid rgba(255,255,255,.26);box-shadow:0 8px 16px -8px rgba(0,5,30,.7),inset 0 -4px 8px rgba(0,10,50,.2)}
 /* v48 stage 3: SMS / call question sheet; the mode tabs of the SMS page are not needed in the new look */
-#offsh{display:none}
-#offsh.direct{display:block}
-html.nl #offsh{display:block}
+#offsh{display:block}
 #offsh .osv{position:fixed;inset:0;z-index:70;background:rgba(0,5,25,.55);opacity:0;pointer-events:none;transition:opacity .25s}
 #offsh .osb{position:fixed;left:0;right:0;bottom:0;z-index:71;max-width:560px;margin:0 auto;transform:translateY(105%);transition:transform .28s;padding:16px 14px calc(18px + env(safe-area-inset-bottom,0px));border-radius:22px 22px 0 0;background:linear-gradient(180deg,rgba(6,24,64,.97),rgba(30,42,66,.97));border-top:1px solid rgba(255,255,255,.2)}
 #offsh.open .osv{opacity:1;pointer-events:auto}
@@ -631,7 +639,7 @@ html.nl #grid .l.busy{animation:bz .7s ease-in-out infinite}
 </head>
 <body>
 <div id="wxbg" aria-hidden="true"></div><div id="wxfrost" aria-hidden="true"></div><div id="wxcl" aria-hidden="true"></div><div id="wxst" aria-hidden="true"></div><canvas id="wxfx" aria-hidden="true"></canvas><div id="wxfl" aria-hidden="true"></div><button id="wxb" aria-label="جلوه‌های هوا" hidden>🌦</button><div id="wxs"></div>
-<header><div class="hl"><button class="mnb" id="dmb" aria-label="منو">☰</button><button class="mnb" id="mnb" aria-label="تنظیمات اتصال" hidden>🔗</button><h1>باغ <small style="font-size:10px;color:var(--ok);font-weight:700;white-space:nowrap">v۵۸<span id="fwv"></span></small></h1></div><div class="hr"><div class="st"><span id="sc"><i></i><b>قطع</b></span><span id="sd"><i></i><b>ماژول؟</b></span><span id="sa" hidden><i></i><b></b></span></div><div id="sgb" hidden></div></div></header>
+<header><div class="hl"><button class="mnb" id="dmb" aria-label="منو">☰</button><button class="mnb" id="mnb" aria-label="تنظیمات اتصال" hidden>🔗</button><h1>باغ <small style="font-size:10px;color:var(--ok);font-weight:700;white-space:nowrap">v۵۹<span id="fwv"></span></small></h1></div><div class="hr"><div class="st"><span id="sc"><i></i><b>قطع</b></span><span id="sd"><i></i><b>ماژول؟</b></span><span id="sa" hidden><i></i><b></b></span></div><div id="sgb" hidden></div></div></header>
 <div id="mnov"></div>
 <div class="mnp box" id="mnp" hidden><div class="mng" id="mng" role="button" aria-label="فرمان‌های سریع"></div><div class="mnq" id="mnq"><div class="mnq-in" id="mnqi"></div></div><div class="tabs" id="tabs"><button data-t="H"><i>🏠</i>خانه</button><button data-t="L" class="on"><i>💡</i>چراغ‌ها</button><button data-t="V" style="display:none"><i>🧳</i>حالت سفر</button><button data-t="R" style="display:none"><i>📊</i>گزارش</button><button data-t="A"><i>🛡</i>دزدگیر</button><button data-t="T"><i>🌡</i>سنسورها</button><button data-t="M"><i>💬</i>پیامک</button><button data-t="S" style="display:none"><i>⚙</i>تنظیمات</button></div></div>
 <div class="box" id="lcl" style="padding:12px"><h2 style="margin:0 0 8px;font-size:14px;text-align:center">ورود بدون اینترنت</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><a class="btn c5" href="http://192.168.4.1" rel="noopener" style="height:42px;font-size:12.5px">🏠 پنل محلی باغ</a><button class="btn c3" id="offgo" style="height:42px;font-size:12.5px">📩 ریموت پیامکی</button></div><div class="hint" style="margin:8px 0 0;text-align:center">پنل باغ: وای‌فای «bagh» · ریموت پیامکی: فقط آنتن موبایل</div></div>
@@ -1631,7 +1639,7 @@ function offNavQuick(m){
   return '<div class="all" style="margin:0 0 8px">'+offBtn('btn p c1','💡 روشن همه','روشن همه','3',0)+offBtn('btn c2','خاموش همه','خاموش همه','4',0)+'</div>'
    +'<div class="all" style="margin:0 0 8px">'+offBtn('btn p c1','🛡 دزدگیر روشن','دزدگیر روشن','1',0)+offBtn('btn c2','دزدگیر خاموش','دزدگیر خاموش','0',1)+'</div>'
    +'<div class="all" style="margin:0">'+offBtn('btn p c3','🔄 به‌روزرسانی','بروزرسانی','98',0,'به‌روزرسانی وضعیت')+offBtn('btn c5','🌡 سنسورها','سنسور','7',0,'استعلام سنسورها')+'</div>'
-   +'<div class="hint" style="margin:8px 0 0;text-align:center">'+(m==='c'?'📞 فرمان با تماس گرفته می‌شود':'📩 فرمان با پیامک آماده می‌شود')+'</div>';
+   +'<div class="hint" style="margin:8px 0 0;text-align:center">'+(!ld('smrem','')?'با هر فرمان پرسیده می‌شود':m==='c'?'📞 فرمان با تماس گرفته می‌شود':'📩 فرمان با پیامک آماده می‌شود')+'</div>';
 }
 function offNavOpen(v){
   var n=$('offnav');if(!n)return;
@@ -1660,9 +1668,9 @@ function renderOff(){
   if(['L','A','T','S'].indexOf(sc)<0)sc='L';
   h='<div class="row" style="margin-bottom:8px;align-items:center;gap:6px"><button class="mnb" id="offb" aria-label="بازگشت" style="flex:none">→</button><h2 style="margin:0;font-size:14px;white-space:nowrap;flex:1">ریموت پیامکی / تماس</h2>'
    +'<button class="mnb sm" id="offstb" aria-label="وضعیت باغ" title="وضعیت باغ" style="position:relative">📊'+(offStOld()?'<span class="stdot"></span>':'')+'</button>'
-   +'<button class="mnb sm'+(m==='s'?' on':'')+'" data-md="s" aria-label="پیامک" title="پیامک">📩</button><button class="mnb sm'+(m==='c'?' on':'')+'" data-md="c" aria-label="تماس" title="تماس">📞</button></div>'
+   +'</div><div class="mdsw">'+[['','هر بار بپرس'],['s','📩 پیامک'],['c','📞 تماس']].map(function(x){return '<button data-md="'+x[0]+'"'+(ld('smrem','')===x[0]?' class="on"':'')+'>'+x[1]+'</button>'}).join('')+'</div>'
    +'<div class="hint" id="offlast" style="margin:0 0 10px"></div>'
-   +'<div class="hint" style="margin:0 0 12px">'+(m==='s'
+   +'<div class="hint" style="margin:0 0 12px">'+(!ld('smrem','')?'با لمس هر دکمه پرسیده می‌شود: پیامک یا تماس.':m==='s'
      ?'با لمس هر دکمه، برنامه‌ی پیام گوشی با شماره‌ی ماژول و متن دستور باز می‌شود؛ فقط «ارسال» را بزنید. جواب ماژول در برنامه‌ی پیام گوشی می‌آید.'
      :'با لمس هر دکمه، تماس گرفته می‌شود. ماژول بعد از ۳ بوق جواب می‌دهد و رمز و کد خودکار زده می‌شود. یک بوق کوتاه = انجام شد، بوق بم = رد شد.')
    +' گوشی شما باید یکی از ۳ شماره‌ی مجاز ماژول باشد.</div>'
@@ -1702,7 +1710,7 @@ function renderOff(){
      +'<div class="box"><h2>⚙ تنظیمات این صفحه</h2>'
      +'<label>شماره‌ی سیم‌کارت ماژول پیامک</label><input id="smfn" inputmode="tel" dir="ltr" autocomplete="off" value="'+esc(num)+'">'
      +'<label>رمز دستور (فقط روی همین گوشی)</label><input id="smfp" type="password" inputmode="numeric" autocomplete="off" value="'+esc(ld('smpin',''))+'">'
-     +(m==='c'?'<label>مکث بعد از جواب دادن ماژول (ثانیه، هر ۲ ثانیه یک «,»)</label><input id="smfs" inputmode="numeric" value="'+esc(String(ld('smpause',4)))+'"><div class="hint">اگر کد زودتر از جواب دادن ماژول زده می‌شود و دستور اجرا نمی‌شود، این عدد را بیشتر کنید.</div>':'')
+     +'<label>مکث بعد از جواب دادن ماژول (ثانیه، هر ۲ ثانیه یک «,»)</label><input id="smfs" inputmode="numeric" value="'+esc(String(ld('smpause',4)))+'"><div class="hint">اگر کد زودتر از جواب دادن ماژول زده می‌شود و دستور اجرا نمی‌شود، این عدد را بیشتر کنید.</div>'
      +'<label>لینک مستقیم این صفحه (بدون گذشتن از صفحه‌ی اتصال)</label><input id="offlnk" readonly dir="ltr" value="'+esc(offLink())+'">'
      +'<div class="all" style="margin:8px 0 0"><button class="btn c5" id="offcopy">کپی لینک</button></div>'
      +'<div class="hint">این لینک را در مرورگر باز کنید و «افزودن به صفحه‌ی اصلی» (Add to Home Screen) را بزنید؛ از آن به بعد با یک لمس مستقیم همین صفحه باز می‌شود.</div>'
@@ -1713,7 +1721,7 @@ function renderOff(){
   [].forEach.call(p.querySelectorAll('.offtk'),function(e){e.innerHTML=offTk()});   // v47
   $('offb').onclick=hideOff;
   offLast();
-  [].forEach.call(p.querySelectorAll('[data-md]'),function(b){b.onclick=function(){offSave();sv('smmode',b.dataset.md);sv('smrem',ld('smrem','')===b.dataset.md?'':b.dataset.md);renderOff()}});
+  [].forEach.call(p.querySelectorAll('[data-md]'),function(b){b.onclick=function(){offSave();sv('smmode',b.dataset.md||'s');sv('smrem',b.dataset.md);renderOff()}});
   [].forEach.call(p.querySelectorAll('[data-sc]'),function(b){b.onclick=function(){offSave();sv('smsec',b.dataset.sc);renderOff();window.scrollTo(0,0)}});
   [].forEach.call(p.querySelectorAll('[data-t]'),function(b){b.onclick=function(e){e.stopPropagation();offGo(b)}});
   $('offstb').onclick=function(e){e.stopPropagation();offStOpen=true;offNavOpen(false);renderOff()};   // v55
@@ -1732,7 +1740,6 @@ function offToSettings(){offStOpen=false;sv('smsec','S');renderOff();window.scro
 /* v48 stage 3: in the new look every action asks "SMS or call?" in a bottom sheet (offAsk / offSheet); the old look and the "remember" choice (smrem) skip it */
 var offPend=null;
 function offAsk(b){
- if(!document.documentElement.classList.contains('nl')&&!b.direct)return false;
  if(offPend===b){offPend=null;return false}
  var rem=ld('smrem','');
  if(rem){sv('smmode',rem);return false}
@@ -1777,7 +1784,7 @@ function offGo0(b){
   }
 }
 function showOff(){$('offq').hidden=true;document.body.classList.add('offm');renderOff();window.scrollTo(0,0)}
-function hideOff(){offStOpen=false;offStSheet();offSave();try{offNavOpen(false)}catch(e){}document.body.classList.remove('offm');if(location.hash==='#sms'){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}}
+function hideOff(){var ob=$('onbar');if(ob)ob.hidden=true;offStOpen=false;offStSheet();offSave();try{offNavOpen(false)}catch(e){}document.body.classList.remove('offm');if(location.hash==='#sms'){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}}
 $('offgo').onclick=showOff;
 $('offy').onclick=showOff;
 $('offn').onclick=function(){$('offq').hidden=true};
@@ -2389,8 +2396,10 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
    2) While the page is open (and every 30 minutes / when the app comes back to the screen) it reads its own file again from the server; when the
       server has a higher APPV, an orange bar says "new version ready" with the button "به‌روزرسانی" (reloads the page). Needs https / http (not a saved file).
    The last version seen is kept on the phone (localStorage appver). The first ever opening shows nothing. */
-var APPV=58;
+var APPV=59;
+try{if(!localStorage.getItem('ask59')){localStorage.removeItem('smrem');localStorage.removeItem('smmode');localStorage.setItem('ask59','1')}}catch(e){}
 var APPN={   // notes by version number: ONLY what is new in that version (see "HOW TO MAKE THE NEXT VERSION" at the top of this file)
+  59:['وقتی ماژول باغ آفلاین است، با باز کردن برنامه مستقیم ریموت پیامکی می‌آید.','«پیامک یا تماس» فقط موقع اجرای فرمان پرسیده می‌شود.'],
   58:['وقتی گوشی اینترنت ندارد هم دکمه‌ها «پیامک یا تماس» را باز می‌کنند و صفحه‌ی تازه‌بازشده مستقیم وارد ریموت پیامکی می‌شود.'],
   57:['وقتی ماژول باغ آفلاین است، با زدن هر دکمه همان‌جا «پیامک یا تماس» برای همان دستور باز می‌شود.','«منبع آب (محلی)» به منوی سه‌خط رفت.'],
   56:['«ورود بدون اینترنت»: پنل محلی باغ و ریموت پیامکی کنار هم، با دکمه‌های کوچک‌تر.'],
@@ -2429,6 +2438,22 @@ if(hwIds().length)setTab('H');   // v37: the home page opens first when somethin
 pwRender();pwFetch(false);setInterval(function(){if(!document.hidden)pwFetch(false)},300000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)pwFetch(false)});
 /* v31: direct link (#sms) opens the SMS / call page at once; sw.js keeps the page for use without internet */
+/* v59: right after opening (or returning after 5 minutes) an offline module leads to the SMS / call page; never in the middle of work */
+var autoSms=true,wasOff=false,hidAt=0;
+document.addEventListener('pointerdown',function(e){if(connected&&e.target.closest('#main,#mnp,#alc'))autoSms=false},true);
+document.addEventListener('visibilitychange',function(){if(document.hidden)hidAt=Date.now();else if(hidAt&&Date.now()-hidAt>300000){autoSms=true;dev='?'}});
+function onBar(show){
+  var e=$('onbar');
+  if(!e){if(!show)return;e=document.createElement('div');e.id='onbar';e.innerHTML='<b>ماژول باغ دوباره آنلاین شد</b><button id="ongo">برگشت به ریموت اصلی</button><button id="onx" aria-label="بستن">✕</button>';document.body.appendChild(e);$('ongo').onclick=function(){onBar(false);hideOff()};$('onx').onclick=function(){onBar(false)}}
+  e.hidden=!show;
+}
+var status0=status;
+status=function(){
+  status0();
+  var off=document.body.classList.contains('offm');
+  if(connected&&dev==='offline'){wasOff=true;onBar(false);if(autoSms){autoSms=false;if(!off)showOff()}}
+  else if(connected&&dev==='online'){autoSms=false;if(wasOff){wasOff=false;if(off)onBar(true)}}
+};
 if(location.hash==='#sms'||navigator.onLine===false)showOff();   // v58
 window.addEventListener('offline',function(){if(ws)try{ws.close()}catch(e){}});
 window.addEventListener('hashchange',function(){if(location.hash==='#sms')showOff()});
