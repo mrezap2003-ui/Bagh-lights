@@ -13,6 +13,10 @@
   Settings / travel mode screens of the internet remote have no button any more: add #S or #V to the address of the page to open them.
 
 
+  v58 - THE PHONE ITSELF HAS NO INTERNET (sw.js: CACHE bagh-remote-v58):
+   (1) Connection lost while the page is open: a tapped button opens "SMS or call" like in v57 (unknown state: the SMS / call page).
+   (2) The page opened while navigator.onLine is false goes straight to the SMS / call page.
+
   v57 - COMMANDS WHILE THE GARDEN MODULE IS OFFLINE (sw.js: CACHE bagh-remote-v57):
    (1) The local tank page button moved from the connection screen into the three-line menu.
    (2) A button tapped while the module is offline opens "SMS or call" for that same command (offCmdOf / offDirect); the question #offq is no longer shown.
@@ -275,7 +279,7 @@
 <meta name="apple-mobile-web-app-title" content="باغ">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta http-equiv="Cache-Control" content="no-store">
-<title>چراغ‌های باغ - از راه دور (دزدگیر + سنسورها + پیامک v23) · v57</title>
+<title>چراغ‌های باغ - از راه دور (دزدگیر + سنسورها + پیامک v23) · v58</title>
 <style>
 :root{--bg:#0a1311;--tx:#f2f7f3;--mut:#b2c4b9;--ok:#57d38c;--bad:#ff6b6b;--glass:rgba(18,32,27,.50);--gb:rgba(255,255,255,.17)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -627,7 +631,7 @@ html.nl #grid .l.busy{animation:bz .7s ease-in-out infinite}
 </head>
 <body>
 <div id="wxbg" aria-hidden="true"></div><div id="wxfrost" aria-hidden="true"></div><div id="wxcl" aria-hidden="true"></div><div id="wxst" aria-hidden="true"></div><canvas id="wxfx" aria-hidden="true"></canvas><div id="wxfl" aria-hidden="true"></div><button id="wxb" aria-label="جلوه‌های هوا" hidden>🌦</button><div id="wxs"></div>
-<header><div class="hl"><button class="mnb" id="dmb" aria-label="منو">☰</button><button class="mnb" id="mnb" aria-label="تنظیمات اتصال" hidden>🔗</button><h1>باغ <small style="font-size:10px;color:var(--ok);font-weight:700;white-space:nowrap">v۵۷<span id="fwv"></span></small></h1></div><div class="hr"><div class="st"><span id="sc"><i></i><b>قطع</b></span><span id="sd"><i></i><b>ماژول؟</b></span><span id="sa" hidden><i></i><b></b></span></div><div id="sgb" hidden></div></div></header>
+<header><div class="hl"><button class="mnb" id="dmb" aria-label="منو">☰</button><button class="mnb" id="mnb" aria-label="تنظیمات اتصال" hidden>🔗</button><h1>باغ <small style="font-size:10px;color:var(--ok);font-weight:700;white-space:nowrap">v۵۸<span id="fwv"></span></small></h1></div><div class="hr"><div class="st"><span id="sc"><i></i><b>قطع</b></span><span id="sd"><i></i><b>ماژول؟</b></span><span id="sa" hidden><i></i><b></b></span></div><div id="sgb" hidden></div></div></header>
 <div id="mnov"></div>
 <div class="mnp box" id="mnp" hidden><div class="mng" id="mng" role="button" aria-label="فرمان‌های سریع"></div><div class="mnq" id="mnq"><div class="mnq-in" id="mnqi"></div></div><div class="tabs" id="tabs"><button data-t="H"><i>🏠</i>خانه</button><button data-t="L" class="on"><i>💡</i>چراغ‌ها</button><button data-t="V" style="display:none"><i>🧳</i>حالت سفر</button><button data-t="R" style="display:none"><i>📊</i>گزارش</button><button data-t="A"><i>🛡</i>دزدگیر</button><button data-t="T"><i>🌡</i>سنسورها</button><button data-t="M"><i>💬</i>پیامک</button><button data-t="S" style="display:none"><i>⚙</i>تنظیمات</button></div></div>
 <div class="box" id="lcl" style="padding:12px"><h2 style="margin:0 0 8px;font-size:14px;text-align:center">ورود بدون اینترنت</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><a class="btn c5" href="http://192.168.4.1" rel="noopener" style="height:42px;font-size:12.5px">🏠 پنل محلی باغ</a><button class="btn c3" id="offgo" style="height:42px;font-size:12.5px">📩 ریموت پیامکی</button></div><div class="hint" style="margin:8px 0 0;text-align:center">پنل باغ: وای‌فای «bagh» · ریموت پیامکی: فقط آنتن موبایل</div></div>
@@ -729,7 +733,7 @@ function offCmdOf(q){
 }
 function offDirect(c){offGo({direct:true,textContent:c[0],dataset:{l:c[0],t:c[1],k:c[2],p:c[3]?'1':'0'}})}
 function ok(quiet,c){
-  if(!connected){msg('اتصال برقرار نیست',true);return false}
+  if(!connected||navigator.onLine===false){if(c&&!quiet)offDirect(c);else msg('اتصال برقرار نیست',true);return false}
   if(dev==='offline'){if(quiet)msg('ماژول آفلاین است؛ برق و اینترنت ماژول را بررسی کنید',true);else if(c)offDirect(c);else msg('این کار پیامکی ندارد؛ ماژول باغ باید آنلاین باشد',true);return false}
   return true;
 }
@@ -872,11 +876,16 @@ function setAlarm(v){
 }
 function resetAlarm(){D.tk=null;tankUI();if(tab==='T'&&tB)tkTop();AL=null;PIR=null;FW='';INF=null;GRS=null;theft=false;clearTimeout(greenT);greenT=0;clearTimeout(alPend);alPend=0;setTheme('');alUI()}
 $('alB').onclick=function(){
-  if(AL===null||!ok(false,AL==='DISARMED'?['دزدگیر روشن','دزدگیر روشن','1',0]:['دزدگیر خاموش','دزدگیر خاموش','0',1]))return;
+  if(AL===null){if(!connected){sv('smsec','A');showOff()}return}
+  if(!ok(false,AL==='DISARMED'?['دزدگیر روشن','دزدگیر روشن','1',0]:['دزدگیر خاموش','دزدگیر خاموش','0',1]))return;
   pub('home/alarm/set',(AL==='DISARMED'?'ON':'OFF')+tagMe());
   $('alB').disabled=true;$('alB').textContent='در حال ارسال…';
   clearTimeout(alPend);alPend=setTimeout(function(){alPend=0;alUI('ماژول جواب نداد؛ دوباره امتحان کنید')},6000);
 };
+
+/* v58: no connection and the alarm state is unknown: the button leads to the SMS / call page */
+var alUI0=alUI;
+alUI=function(note){alUI0(note);if(AL===null&&!connected){var B=$('alB');B.disabled=false;B.textContent='پیامک / تماس'}};
 
 /* ---- lights ---- */
 var BULB='<svg viewBox="0 0 24 24"><path d="M9 21h6M10 18h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>';
@@ -904,6 +913,7 @@ function render(){
   try{homeUI()}catch(x){}
 }
 function setL(i,v){
+  if((!connected||dev==='offline')&&(lights[i]===null||lights[i]===undefined)){sv('smsec','L');showOff();return}
   if(!ok(false,offLight(i,v)))return;pub('home/lights/'+(i+1)+'/set',(v?'ON':'OFF')+tagMe());
   clearTimeout(pend[i]);pend[i]=setTimeout(function(){pend[i]=0;render();msg('ماژول جواب نداد؛ دوباره امتحان کنید',true)},5000);render();
 }
@@ -918,7 +928,7 @@ function mnqRender(force){
   mnqSig=sig;
   var h='<div class="all" style="margin:0 0 8px"><button class="btn p c1" data-q="on">💡 روشن همه</button><button class="btn c2" data-q="off">خاموش همه</button></div><div class="chips" style="margin:0 0 8px">';
   for(var i=0;i<8;i++){if(RES.indexOf(i)>=0)continue;h+='<button class="chip'+(lights[i]?' on':'')+'" data-q="'+i+'">'+esc(nm(i))+'</button>'}
-  h+='</div><button class="btn '+(AL==='DISARMED'?'p c1':'c2')+'" style="width:100%" data-q="al"'+(al&&!al.disabled&&AL!==null?'':' disabled')+'>🛡 '+esc(al?al.textContent:'دزدگیر')+'</button>';
+  h+='</div><button class="btn '+(AL==='DISARMED'?'p c1':'c2')+'" style="width:100%" data-q="al"'+(al&&!al.disabled?'':' disabled')+'>🛡 '+esc(al?al.textContent:'دزدگیر')+'</button>';
   e.innerHTML=h;
 }
 function mnqToggle(v){
@@ -1039,7 +1049,7 @@ function renderR(){
 
 /* ---- travel mode: quick on/off button (settings stay in the travel tab) ---- */
 function vtogUI(){var b=$('vtog');if(!b)return;var M=D.main;if(!M){b.textContent='حالت سفر';b.classList.remove('on');return}var on=!!M.v[0];b.textContent='حالت سفر: '+(on?'روشن':'خاموش');b.classList.toggle('on',on)}
-function vtogClick(){var M=D.main;if(!M&&connected&&dev==='offline'){sv('smsec','A');showOff();return}if(!M){msg('در حال دریافت از ماژول…',true);cmd('op=get');return}var on=!!M.v[0];if(cmd('op=vacon&on='+(on?0:1)))msg(on?'حالت سفر خاموش شد':'حالت سفر روشن شد',false)}
+function vtogClick(){var M=D.main;if(!M&&(!connected||dev==='offline')){sv('smsec','A');showOff();return}if(!M){msg('در حال دریافت از ماژول…',true);cmd('op=get');return}var on=!!M.v[0];if(cmd('op=vacon&on='+(on?0:1)))msg(on?'حالت سفر خاموش شد':'حالت سفر روشن شد',false)}
 
 /* ---- light icons ---- */
 var IK=['bulb','lamp','tree','home','star','wave','car','door','fence','fountain','sun','moon'];
@@ -1082,7 +1092,7 @@ function gbarUI(){
 function grpSet(v){
   if(!selCount())return;
   var sl=[],n=0;for(var k=0;k<8;k++)if(RES.indexOf(k)<0){n++;if((selMask>>k)&1)sl.push(k)}
-  if(dev==='offline'&&connected&&sl.length>1&&sl.length<n){msg('با پیامک فقط یک چراغ یا همه‌ی چراغ‌ها می‌شود',true);return}
+  if((dev==='offline'||!connected)&&sl.length>1&&sl.length<n){msg('با پیامک فقط یک چراغ یا همه‌ی چراغ‌ها می‌شود',true);return}
   if(!ok(false,sl.length===1?offLight(sl[0],v):offAll(v)))return;for(var i=0;i<8;i++)if(((selMask>>i)&1)&&RES.indexOf(i)<0)pub('home/lights/'+(i+1)+'/set',(v?'ON':'OFF')+tagMe())}
 function bindSlots(sh,mask){
   [].forEach.call(sh.querySelectorAll('.slot'),function(s){
@@ -2379,8 +2389,9 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
    2) While the page is open (and every 30 minutes / when the app comes back to the screen) it reads its own file again from the server; when the
       server has a higher APPV, an orange bar says "new version ready" with the button "به‌روزرسانی" (reloads the page). Needs https / http (not a saved file).
    The last version seen is kept on the phone (localStorage appver). The first ever opening shows nothing. */
-var APPV=57;
+var APPV=58;
 var APPN={   // notes by version number: ONLY what is new in that version (see "HOW TO MAKE THE NEXT VERSION" at the top of this file)
+  58:['وقتی گوشی اینترنت ندارد هم دکمه‌ها «پیامک یا تماس» را باز می‌کنند و صفحه‌ی تازه‌بازشده مستقیم وارد ریموت پیامکی می‌شود.'],
   57:['وقتی ماژول باغ آفلاین است، با زدن هر دکمه همان‌جا «پیامک یا تماس» برای همان دستور باز می‌شود.','«منبع آب (محلی)» به منوی سه‌خط رفت.'],
   56:['«ورود بدون اینترنت»: پنل محلی باغ و ریموت پیامکی کنار هم، با دکمه‌های کوچک‌تر.'],
   55:['«وضعیت باغ» در ریموت پیامکی حالا دکمه‌ی 📊 کنار عنوان است و از پایین صفحه باز می‌شود.'],
@@ -2418,7 +2429,8 @@ if(hwIds().length)setTab('H');   // v37: the home page opens first when somethin
 pwRender();pwFetch(false);setInterval(function(){if(!document.hidden)pwFetch(false)},300000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)pwFetch(false)});
 /* v31: direct link (#sms) opens the SMS / call page at once; sw.js keeps the page for use without internet */
-if(location.hash==='#sms')showOff();
+if(location.hash==='#sms'||navigator.onLine===false)showOff();   // v58
+window.addEventListener('offline',function(){if(ws)try{ws.close()}catch(e){}});
 window.addEventListener('hashchange',function(){if(location.hash==='#sms')showOff()});
 try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&want&&!connected){gap=2000;open()}});
