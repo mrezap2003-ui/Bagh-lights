@@ -13,8 +13,19 @@
   Settings / travel mode screens of the internet remote have no button any more: add #S or #V to the address of the page to open them.
 
 
+  v54 - LAST PARTS OF THE NEW LOOK (style only; every rule starts with html.nl, the old look is unchanged; sw.js: CACHE bagh-remote-v54).
+   (1) LINE ICONS instead of emoji: iconize() (look script at the end of the page) walks the text nodes, replaces every emoji of the table EI (about 45: house, bulb, suitcase,
+       chart, shield, thermometer, message, gear, mail, phone, bell, siren, plants, sunrise / sunset, refresh, link, eye, weather: sun, clouds, rain, storm, snow, fog, wind, drop,
+       umbrella, moon, status dots ...) by <span class="ei" data-e="the emoji"> with an inline SVG (stroke = currentColor, colour set per icon). The old look shows the emoji
+       again (CSS .ei::before { content: attr(data-e) }). A MutationObserver repeats it after every redraw. Not changed on purpose: the text symbols ✓ ✕ ✎ → ← ↻ ↔ and the
+       menu glyph. Note: in the new look textContent of a button no longer contains its emoji (nothing in the page compares them).
+   (2) TWO-PART ON / OFF BUTTONS: a row (.all) with exactly two buttons where the first is .btn.p (all on | all off, alarm on | off, SMS on | off ...) is joined into one
+       segmented control (html.nl .all:has(...)); browsers without :has() simply keep two buttons.
+   (3) "SENDING" STATE: a tap on a light card (#grid .l) makes it blink (class busy) until the module answers and the card is redrawn, at most 6 s.
+   Not done on purpose: the panel of the garden module (192.168.4.1) is part of the module firmware (bagh_lights_alarm_*.ino), not of this page.
+
   v53 - NEW LOOK built on v52 (style only; the bottom bar, the header and every function of v52 are NOT changed; sw.js: CACHE bagh-remote-v53).
-   Everything new is in ONE extra <style> block at the end of the style section and every rule starts with  html.nl . The switch "قدیم | جدید" (header, saved in
+   Everything new is in ONE extra <style> block at the end of the style section and every rule starts with  html.nl . The switch "ظاهر قدیم | ظاهر جدید" (inside the three-line menu, saved in
    localStorage 'bagh_look', default new) removes the class nl, so the old look of v52 comes back unchanged.
    (1) Background: dark navy -> grey (body::before) with a variant for wx-fog, wx-rain / wx-storm, wx-snow / wx-freeze, wx-night; the weather layers themselves are untouched.
    (2) Frame around the lights (#grid). Raised glass buttons (.btn, .l, .tt): ONE colour per button (--h for .btn, --c for the light cards) that starts at the LEFT and fades
@@ -24,6 +35,10 @@
        hides the bar (html.nl .gt[data-g]) and the old number (data-gh); a MutationObserver repeats it after every redraw. The generators of the page are not changed.
    (4) SMS / call page: offGo() first runs offAsk(): in the new look a bottom sheet (#offsh) asks "SMS or call?" with "remember my choice" (localStorage smrem). The old offGo()
        is now offGo0() and runs unchanged afterwards. The two small round buttons (data-md) beside the title lock the mode (set smrem) or, when tapped again, unlock it.
+   (5) THREE-LINE MENU (button #dmb, first button of the header; works in both looks): drawer #ddr with SMS (tab M), travel mode (V), report (R), settings (S) - they click the
+       hidden tab buttons, so setTab() works as before, and they are disabled until the remote is connected - then "ریموت پیامکی / تماس" (opens the SMS / call page, no
+       connection needed, through window.bghShowOff) and the look switch (#lk). In the NEW look the tab "پیامک" is also hidden from the bottom bar (html.nl #tabs
+       button[data-t=M]); the old look keeps it. CSS: .dov, .ddr (end of the style section). The menu code is in the look script at the end of the page.
    Not done yet (approved): ON/OFF two-part buttons, line icons instead of emoji, "sending" state of a key.
 
   v52 - HALF-CIRCLE BAR, SMALL STATUS BUTTON, SMALL MODE BUTTONS, TRAVEL MODE BY COMMAND, NEW KIND OF UPDATE NOTICE (garden firmware 87 for the travel command):
@@ -248,7 +263,7 @@
 <meta name="apple-mobile-web-app-title" content="باغ">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta http-equiv="Cache-Control" content="no-store">
-<title>چراغ‌های باغ - از راه دور (دزدگیر + سنسورها + پیامک v23) · v53</title>
+<title>چراغ‌های باغ - از راه دور (دزدگیر + سنسورها + پیامک v23) · v54</title>
 <style>
 :root{--bg:#0a1311;--tx:#f2f7f3;--mut:#b2c4b9;--ok:#57d38c;--bad:#ff6b6b;--glass:rgba(18,32,27,.50);--gb:rgba(255,255,255,.17)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -563,11 +578,34 @@ html.nl #offsh{display:block}
 #offsh .orm input{width:18px;height:18px;margin:0}
 #offsh .ocn{display:block;width:100%;text-align:center;font-size:13px;color:var(--mut);background:none;border:0;font-family:inherit;padding:6px;cursor:pointer}
 
+/* v53 menu (three lines): works in both looks */
+.dov{position:fixed;inset:0;z-index:59;background:rgba(0,5,25,.5);opacity:0;pointer-events:none;transition:opacity .25s}
+.ddr{position:fixed;top:0;bottom:0;right:0;width:min(80vw,310px);z-index:60;transform:translateX(105%);transition:transform .28s;padding:calc(16px + env(safe-area-inset-top,0px)) 12px 16px;overflow-y:auto;background:linear-gradient(180deg,rgba(2,16,48,.97),rgba(40,52,74,.97));border-left:1px solid rgba(255,255,255,.18)}
+html.dopen .dov{opacity:1;pointer-events:auto}
+html.dopen .ddr{transform:none}
+.ddr h3{margin:0 4px 10px;font-size:15px;font-weight:500}
+.ddr .dg{margin:12px 4px 6px;font-size:11.5px;color:var(--mut)}
+.ddr .btn{display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;height:46px;margin-bottom:8px}
+.ddr .btn[disabled]{opacity:.45}
+.ddr .lk{margin-top:0}
+html.nl #tabs button[data-t="M"]{display:none}
+/* v54: line icons instead of emoji (iconize()), two-part ON / OFF buttons, "sending" state of a light */
+.ei::before{content:attr(data-e)}
+.ei svg{display:none}
+html.nl .ei::before{content:none}
+html.nl .ei{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.22em;line-height:1}
+html.nl .ei svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 2px rgba(0,10,50,.5))}
+html.nl #tabs i .ei,html.nl #tabs i{font-size:22px}
+html.nl .all:has(>.btn.p:first-child:nth-last-child(2)){gap:0}
+html.nl .all:has(>.btn.p:first-child:nth-last-child(2))>.btn:first-child{border-start-end-radius:0;border-end-end-radius:0}
+html.nl .all:has(>.btn.p:first-child:nth-last-child(2))>.btn:last-child{border-start-start-radius:0;border-end-start-radius:0;margin-inline-start:-1px}
+html.nl #grid .l.busy{animation:bz .7s ease-in-out infinite}
+@keyframes bz{0%,100%{opacity:1}50%{opacity:.5}}
 </style>
 </head>
 <body>
 <div id="wxbg" aria-hidden="true"></div><div id="wxfrost" aria-hidden="true"></div><div id="wxcl" aria-hidden="true"></div><div id="wxst" aria-hidden="true"></div><canvas id="wxfx" aria-hidden="true"></canvas><div id="wxfl" aria-hidden="true"></div><button id="wxb" aria-label="جلوه‌های هوا" hidden>🌦</button><div id="wxs"></div>
-<header><div class="hl"><button class="mnb" id="mnb" aria-label="تنظیمات اتصال" hidden>🔗</button><h1>باغ <small style="font-size:10px;color:var(--ok);font-weight:700;white-space:nowrap">v۵۳<span id="fwv"></span></small></h1></div><div class="hr"><div class="st"><span id="sc"><i></i><b>قطع</b></span><span id="sd"><i></i><b>ماژول؟</b></span><span id="sa" hidden><i></i><b></b></span></div><div id="sgb" hidden></div><div class="lk" id="lk"><button data-l="old">قدیم</button><button data-l="new">جدید</button></div></div></header>
+<header><div class="hl"><button class="mnb" id="dmb" aria-label="منو">☰</button><button class="mnb" id="mnb" aria-label="تنظیمات اتصال" hidden>🔗</button><h1>باغ <small style="font-size:10px;color:var(--ok);font-weight:700;white-space:nowrap">v۵۴<span id="fwv"></span></small></h1></div><div class="hr"><div class="st"><span id="sc"><i></i><b>قطع</b></span><span id="sd"><i></i><b>ماژول؟</b></span><span id="sa" hidden><i></i><b></b></span></div><div id="sgb" hidden></div></div></header>
 <div id="mnov"></div>
 <div class="mnp box" id="mnp" hidden><div class="mng" id="mng" role="button" aria-label="فرمان‌های سریع"></div><div class="mnq" id="mnq"><div class="mnq-in" id="mnqi"></div></div><div class="tabs" id="tabs"><button data-t="H"><i>🏠</i>خانه</button><button data-t="L" class="on"><i>💡</i>چراغ‌ها</button><button data-t="V" style="display:none"><i>🧳</i>حالت سفر</button><button data-t="R" style="display:none"><i>📊</i>گزارش</button><button data-t="A"><i>🛡</i>دزدگیر</button><button data-t="T"><i>🌡</i>سنسورها</button><button data-t="M"><i>💬</i>پیامک</button><button data-t="S" style="display:none"><i>⚙</i>تنظیمات</button></div></div>
 <div class="box" id="lcl" style="padding:12px"><a class="btn c5" href="http://192.168.4.1" rel="noopener" style="width:100%;height:48px">ورود محلی: باز کردن مستقیم پنل ماژول (192.168.4.1)</a><div class="hint" style="margin:8px 0 0;text-align:center">گوشی باید به وای‌فای «bagh» ماژول وصل باشد. بدون اینترنت هم کار می‌کند.</div><a class="btn c2" href="http://192.168.5.1" rel="noopener" style="width:100%;height:48px;margin-top:12px">ورود محلی: باز کردن مستقیم ماژول منبع آب (192.168.5.1)</a><div class="hint" style="margin:8px 0 0;text-align:center">گوشی باید به وای‌فای «bagh-tank» ماژول منبع آب وصل باشد. اگر به وای‌فای bagh وصل است، آدرس ماژول را در تب سنسورها ببینید.</div></div>
@@ -1656,6 +1694,7 @@ function offSheet(t){
  $('osk').checked=false;$('osh').textContent=t;e.classList.add('open');
 }
 document.addEventListener('click',function(e){var a=e.target.closest('[data-forget]');if(a){e.preventDefault();sv('smrem','');renderOff()}});
+window.bghShowOff=function(){showOff()};
 function offGo(b){if(offAsk(b))return;offGo0(b)}
 function offGo0(b){
   offSave();
@@ -2290,9 +2329,10 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
    2) While the page is open (and every 30 minutes / when the app comes back to the screen) it reads its own file again from the server; when the
       server has a higher APPV, an orange bar says "new version ready" with the button "به‌روزرسانی" (reloads the page). Needs https / http (not a saved file).
    The last version seen is kept on the phone (localStorage appver). The first ever opening shows nothing. */
-var APPV=53;
+var APPV=54;
 var APPN={   // notes by version number: ONLY what is new in that version (see "HOW TO MAKE THE NEXT VERSION" at the top of this file)
-  53:['ظاهر جدید ریموت: پس‌زمینه‌ی سرمه‌ای که به خاکستری می‌رسد و با آب‌وهوا عوض می‌شود، کادر دور چراغ‌ها، دکمه‌های شیشه‌ای با رنگ لطیف سمت چپ، و نوارهای آب‌وهوا و سنسورها به شکل گیج دایره‌ای.','بالای صفحه کلید «قدیم | جدید» است و ظاهر قدیم همان قبلی است.','ریموت پیامکی: با زدن هر دکمه می‌پرسد پیامک یا تماس (با «یادت بماند»). دو دکمه‌ی کوچک کنار عنوان همچنان روش ثابت را قفل یا آزاد می‌کنند.'],
+  54:['آیکون‌ها خطی و رنگی شدند (به‌جای ایموجی).','دکمه‌های «روشن / خاموش» دوتکه شدند.','با لمس یک چراغ، تا رسیدن تأیید ماژول کلید چشمک می‌زند.'],
+  53:['ظاهر جدید ریموت: پس‌زمینه‌ی سرمه‌ای که به خاکستری می‌رسد و با آب‌وهوا عوض می‌شود، کادر دور چراغ‌ها، دکمه‌های شیشه‌ای با رنگ لطیف سمت چپ، و نوارهای آب‌وهوا و سنسورها به شکل گیج دایره‌ای.','بالای صفحه دکمه‌ی منو (سه خط) است: پیامک، حالت سفر، گزارش، تنظیمات، ریموت پیامکی / تماس و کلید «ظاهر قدیم | ظاهر جدید» در آن هستند.','ریموت پیامکی: با زدن هر دکمه می‌پرسد پیامک یا تماس (با «یادت بماند»). دو دکمه‌ی کوچک کنار عنوان همچنان روش ثابت را قفل یا آزاد می‌کنند.'],
   52:['منوی پایین هلالی‌تر و کوچک‌تر شد. «حالت سفر» و چرخ‌دنده از بالا و پایین صفحه‌ی ریموت اینترنتی برداشته شد.','ریموت پیامکی: دکمه‌های کوچک 📩 و 📞 کنار عنوان، دکمه‌ی کوچک «وضعیت باغ» که با لمس باز می‌شود، و حالت سفر با یک فرمان (نیاز به برنامه‌ی باغ ۸۷).']
 };
 var updSeen=0;
@@ -2331,6 +2371,58 @@ try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigat
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&want&&!connected){gap=2000;open()}});
 })();
 </script>
-<script>(function(){var h=document.documentElement,b=document.getElementById('lk');function gaugify(){if(!h.classList.contains('nl'))return;[].forEach.call(document.querySelectorAll('.gt:not([data-g])'),function(g){var i=g.firstElementChild;if(!i||!i.style.width)return;var p=Math.max(0,Math.min(100,parseFloat(i.style.width)||0)),m=(i.style.backgroundImage||'').match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/),col=m?'rgb('+m[1]+','+m[2]+','+m[3]+')':'#7fe3d6',t=g.closest('.tt'),b=t&&t.querySelector('b'),w=document.createElement('div');w.className='gw';w.innerHTML='<svg viewBox="0 0 100 58" aria-hidden="true"><path class="gtk" pathLength="100" d="M10 52A40 40 0 0 1 90 52"/><path class="gpr" pathLength="100" d="M10 52A40 40 0 0 1 90 52" style="stroke:'+col+';stroke-dasharray:'+p+' 100"/></svg>';var n;if(b){n=b.cloneNode(true);b.setAttribute('data-gh','1')}else{n=document.createElement('b');n.textContent=Math.round(p)+'%'}w.appendChild(n);g.parentNode.insertBefore(w,g);g.setAttribute('data-g','1')})}var gq=0;new MutationObserver(function(){clearTimeout(gq);gq=setTimeout(gaugify,80)}).observe(document.body,{childList:true,subtree:true});function set(v){try{localStorage.setItem('bagh_look',v)}catch(e){}h.classList.toggle('nl',v!=='old');if(b)[].forEach.call(b.children,function(x){x.classList.toggle('on',x.dataset.l===v)});gaugify()}var v='new';try{v=localStorage.getItem('bagh_look')==='old'?'old':'new'}catch(e){}set(v);if(b)b.addEventListener('click',function(e){var x=e.target.closest('button');if(x)set(x.dataset.l)})})();</script>
+<div class="dov" id="dov"></div><div class="ddr" id="ddr"><h3>منو</h3><div class="dg">بخش‌ها (بعد از اتصال به سرور)</div><button class="btn" style="--h:80,210,200" data-go="M">💬 پیامک</button><button class="btn" style="--h:190,130,255" data-go="V">🧳 حالت سفر</button><button class="btn" style="--h:255,170,90" data-go="R">📊 گزارش</button><button class="btn" style="--h:150,175,230" data-go="S">⚙ تنظیمات</button><div class="dg">بدون اینترنت</div><button class="btn" style="--h:90,215,140" data-go="O">📩 ریموت پیامکی / تماس</button><div class="dg">ظاهر برنامه</div><div class="lk" id="lk"><button data-l="old">ظاهر قدیم</button><button data-l="new">ظاهر جدید</button></div></div>
+<script>(function(){var h=document.documentElement,b=document.getElementById('lk');function gaugify(){if(!h.classList.contains('nl'))return;[].forEach.call(document.querySelectorAll('.gt:not([data-g])'),function(g){var i=g.firstElementChild;if(!i||!i.style.width)return;var p=Math.max(0,Math.min(100,parseFloat(i.style.width)||0)),m=(i.style.backgroundImage||'').match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/),col=m?'rgb('+m[1]+','+m[2]+','+m[3]+')':'#7fe3d6',t=g.closest('.tt'),b=t&&t.querySelector('b'),w=document.createElement('div');w.className='gw';w.innerHTML='<svg viewBox="0 0 100 58" aria-hidden="true"><path class="gtk" pathLength="100" d="M10 52A40 40 0 0 1 90 52"/><path class="gpr" pathLength="100" d="M10 52A40 40 0 0 1 90 52" style="stroke:'+col+';stroke-dasharray:'+p+' 100"/></svg>';var n;if(b){n=b.cloneNode(true);b.setAttribute('data-gh','1')}else{n=document.createElement('b');n.textContent=Math.round(p)+'%'}w.appendChild(n);g.parentNode.insertBefore(w,g);g.setAttribute('data-g','1')})}var gq=0;new MutationObserver(function(){clearTimeout(gq);gq=setTimeout(function(){gaugify();iconize()},80)}).observe(document.body,{childList:true,subtree:true});var EI={
+'👥':['<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 5.2a3 3 0 0 1 0 5.6M18 14.3c1.8.7 3 2.5 3 4.7"/>','#9fc8ff'],
+'📋':['<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/>','#cfe0f5'],
+'📵':['<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/><path d="M3 3l18 18"/>','#ff8a80'],
+'🔧':['<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.4 2.4-2.6-.6-.6-2.6z"/>','#b9cdf0'],
+'🏠':['<path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-5h4v5"/>','#8fc4ff'],
+'💡':['<path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/>','#ffd37a'],
+'🧳':['<rect x="5" y="7" width="14" height="13" rx="2"/><path d="M9 7V4h6v3"/><path d="M9 11v5M15 11v5"/>','#c7a6ff'],
+'📊':['<path d="M4 20V11"/><path d="M10 20V5"/><path d="M16 20v-6"/><path d="M21 20H3"/>','#ffb36b'],
+'🛡':['<path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/>','#7fe3a3'],
+'🌡':['<path d="M10 13.5V5a2 2 0 0 1 4 0v8.5a4 4 0 1 1-4 0z"/><path d="M12 9v6"/>','#ff9b7a'],
+'💬':['<path d="M4 5h16v11H10l-4 3v-3H4z"/>','#6fe0d2'],
+'⚙':['<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>','#b9cdf0'],
+'📩':['<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>','#6fe0d2'],
+'📞':['<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>','#7fe3a3'],
+'🔔':['<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>','#ffd37a'],
+'🔕':['<path d="M6 8a6 6 0 0 1 9-5M18 8c0 5 2 6 2 7H5"/><path d="M10 19a2 2 0 0 0 4 0"/><path d="M3 3l18 18"/>','#b9cdf0'],
+'⚠':['<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/>','#ffcf6b'],
+'🚨':['<path d="M7 18v-6a5 5 0 0 1 10 0v6z"/><path d="M5 18h14v3H5z"/><path d="M12 3v2M4 7l1.5 1.5M20 7l-1.5 1.5"/>','#ff8a80'],
+'🌱':['<path d="M12 21v-8"/><path d="M12 13c0-4 3-6 7-6 0 4-3 6-7 6z"/><path d="M12 15c0-3-2-5-6-5 0 3 2 5 6 5z"/>','#7fe3a3'],
+'🌿':['<path d="M12 21v-8"/><path d="M12 13c0-4 3-6 7-6 0 4-3 6-7 6z"/><path d="M12 15c0-3-2-5-6-5 0 3 2 5 6 5z"/>','#7fe3a3'],
+'🌅':['<path d="M3 18h18M6 18a6 6 0 0 1 12 0M12 5v3M4.5 9l1.6 1.6M19.5 9l-1.6 1.6"/>','#ffb36b'],
+'🌇':['<path d="M3 18h18M6 18a6 6 0 0 1 12 0M12 5v3M4.5 9l1.6 1.6M19.5 9l-1.6 1.6"/>','#ff9b7a'],
+'🔄':['<path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/>','#9fc8ff'],
+'🔗':['<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>','#9fc8ff'],
+'🔓':['<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/>','#ffd37a'],
+'👁':['<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>','#cfe0f5'],
+'🚫':['<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>','#ff8a80'],
+'✅':['<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>','#7fe3a3'],
+'☀':['<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>','#ffd37a'],
+'☁':['<path d="M7 18h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7 9.5 4.2 4.2 0 0 0 7 18z"/>','#cfe0f5'],
+'⛅':['<circle cx="8" cy="8" r="3"/><path d="M8 2v1M2 8h1M3.8 3.8l.7.7M12.2 3.8l-.7.7"/><path d="M9 20h8a3.5 3.5 0 0 0 .5-6.96A4.8 4.8 0 0 0 9 12.5 3.8 3.8 0 0 0 9 20z"/>','#cfe0f5'],
+'🌤':['<circle cx="8" cy="8" r="3"/><path d="M8 2v1M2 8h1M3.8 3.8l.7.7M12.2 3.8l-.7.7"/><path d="M9 20h8a3.5 3.5 0 0 0 .5-6.96A4.8 4.8 0 0 0 9 12.5 3.8 3.8 0 0 0 9 20z"/>','#ffd37a'],
+'🌫':['<path d="M4 8h16M3 12h18M5 16h14M8 20h8"/>','#c3cfdd'],
+'🌧':['<path d="M7 15h10a3.5 3.5 0 0 0 .5-6.96A5 5 0 0 0 7.5 7.5 3.8 3.8 0 0 0 7 15z"/><path d="M8 18l-1 2M12 18l-1 2M16 18l-1 2"/>','#8fc4ff'],
+'🌦':['<path d="M7 15h10a3.5 3.5 0 0 0 .5-6.96A5 5 0 0 0 7.5 7.5 3.8 3.8 0 0 0 7 15z"/><path d="M8 18l-1 2M12 18l-1 2M16 18l-1 2"/>','#8fc4ff'],
+'⛈':['<path d="M7 14h10a3.5 3.5 0 0 0 .5-6.96A5 5 0 0 0 7.5 6.5 3.8 3.8 0 0 0 7 14z"/><path d="M12 14l-2 3h3l-2 4"/>','#ffd37a'],
+'🌨':['<path d="M7 14h10a3.5 3.5 0 0 0 .5-6.96A5 5 0 0 0 7.5 6.5 3.8 3.8 0 0 0 7 14z"/><path d="M8 18h.01M12 20h.01M16 18h.01"/>','#cfe9ff'],
+'❄':['<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/>','#cfe9ff'],
+'💨':['<path d="M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/>','#b9dcf5'],
+'💧':['<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>','#7fd0ff'],
+'💦':['<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>','#7fd0ff'],
+'☔':['<path d="M3 12a9 9 0 0 1 18 0z"/><path d="M12 12v6a2 2 0 0 0 4 0"/>','#9fb8ff'],
+'☂':['<path d="M3 12a9 9 0 0 1 18 0z"/><path d="M12 12v6a2 2 0 0 0 4 0"/>','#9fb8ff'],
+'🌙':['<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>','#ffe9a8'],
+'🟢':['<circle cx="12" cy="12" r="6" fill="currentColor" stroke="none"/>','#57d38c'],
+'🔴':['<circle cx="12" cy="12" r="6" fill="currentColor" stroke="none"/>','#ff6b6b'],
+'⚪':['<circle cx="12" cy="12" r="6" fill="currentColor" stroke="none"/>','#dfe6f0']
+};
+var ek=Object.keys(EI).sort(function(a,b){return b.length-a.length}),ERs=ek.join('|'),ERg=new RegExp('('+ERs+')\\uFE0F?','g'),ERt=new RegExp('('+ERs+')');
+function iconize(){if(!h.classList.contains('nl'))return;var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:function(n){var p=n.parentNode;if(!p||/^(SCRIPT|STYLE|TEXTAREA|OPTION|TITLE)$/.test(p.nodeName)||(p.classList&&p.classList.contains('ei')))return 2;return ERt.test(n.nodeValue)?1:2}}),a=[],n;while((n=w.nextNode()))a.push(n);a.forEach(function(n){var t=n.nodeValue,f=document.createDocumentFragment(),i=0,m;ERg.lastIndex=0;while((m=ERg.exec(t))){if(m.index>i)f.appendChild(document.createTextNode(t.slice(i,m.index)));var e=EI[m[1]],s=document.createElement('span');s.className='ei';s.setAttribute('data-e',m[0]);s.style.color=e[1];s.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+e[0]+'</svg>';f.appendChild(s);i=m.index+m[0].length}if(i<t.length)f.appendChild(document.createTextNode(t.slice(i)));n.parentNode.replaceChild(f,n)})}
+document.addEventListener('click',function(e){var c=e.target.closest('#grid .l');if(!c||e.target.closest('.ed'))return;c.classList.add('busy');setTimeout(function(){c.classList.remove('busy')},6000)},true);var dm=document.getElementById('dmb'),mp=document.getElementById('mnp');function dsync(){var off=!mp||mp.hasAttribute('hidden');[].forEach.call(document.querySelectorAll('#ddr [data-go]'),function(x){if(x.dataset.go!=='O')x.disabled=off})}function dcl(){h.classList.remove('dopen')}if(dm)dm.addEventListener('click',function(){dsync();h.classList.add('dopen')});document.getElementById('dov').addEventListener('click',dcl);document.getElementById('ddr').addEventListener('click',function(e){var x=e.target.closest('[data-go]');if(!x||x.disabled)return;dcl();if(x.dataset.go==='O'){if(window.bghShowOff)window.bghShowOff()}else{var t=document.querySelector('#tabs button[data-t="'+x.dataset.go+'"]');if(t)t.click()}});function set(v){try{localStorage.setItem('bagh_look',v)}catch(e){}h.classList.toggle('nl',v!=='old');if(b)[].forEach.call(b.children,function(x){x.classList.toggle('on',x.dataset.l===v)});gaugify();iconize()}var v='new';try{v=localStorage.getItem('bagh_look')==='old'?'old':'new'}catch(e){}set(v);if(b)b.addEventListener('click',function(e){var x=e.target.closest('button');if(x)set(x.dataset.l)})})();</script>
 </body>
 </html>
