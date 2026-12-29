@@ -13,6 +13,8 @@
   Settings / travel mode screens of the internet remote have no button any more: add #S or #V to the address of the page to open them.
 
 
+  v60 - SIM CARD CREDIT, USSD, INBOX (menu > SMS; garden firmware 88, SIM module 1.3; sw.js: CACHE bagh-remote-v60).
+
   v59 - STRAIGHT TO THE SMS / CALL PAGE (sw.js: CACHE bagh-remote-v59):
    (1) Module offline right after opening: the SMS / call page is shown; a bar offers the way back when the module is online again.
    (2) "SMS or call" is asked when a command is run (both looks). The two round icons are now a switch: ask every time | SMS | call.
@@ -284,7 +286,7 @@
 <meta name="apple-mobile-web-app-title" content="باغ">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta http-equiv="Cache-Control" content="no-store">
-<title>چراغ‌های باغ - از راه دور (دزدگیر + سنسورها + پیامک v23) · v59</title>
+<title>چراغ‌های باغ - از راه دور (دزدگیر + سنسورها + پیامک v23) · v60</title>
 <style>
 :root{--bg:#0a1311;--tx:#f2f7f3;--mut:#b2c4b9;--ok:#57d38c;--bad:#ff6b6b;--glass:rgba(18,32,27,.50);--gb:rgba(255,255,255,.17)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -639,7 +641,7 @@ html.nl #grid .l.busy{animation:bz .7s ease-in-out infinite}
 </head>
 <body>
 <div id="wxbg" aria-hidden="true"></div><div id="wxfrost" aria-hidden="true"></div><div id="wxcl" aria-hidden="true"></div><div id="wxst" aria-hidden="true"></div><canvas id="wxfx" aria-hidden="true"></canvas><div id="wxfl" aria-hidden="true"></div><button id="wxb" aria-label="جلوه‌های هوا" hidden>🌦</button><div id="wxs"></div>
-<header><div class="hl"><button class="mnb" id="dmb" aria-label="منو">☰</button><button class="mnb" id="mnb" aria-label="تنظیمات اتصال" hidden>🔗</button><h1>باغ <small style="font-size:10px;color:var(--ok);font-weight:700;white-space:nowrap">v۵۹<span id="fwv"></span></small></h1></div><div class="hr"><div class="st"><span id="sc"><i></i><b>قطع</b></span><span id="sd"><i></i><b>ماژول؟</b></span><span id="sa" hidden><i></i><b></b></span></div><div id="sgb" hidden></div></div></header>
+<header><div class="hl"><button class="mnb" id="dmb" aria-label="منو">☰</button><button class="mnb" id="mnb" aria-label="تنظیمات اتصال" hidden>🔗</button><h1>باغ <small style="font-size:10px;color:var(--ok);font-weight:700;white-space:nowrap">v۶۰<span id="fwv"></span></small></h1></div><div class="hr"><div class="st"><span id="sc"><i></i><b>قطع</b></span><span id="sd"><i></i><b>ماژول؟</b></span><span id="sa" hidden><i></i><b></b></span></div><div id="sgb" hidden></div></div></header>
 <div id="mnov"></div>
 <div class="mnp box" id="mnp" hidden><div class="mng" id="mng" role="button" aria-label="فرمان‌های سریع"></div><div class="mnq" id="mnq"><div class="mnq-in" id="mnqi"></div></div><div class="tabs" id="tabs"><button data-t="H"><i>🏠</i>خانه</button><button data-t="L" class="on"><i>💡</i>چراغ‌ها</button><button data-t="V" style="display:none"><i>🧳</i>حالت سفر</button><button data-t="R" style="display:none"><i>📊</i>گزارش</button><button data-t="A"><i>🛡</i>دزدگیر</button><button data-t="T"><i>🌡</i>سنسورها</button><button data-t="M"><i>💬</i>پیامک</button><button data-t="S" style="display:none"><i>⚙</i>تنظیمات</button></div></div>
 <div class="box" id="lcl" style="padding:12px"><h2 style="margin:0 0 8px;font-size:14px;text-align:center">ورود بدون اینترنت</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><a class="btn c5" href="http://192.168.4.1" rel="noopener" style="height:42px;font-size:12.5px">🏠 پنل محلی باغ</a><button class="btn c3" id="offgo" style="height:42px;font-size:12.5px">📩 ریموت پیامکی</button></div><div class="hint" style="margin:8px 0 0;text-align:center">پنل باغ: وای‌فای «bagh» · ریموت پیامکی: فقط آنتن موبایل</div></div>
@@ -738,6 +740,7 @@ function offCmdOf(q){
   if(m=/^op=sms&snd=([01])$/.exec(q))return m[1]==='1'?['ارسال پیامک روشن','پیامک روشن','91',0]:['ارسال پیامک خاموش','پیامک خاموش','90',1];
   if(m=/^op=bale&on=([01])$/.exec(q))return m[1]==='1'?['بله روشن','بله روشن','95',1]:['بله خاموش','بله خاموش','94',1];
   if(q==='op=tanknow')return ['استعلام سنسورها','سنسور','7',0];
+  if(q==='op=ussdrun')return ['استعلام شارژ','شارژ','99',0];
 }
 function offDirect(c){offGo({direct:true,textContent:c[0],dataset:{l:c[0],t:c[1],k:c[2],p:c[3]?'1':'0'}})}
 function ok(quiet,c){
@@ -750,7 +753,7 @@ function handle(type,flags,body){
   if(type===2){
     if(body[1]===0){
       clearTimeout(connT);connected=true;gap=2000;gotSub=false;msg('متصل شد ✓',false);
-      var s=[0,1].concat(str('home/lights/+/state'),[0],str('home/device/status'),[0],str('home/device/rssi'),[0],str('home/alarm/state'),[0],str('home/alarm/pir'),[0],str('home/alarm/fw'),[0],str('home/alarm/info'),[0],str('home/tank/state'),[0],str('home/tank/hist'),[0],str('home/sim/state'),[0]);
+      var s=[0,1].concat(str('home/lights/+/state'),[0],str('home/device/status'),[0],str('home/device/rssi'),[0],str('home/alarm/state'),[0],str('home/alarm/pir'),[0],str('home/alarm/fw'),[0],str('home/alarm/info'),[0],str('home/tank/state'),[0],str('home/tank/hist'),[0],str('home/sim/state'),[0],str('home/sim/ussd'),[0],str('home/sim/inbox/+'),[0]);
       TOP.forEach(function(t){s=s.concat(str('home/cfg/'+t),[0])});
       send(pkt(0x82,s));
       setTimeout(function(){if(connected)cmd('op=get')},1500);
@@ -773,6 +776,8 @@ function handle(type,flags,body){
     else if(topic==='home/tank/state'){setTank(raw)}
     else if(topic==='home/tank/hist'){setHist(raw)}
     else if(topic==='home/sim/state'){setSim(raw)}
+    else if(topic==='home/sim/ussd'){try{D.ussd=JSON.parse(raw)}catch(e){return}simxUI()}
+    else if(topic.indexOf('home/sim/inbox/')===0){var ix=+topic.slice(15);D.inbox=D.inbox||[];try{D.inbox[ix]=raw?JSON.parse(raw):null}catch(e){return}simxUI()}
     else if(topic==='home/device/status'){dev=val==='ONLINE'?'online':'offline';status();sgUI()}
   else if(topic==='home/device/rssi'){GRS=parseInt(raw,10);if(isNaN(GRS))GRS=null;sgUI()}
     else if(topic.indexOf('home/cfg/')===0){
@@ -1707,6 +1712,7 @@ function renderOff(){
       +'<div class="all" style="margin:8px 0 0"><button class="btn p c1" data-nm="add">اضافه</button><button class="btn c3" data-nm="chg">تغییر</button><button class="btn c2" data-nm="del">حذف</button></div>'
       +'<div class="all" style="margin:8px 0 0"><button class="btn c5" data-nm="list">نمایش فهرست (چهار رقم آخر)</button></div>'
       +'<div class="hint">فقط پیامکی که از شماره‌ی اصلی (۱) فرستاده شود پذیرفته می‌شود و رمز لازم است. شماره‌ی ۱ فقط از پنل باغ عوض می‌شود. شماره‌ی تازه همه‌ی نوع پیامک را می‌گیرد؛ جزئیات در پنل. نیاز به برنامه‌ی باغ ۸۶.</div></div>'
+     +'<div class="box"><h2>شارژ سیم‌کارت</h2><div class="all" style="margin:0">'+offBtn('btn p c3','استعلام شارژ','شارژ','99',0)+'</div><div class="hint">جواب با پیامک می‌آید. اگر شارژ تمام شده باشد جوابی نمی‌رسد. (برنامه‌ی باغ ۸۸ و ماژول ۱٫۳)</div></div>'
      +'<div class="box"><h2>⚙ تنظیمات این صفحه</h2>'
      +'<label>شماره‌ی سیم‌کارت ماژول پیامک</label><input id="smfn" inputmode="tel" dir="ltr" autocomplete="off" value="'+esc(num)+'">'
      +'<label>رمز دستور (فقط روی همین گوشی)</label><input id="smfp" type="password" inputmode="numeric" autocomplete="off" value="'+esc(ld('smpin',''))+'">'
@@ -1821,9 +1827,36 @@ function sgUI(){
 (function(){var e=$('sgb');if(e)e.onclick=function(){msg(SGT,false)}})();
 setInterval(sgUI,5000);
 function lightsList(){return [0,1,2,3,4,5,6,7].filter(function(i){return RES.indexOf(i)<0})}
+/* v60: SIM credit, USSD codes and the inbox of the SIM card (garden firmware 88, SIM module 1.3) */
+function simxWhen(at){return at?new Date(at*1000).toLocaleString('fa-IR',{timeZone:'UTC',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):''}
+function simxUI(){
+  var p=$('simx');if(!p||(p.contains(document.activeElement)&&/INPUT/.test(document.activeElement.tagName)))return;
+  var U=D.ussd;
+  if(!U){p.innerHTML='<div class="box"><h2>شارژ سیم‌کارت</h2><div class="hint">برای این بخش برنامه‌ی باغ ۸۸ و ماژول پیامک ۱٫۳ لازم است.</div></div>';return}
+  var st=['','در حال پرسیدن از اپراتور…','','جوابی نرسید؛ دوباره امتحان کنید','رمز دستور اشتباه است (۵ بار اشتباه = ۱۰ دقیقه قفل)','کد نامعتبر است یا ذخیره نشده (مثال: *140*11#)'][U.st]||'';
+  var h='<div class="box"><h2>شارژ سیم‌کارت</h2>'
+   +(U.bal>=0?infLine('آخرین موجودی',f(U.bal)+' ریال'):'')
+   +(U.t?'<div style="white-space:pre-wrap;margin:8px 0;line-height:1.8" dir="auto">'+esc(U.t)+'</div><div class="hint">'+simxWhen(U.at)+'</div>':'')
+   +(st?'<div class="hint" style="color:var(--bad)">'+st+'</div>':'')
+   +'<button class="btn p c3" id="uxrun" style="width:100%;margin-top:8px">استعلام شارژ</button>'
+   +'<label>کد استعلام شارژ (یک بار ذخیره می‌شود)</label><input id="uxcode" dir="ltr" inputmode="tel" placeholder="*140*11#" value="'+esc(U.code||'')+'">'
+   +'<label>هشدار بله وقتی موجودی کمتر از (ریال؛ ۰ = خاموش)</label><input id="uxmin" inputmode="numeric" value="'+(U.min|0)+'">'
+   +'<div class="row" style="margin-top:8px"><div style="flex:3;font-size:13px">بررسی خودکار روزی یک بار</div><span style="flex:none"><input type="checkbox" id="uxauto"'+(U.auto?' checked':'')+'></span></div>'
+   +'<label>رمز دستور (برای ذخیره و کد دلخواه)</label><input id="uxpin" type="password" inputmode="numeric" value="'+esc(ld('smpin',''))+'">'
+   +'<button class="btn c5" id="uxsave" style="width:100%;margin-top:8px">ذخیره</button>'
+   +'<label style="margin-top:14px">کد دستوری دلخواه (ممکن است از شارژ کم کند)</label><input id="uxany" dir="ltr" inputmode="tel" placeholder="*...#">'
+   +'<button class="btn c4" id="uxgo" style="width:100%;margin-top:8px">اجرای کد</button></div>';
+  var L=(D.inbox||[]).filter(Boolean).reverse();
+  h+='<div class="box"><h2>صندوق پیام سیم‌کارت</h2>'+(L.length?L.map(function(m){return '<div style="border-top:1px solid var(--gb);padding:8px 0"><div class="hint" style="margin:0"><span dir="ltr">'+esc(m.f)+'</span> '+simxWhen(m.at)+'</div><div style="white-space:pre-wrap;line-height:1.8" dir="auto">'+esc(m.t)+'</div></div>'}).join(''):'<div class="hint">پیامی نیست.</div>')+'</div>';
+  p.innerHTML=h;
+  function pin(){var v=ed($('uxpin').value).trim();sv('smpin',v);return encodeURIComponent(v)}
+  $('uxrun').onclick=function(){if(cmd('op=ussdrun'))msg('درخواست فرستاده شد',false)};
+  $('uxsave').onclick=function(){if(cmd('op=ussdcfg&code='+encodeURIComponent(ed($('uxcode').value).trim())+'&min='+(parseInt(ed($('uxmin').value),10)||0)+'&auto='+($('uxauto').checked?1:0)+'&pin='+pin()))msg('ارسال شد',false)};
+  $('uxgo').onclick=function(){var c=ed($('uxany').value).trim();if(!c){msg('کد را وارد کنید',true);return}if(!confirm('کد '+c+' اجرا شود؟'))return;if(cmd('op=ussd&code='+encodeURIComponent(c)+'&pin='+pin()))msg('درخواست فرستاده شد',false)};
+}
 function renderM(){
-  var p=$('pM'),S=D.sms,h='<div class="box"><h2>ماژول پیامک (SIM800C)</h2><div id="smst">'+simStatHtml()+'</div></div>';
-  if(!S){p.innerHTML=h+'<div class="box">در حال دریافت تنظیمات پیامک از ماژول…</div>';return}
+  var p=$('pM'),S=D.sms,h='<div class="box"><h2>ماژول پیامک (SIM800C)</h2><div id="smst">'+simStatHtml()+'</div></div><div id="simx"></div>';
+  if(!S){p.innerHTML=h+'<div class="box">در حال دریافت تنظیمات پیامک از ماژول…</div>';simxUI();return}
   var num=S.sim||'',L=lightsList();
   h+='<div class="box"><h2>ارسال دستور با پیامک</h2>';
   if(!num)h+='<div class="hint" style="margin:0 0 8px">اول شماره‌ی سیم‌کارت ماژول را پایین در «تنظیمات پیامک» وارد و ذخیره کنید.</div>';
@@ -1858,6 +1891,7 @@ function renderM(){
    +'<div class="hint">رمز دستورها فقط از پنل خود ماژول باغ عوض می‌شود'+(S.dp?' (هنوز پیش‌فرض است؛ عوضش کنید)':'')+'.</div>'
    +'<button class="btn p c3" id="smsv" style="width:100%;margin-top:12px">ذخیره‌ی تنظیمات پیامک</button></div>';
   p.innerHTML=h;
+  simxUI();
   [].forEach.call(p.querySelectorAll('.smf'),function(b){b.onclick=function(){b.classList.toggle('on')}});
   $('smpin').onchange=function(){sv('smpin',ed(this.value).trim())};
   [].forEach.call(p.querySelectorAll('[data-sm]'),function(b){b.onclick=function(){
@@ -2396,9 +2430,10 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
    2) While the page is open (and every 30 minutes / when the app comes back to the screen) it reads its own file again from the server; when the
       server has a higher APPV, an orange bar says "new version ready" with the button "به‌روزرسانی" (reloads the page). Needs https / http (not a saved file).
    The last version seen is kept on the phone (localStorage appver). The first ever opening shows nothing. */
-var APPV=59;
+var APPV=60;
 try{if(!localStorage.getItem('ask59')){localStorage.removeItem('smrem');localStorage.removeItem('smmode');localStorage.setItem('ask59','1')}}catch(e){}
 var APPN={   // notes by version number: ONLY what is new in that version (see "HOW TO MAKE THE NEXT VERSION" at the top of this file)
+  60:['استعلام شارژ، کد دستوری و صندوق پیام سیم‌کارت در بخش «پیامک» (نیاز به برنامه‌ی باغ ۸۸ و ماژول پیامک ۱٫۳).'],
   59:['وقتی ماژول باغ آفلاین است، با باز کردن برنامه مستقیم ریموت پیامکی می‌آید.','«پیامک یا تماس» فقط موقع اجرای فرمان پرسیده می‌شود.'],
   58:['وقتی گوشی اینترنت ندارد هم دکمه‌ها «پیامک یا تماس» را باز می‌کنند و صفحه‌ی تازه‌بازشده مستقیم وارد ریموت پیامکی می‌شود.'],
   57:['وقتی ماژول باغ آفلاین است، با زدن هر دکمه همان‌جا «پیامک یا تماس» برای همان دستور باز می‌شود.','«منبع آب (محلی)» به منوی سه‌خط رفت.'],
