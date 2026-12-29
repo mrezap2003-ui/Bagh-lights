@@ -1237,7 +1237,9 @@ function renderS(){
    +'<div class="hint" id="mwn" style="margin-top:8px"></div>'
    +'<div class="hint">این کار داخل خود ماژول انجام می‌شود، پس وقتی ریموت آفلاین است هم کار می‌کند؛ ولی تغییر تنظیمات فقط وقتی ماژول آنلاین است ممکن است. اگر ریست ماژول بی‌اثر بود (مثلاً سرور EMQX قطع است)، ریست بعدی دیرتر انجام می‌شود (۳ برابر، ۱۰ برابر، ۳۰ برابر) تا ماژول مدام راه‌اندازی مجدد نشود. هنگام آژیر هرگز ریست نمی‌شود. اگر خاموش باشد، رفتار قبلی برمی‌گردد (ریست اتصال بعد از ۲ دقیقه و ریست ماژول بعد از ۵ دقیقه).</div></div>';
   h+='<div class="hint">افزودن و حذف مهمان، تغییر رمز و تنظیمات عمومی ماژول فقط از پنل خود ماژول انجام می‌شود.</div></div>';
-  p.innerHTML=h;
+  p.innerHTML='<div class="box"><h2>شارژ سیم‌کارت</h2><div id="chgt" dir="auto" style="white-space:pre-wrap;line-height:1.8"></div><button class="btn p c3" id="chgb" style="width:100%;margin-top:8px">استعلام شارژ</button></div>'+h;
+  chgUI();
+  $('chgb').onclick=function(){if(cmd('op=ussdrun'))msg('درخواست فرستاده شد',false)};
   bsUI();mwUI();snUI();
   function mwSend(q,ok){if(!D.main||!D.main.mw){msg('این قابلیت به برنامه‌ی ماژول نسخه‌ی ۸۲ نیاز دارد',true);return}if(cmd('op=mqwd&'+q))msg(ok,false)}
   var mb=$('mwb');if(mb)mb.onclick=function(){var w=D.main&&D.main.mw;if(!w)return;mwSend('on='+(w[0]?0:1),w[0]?'خودترمیمی ریموت خاموش شد':'خودترمیمی ریموت روشن شد')};
@@ -1829,7 +1831,14 @@ setInterval(sgUI,5000);
 function lightsList(){return [0,1,2,3,4,5,6,7].filter(function(i){return RES.indexOf(i)<0})}
 /* v60: SIM credit, USSD codes and the inbox of the SIM card (garden firmware 88, SIM module 1.3) */
 function simxWhen(at){return at?new Date(at*1000).toLocaleString('fa-IR',{timeZone:'UTC',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):''}
+function chgUI(){
+  var e=$('chgt');if(!e)return;
+  var U=D.ussd;
+  if(!U){e.textContent='';return}
+  e.textContent=U.st===1?'در حال پرسیدن از اپراتور…':(U.st===3?'جوابی نرسید؛ دوباره امتحان کنید':(U.st===5?'کدی ذخیره نشده است':((U.t||'')+(U.at?'\n'+simxWhen(U.at):''))));
+}
 function simxUI(){
+  chgUI();
   var p=$('simx');if(!p||(p.contains(document.activeElement)&&/INPUT/.test(document.activeElement.tagName)))return;
   var U=D.ussd;
   if(!U){p.innerHTML='<div class="box"><h2>شارژ سیم‌کارت</h2><div class="hint">برای این بخش برنامه‌ی باغ ۸۸ و ماژول پیامک ۱٫۳ لازم است.</div></div>';return}

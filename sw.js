@@ -15,7 +15,7 @@
 
   Only the page itself (same address) is stored. Live data (MQTT / the module) is never stored, because it is not loaded by fetch().
 */
-var CACHE = 'bagh-remote-v60';
+var CACHE = 'bagh-remote-v60c';
 
 self.addEventListener('install', function (e) {
   self.skipWaiting();
