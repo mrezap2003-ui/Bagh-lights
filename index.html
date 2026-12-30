@@ -13,7 +13,9 @@
   Settings / travel mode screens of the internet remote have no button any more: add #S or #V to the address of the page to open them.
 
 
-  v60 - SIM CARD CREDIT, USSD, INBOX (menu > SMS; garden firmware 88, SIM module 1.3; sw.js: CACHE bagh-remote-v60).
+  v62 - rights per guest (settings, sensors, travel, report); saving a guest asks the SMS PIN (garden firmware 90). sw.js: CACHE bagh-remote-v62.
+   v61 - (1) a manager switch for each guest (garden firmware 89); (2) always opens on the lights page; sw.js: CACHE bagh-remote-v61.
+   v60 - SIM CARD CREDIT, USSD, INBOX (menu > SMS; garden firmware 88, SIM module 1.3; sw.js: CACHE bagh-remote-v60).
 
   v59 - STRAIGHT TO THE SMS / CALL PAGE (sw.js: CACHE bagh-remote-v59):
    (1) Module offline right after opening: the SMS / call page is shown; a bar offers the way back when the module is online again.
@@ -286,7 +288,7 @@
 <meta name="apple-mobile-web-app-title" content="باغ">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta http-equiv="Cache-Control" content="no-store">
-<title>چراغ‌های باغ - از راه دور (دزدگیر + سنسورها + پیامک v23) · v60</title>
+<title>چراغ‌های باغ - از راه دور (دزدگیر + سنسورها + پیامک v23) · v62</title>
 <style>
 :root{--bg:#0a1311;--tx:#f2f7f3;--mut:#b2c4b9;--ok:#57d38c;--bad:#ff6b6b;--glass:rgba(18,32,27,.50);--gb:rgba(255,255,255,.17)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -641,7 +643,7 @@ html.nl #grid .l.busy{animation:bz .7s ease-in-out infinite}
 </head>
 <body>
 <div id="wxbg" aria-hidden="true"></div><div id="wxfrost" aria-hidden="true"></div><div id="wxcl" aria-hidden="true"></div><div id="wxst" aria-hidden="true"></div><canvas id="wxfx" aria-hidden="true"></canvas><div id="wxfl" aria-hidden="true"></div><button id="wxb" aria-label="جلوه‌های هوا" hidden>🌦</button><div id="wxs"></div>
-<header><div class="hl"><button class="mnb" id="dmb" aria-label="منو">☰</button><button class="mnb" id="mnb" aria-label="تنظیمات اتصال" hidden>🔗</button><h1>باغ <small style="font-size:10px;color:var(--ok);font-weight:700;white-space:nowrap">v۶۰<span id="fwv"></span></small></h1></div><div class="hr"><div class="st"><span id="sc"><i></i><b>قطع</b></span><span id="sd"><i></i><b>ماژول؟</b></span><span id="sa" hidden><i></i><b></b></span></div><div id="sgb" hidden></div></div></header>
+<header><div class="hl"><button class="mnb" id="dmb" aria-label="منو">☰</button><button class="mnb" id="mnb" aria-label="تنظیمات اتصال" hidden>🔗</button><h1>باغ <small style="font-size:10px;color:var(--ok);font-weight:700;white-space:nowrap">v۶۲<span id="fwv"></span></small></h1></div><div class="hr"><div class="st"><span id="sc"><i></i><b>قطع</b></span><span id="sd"><i></i><b>ماژول؟</b></span><span id="sa" hidden><i></i><b></b></span></div><div id="sgb" hidden></div></div></header>
 <div id="mnov"></div>
 <div class="mnp box" id="mnp" hidden><div class="mng" id="mng" role="button" aria-label="فرمان‌های سریع"></div><div class="mnq" id="mnq"><div class="mnq-in" id="mnqi"></div></div><div class="tabs" id="tabs"><button data-t="H"><i>🏠</i>خانه</button><button data-t="L" class="on"><i>💡</i>چراغ‌ها</button><button data-t="V" style="display:none"><i>🧳</i>حالت سفر</button><button data-t="R" style="display:none"><i>📊</i>گزارش</button><button data-t="A"><i>🛡</i>دزدگیر</button><button data-t="T"><i>🌡</i>سنسورها</button><button data-t="M"><i>💬</i>پیامک</button><button data-t="S" style="display:none"><i>⚙</i>تنظیمات</button></div></div>
 <div class="box" id="lcl" style="padding:12px"><h2 style="margin:0 0 8px;font-size:14px;text-align:center">ورود بدون اینترنت</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><a class="btn c5" href="http://192.168.4.1" rel="noopener" style="height:42px;font-size:12.5px">🏠 پنل محلی باغ</a><button class="btn c3" id="offgo" style="height:42px;font-size:12.5px">📩 ریموت پیامکی</button></div><div class="hint" style="margin:8px 0 0;text-align:center">پنل باغ: وای‌فای «bagh» · ریموت پیامکی: فقط آنتن موبایل</div></div>
@@ -1226,7 +1228,7 @@ function renderS(){
     h+='<div class="gcard" data-g="'+g[0]+'"><div class="row"><input class="gnm" value="'+esc(g[1])+'" maxlength="19"><span style="flex:none"><input type="checkbox" class="gen"'+(g[3]?' checked':'')+'></span></div>'
      +'<label>مجاز از ساعت تا ساعت</label><div class="row"><input class="gfr" type="time" value="'+hm(g[4])+'"><input class="gun" type="time" value="'+hm(Math.min(g[5],1439))+'"></div>'
      +'<label>چراغ‌های مجاز</label><div class="chips gl">'+lm+'</div>'
-     +'<label>دسترسی به دزدگیر</label><select class="gap"><option value="0"'+(ap===0?' selected':'')+'>ندارد</option><option value="1"'+(ap===1?' selected':'')+'>فقط خاموش کردن</option><option value="2"'+(ap===2?' selected':'')+'>روشن و خاموش کردن</option></select>'
+     +''+['مدیر (تنظیمات)','سنسورها','حالت مسافرت','گزارش'].map(function(n,k){return '<label><input type="checkbox" class="grt" value="'+(1<<k)+'"'+((g[9]&(1<<k))?' checked':'')+'> '+n+'</label>'}).join('')+'<label>دسترسی به دزدگیر</label><select class="gap"><option value="0"'+(ap===0?' selected':'')+'>ندارد</option><option value="1"'+(ap===1?' selected':'')+'>فقط خاموش کردن</option><option value="2"'+(ap===2?' selected':'')+'>روشن و خاموش کردن</option></select>'
      +'<button class="btn p c3 gsv2" style="width:100%;margin-top:10px">ذخیره‌ی این مهمان</button></div>';
   });
   h+='<div class="box"><h2>ارسال پیام بله</h2><div class="row"><span id="bst" style="flex:1">…</span><button class="btn p c5" id="bsb" style="flex:none">…</button></div><div class="hint">وقتی خاموش است ماژول هیچ پیامی به بله نمی‌فرستد و دستورهای بله را هم نمی‌خواند؛ حافظه‌ی آزاد بیشتری برای اتصال ریموت می‌ماند. پیامک (SIM) بدون تغییر کار می‌کند.</div></div>';
@@ -1237,9 +1239,7 @@ function renderS(){
    +'<div class="hint" id="mwn" style="margin-top:8px"></div>'
    +'<div class="hint">این کار داخل خود ماژول انجام می‌شود، پس وقتی ریموت آفلاین است هم کار می‌کند؛ ولی تغییر تنظیمات فقط وقتی ماژول آنلاین است ممکن است. اگر ریست ماژول بی‌اثر بود (مثلاً سرور EMQX قطع است)، ریست بعدی دیرتر انجام می‌شود (۳ برابر، ۱۰ برابر، ۳۰ برابر) تا ماژول مدام راه‌اندازی مجدد نشود. هنگام آژیر هرگز ریست نمی‌شود. اگر خاموش باشد، رفتار قبلی برمی‌گردد (ریست اتصال بعد از ۲ دقیقه و ریست ماژول بعد از ۵ دقیقه).</div></div>';
   h+='<div class="hint">افزودن و حذف مهمان، تغییر رمز و تنظیمات عمومی ماژول فقط از پنل خود ماژول انجام می‌شود.</div></div>';
-  p.innerHTML='<div class="box"><h2>شارژ سیم‌کارت</h2><div id="chgt" dir="auto" style="white-space:pre-wrap;line-height:1.8"></div><button class="btn p c3" id="chgb" style="width:100%;margin-top:8px">استعلام شارژ</button></div>'+h;
-  chgUI();
-  $('chgb').onclick=function(){if(cmd('op=ussdrun'))msg('درخواست فرستاده شد',false)};
+  p.innerHTML=h;
   bsUI();mwUI();snUI();
   function mwSend(q,ok){if(!D.main||!D.main.mw){msg('این قابلیت به برنامه‌ی ماژول نسخه‌ی ۸۲ نیاز دارد',true);return}if(cmd('op=mqwd&'+q))msg(ok,false)}
   var mb=$('mwb');if(mb)mb.onclick=function(){var w=D.main&&D.main.mw;if(!w)return;mwSend('on='+(w[0]?0:1),w[0]?'خودترمیمی ریموت خاموش شد':'خودترمیمی ریموت روشن شد')};
@@ -1257,7 +1257,7 @@ function renderS(){
       var nmv=c.querySelector('.gnm').value.trim(),fr=pmin(c.querySelector('.gfr').value),un=pmin(c.querySelector('.gun').value);
       if(un===1439)un=1440;
       if(!nmv||fr<0||un<1||un<=fr){msg('نام و ساعت‌ها را درست وارد کنید (پایان باید بعد از شروع باشد)',true);return}
-      if(cmd('op=guest&g='+g+'&n='+encodeURIComponent(nmv)+'&en='+(c.querySelector('.gen').checked?1:0)+'&mask='+m+'&from='+fr+'&until='+un+'&ap='+c.querySelector('.gap').value))msg('مهمان ذخیره شد',false);
+      if(cmd('op=guest&g='+g+'&n='+encodeURIComponent(nmv)+'&en='+(c.querySelector('.gen').checked?1:0)+'&mask='+m+'&from='+fr+'&until='+un+'&ap='+c.querySelector('.gap').value+'&rt='+[].reduce.call(c.querySelectorAll('.grt:checked'),function(a,x){return a+(+x.value)},0)+'&pin='+encodeURIComponent(prompt('رمز پیامک:')||'')))msg('فرستاده شد؛ با رمز درست ذخیره می‌شود',false);
     };
   });
 }
@@ -1831,14 +1831,7 @@ setInterval(sgUI,5000);
 function lightsList(){return [0,1,2,3,4,5,6,7].filter(function(i){return RES.indexOf(i)<0})}
 /* v60: SIM credit, USSD codes and the inbox of the SIM card (garden firmware 88, SIM module 1.3) */
 function simxWhen(at){return at?new Date(at*1000).toLocaleString('fa-IR',{timeZone:'UTC',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):''}
-function chgUI(){
-  var e=$('chgt');if(!e)return;
-  var U=D.ussd;
-  if(!U){e.textContent='';return}
-  e.textContent=U.st===1?'در حال پرسیدن از اپراتور…':(U.st===3?'جوابی نرسید؛ دوباره امتحان کنید':(U.st===5?'کدی ذخیره نشده است':((U.t||'')+(U.at?'\n'+simxWhen(U.at):''))));
-}
 function simxUI(){
-  chgUI();
   var p=$('simx');if(!p||(p.contains(document.activeElement)&&/INPUT/.test(document.activeElement.tagName)))return;
   var U=D.ussd;
   if(!U){p.innerHTML='<div class="box"><h2>شارژ سیم‌کارت</h2><div class="hint">برای این بخش برنامه‌ی باغ ۸۸ و ماژول پیامک ۱٫۳ لازم است.</div></div>';return}
@@ -1929,7 +1922,7 @@ function setTab(t){
   if(t==='M'){renderM();if(!D.sms)cmd('op=get')}
 }
 [].forEach.call($('tabs').children,function(b){b.onclick=function(){setTab(b.dataset.t)}});
-var hT=/^#(S|V)$/.exec(location.hash);if(hT)setTab(hT[1]);   // v52: the buttons of settings / travel mode are not on the screen any more; add #S or #V to the address to open them
+var hT=/^#(V)$/.exec(location.hash);if(hT)setTab(hT[1]);   // v52: the buttons of settings / travel mode are not on the screen any more; add #S or #V to the address to open them
 $('go').onclick=open;$('stop').onclick=closeC;
 $('vtog').onclick=vtogClick;
 $('gsel').onclick=function(){selMode=!selMode;if(!selMode)selMask=0;render();gbarUI()};
@@ -2439,7 +2432,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
    2) While the page is open (and every 30 minutes / when the app comes back to the screen) it reads its own file again from the server; when the
       server has a higher APPV, an orange bar says "new version ready" with the button "به‌روزرسانی" (reloads the page). Needs https / http (not a saved file).
    The last version seen is kept on the phone (localStorage appver). The first ever opening shows nothing. */
-var APPV=60;
+var APPV=62;
 try{if(!localStorage.getItem('ask59')){localStorage.removeItem('smrem');localStorage.removeItem('smmode');localStorage.setItem('ask59','1')}}catch(e){}
 var APPN={   // notes by version number: ONLY what is new in that version (see "HOW TO MAKE THE NEXT VERSION" at the top of this file)
   60:['استعلام شارژ، کد دستوری و صندوق پیام سیم‌کارت در بخش «پیامک» (نیاز به برنامه‌ی باغ ۸۸ و ماژول پیامک ۱٫۳).'],
@@ -2478,7 +2471,7 @@ if(appPrev!==null&&+appPrev<APPV)updDone(appPrev);   // first opening after an u
 sv('appver',APPV);
 setTimeout(updCheck,8000);setInterval(updCheck,1800000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(updCheck,2000)});
-if(hwIds().length)setTab('H');   // v37: the home page opens first when something was added to it
+setTab('L');   // always open on the lights page   // v37: the home page opens first when something was added to it
 pwRender();pwFetch(false);setInterval(function(){if(!document.hidden)pwFetch(false)},300000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)pwFetch(false)});
 /* v31: direct link (#sms) opens the SMS / call page at once; sw.js keeps the page for use without internet */
